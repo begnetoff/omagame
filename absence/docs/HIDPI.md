@@ -98,3 +98,5 @@ cc -O2 -Wall -Wextra -I artifacts/hidpi tests/display-click.c artifacts/hidpi/po
 ```
 
 Only one physical monitor/GPU was visually tested. Other resolutions are covered by coordinate tests; live fractional changes and two virtual outputs were exercised in the isolated compositor. Other drivers, X11 visual quality and long sessions remain unmeasured. The design canvas intentionally preserves the existing visual layout; enlarged zoom scrolls rather than automatically reflowing panels.
+
+The subsequent [experience update](EXPERIENCE.md) adds themes, English/Russian and guided practice. Its current suite has 83 passing tests. The full display matrix and real pointer/scrollbar checks were repeated successfully after the UI changes. Scrollbar navigation now also honors the pressed edge when a short click begins and ends between rendered frames.

@@ -13,7 +13,7 @@ impl App {
             250.,
             200.,
             27,
-            INK,
+            ink(),
         );
         for (i, name) in ["First Signal", "Construction", "Engineering"]
             .into_iter()
@@ -111,8 +111,8 @@ impl App {
         for (i, (title, body)) in sections.into_iter().enumerate() {
             let x = 250. + (i % 2) as f32 * 474.;
             let y = 291. + (i / 2) as f32 * 133.;
-            text(&self.font, title, x, y, 12, TEAL);
-            wrapped(&self.font, body, x, y + 25., 444., 12, MUTED);
+            text(&self.font, title, x, y, 12, accent());
+            wrapped(&self.font, body, x, y + 25., 444., 12, muted());
         }
         line(250., 674., 920.);
         wrapped(
@@ -122,7 +122,7 @@ impl App {
             704.,
             920.,
             11,
-            INK,
+            ink(),
         );
     }
 }

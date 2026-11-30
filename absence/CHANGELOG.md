@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.3.0 HiDPI correction — 2026-11-30 (local, unpublished)
+## 0.3.0 experience update — 2026-11-30 (unreleased)
+
+- Three selectable visual identities: original code-native pixel machines/minerals, light engineering notebook and classic dark vectors. Theme previews and choices persist.
+- Complete English/Russian presentation catalog, parameter-preserving messages, localized catalog search and physically rasterized Cyrillic subset. English remains the default and save identifiers are unchanged.
+- Eight action-checked tutorial lessons in an isolated ordinary-rule universe; restart and exact campaign restoration, no autosave or Blueprint transfer.
+- Settings on the title screen and in the menu, preference migration, renderer exports for every lesson and real-click experience verification.
+
+## 0.3.0 HiDPI correction — 2026-11-30 (unreleased)
 
 - Native Wayland fractional-scale/viewporter negotiation, physical EGL buffers, exact logical dimensions and entered-output integer fallback.
 - Live DPI, resize and fullscreen restoration; cursor coordinates retain their surface-local position.
@@ -9,7 +16,7 @@
 - Native-size renderer exports, temporary display diagnostics, geometry tests and isolated Hyprland mode/scale/click checks.
 - A pinned source patch for Miniquad 0.4.11; no compositor configuration changes or sharpening filters.
 
-## 0.3.0 — 2026-11-30 (local implementation; not published)
+## 0.3.0 — 2026-11-30 (unreleased)
 
 - Configuration-only Blueprint library, validated JSON import/export, transforms and five tutorial modules.
 - Atomic batch construction/demolition, grouped undo, settings copy and compatible logistics replacement.

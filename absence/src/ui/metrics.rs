@@ -7,7 +7,7 @@ impl App {
             250.,
             148.,
         );
-        text(&self.font, "Find the constraint.", 250., 196., 28, INK);
+        text(&self.font, "Find the constraint.", 250., 196., 28, ink());
         for i in 0..=4 {
             let world = if i == 0 { None } else { Some(i - 1) };
             let name = world.map_or("Universe", |w| self.game.worlds[w].name.as_str());
@@ -71,7 +71,7 @@ impl App {
                     x,
                     y,
                     12,
-                    if x == 250. { resource_color(r) } else { INK },
+                    if x == 250. { resource_color(r) } else { ink() },
                 );
             }
         }
@@ -160,8 +160,8 @@ impl App {
         }
     }
     fn sparkline(&self, r: Rect, values: &[f32]) {
-        draw_rectangle(r.x, r.y, r.w, r.h, BG);
-        box_border(r, EDGE);
+        draw_rectangle(r.x, r.y, r.w, r.h, bg());
+        box_border(r, edge());
         if values.len() < 2 {
             label(&self.font, "Collecting data", r.x + 8., r.y + 40.);
             return;
@@ -176,7 +176,7 @@ impl App {
                 x1,
                 r.bottom() - 4. - pair[1] / maximum * (r.h - 8.),
                 1.5,
-                TEAL,
+                accent(),
             );
         }
     }
@@ -215,7 +215,7 @@ impl App {
             250.,
             196.,
             28,
-            INK,
+            ink(),
         );
         for i in 0..4 {
             if button(
@@ -303,9 +303,9 @@ impl App {
                     y,
                     13,
                     if network.demand > network.supply {
-                        AMBER
+                        amber()
                     } else {
-                        INK
+                        ink()
                     },
                 );
             }

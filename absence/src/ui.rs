@@ -5,24 +5,21 @@ mod guide;
 mod laboratory;
 mod metrics;
 mod preferences;
+pub(crate) mod theme;
+mod tutorial;
 mod universe;
+use absence::localization as loc;
 use absence::{save, sim::*};
 use display::{
     draw_circle_lines, draw_ellipse_lines, draw_line, draw_rectangle, draw_rectangle_lines,
 };
 use engineering::DesignUi;
 use macroquad::prelude::*;
+use theme::{accent, amber, bg, edge, ink, muted, panel};
 const W: f32 = 1440.;
 const H: f32 = 900.;
-const BG: Color = Color::new(0.025, 0.045, 0.060, 1.);
-const PANEL: Color = Color::new(0.043, 0.071, 0.086, 1.);
-const EDGE: Color = Color::new(0.12, 0.19, 0.22, 1.);
-const INK: Color = Color::new(0.83, 0.89, 0.88, 1.);
-const MUTED: Color = Color::new(0.39, 0.51, 0.54, 1.);
-const TEAL: Color = Color::new(0.38, 0.91, 0.74, 1.);
-const AMBER: Color = Color::new(0.96, 0.70, 0.35, 1.);
 const MAP: Rect = Rect::new(248., 114., 900., 628.);
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 enum Overlay {
     None,
     Menu,
@@ -48,6 +45,8 @@ struct App {
     last_event: String,
     ephemeral: bool,
     campaign: Option<Game>,
+    tutorial: Option<absence::tutorial::Tutorial>,
+    practice_view: Option<tutorial::PracticeView>,
     game: Game,
     font: Font,
     tool: Option<Kind>,
@@ -80,6 +79,10 @@ fn mouse() -> Vec2 {
     vec2(p[0], p[1])
 }
 fn text(font: &Font, s: &str, x: f32, y: f32, size: u16, color: Color) {
+    let translated = loc::tr(s);
+    text_raw(font, &translated, x, y, size, color);
+}
+fn text_raw(font: &Font, s: &str, x: f32, y: f32, size: u16, color: Color) {
     let view = display::viewport();
     let anchor = view.snap([x, y]);
     let (font_size, font_scale) = view.font(size);
@@ -97,24 +100,51 @@ fn text(font: &Font, s: &str, x: f32, y: f32, size: u16, color: Color) {
     );
 }
 fn line(x: f32, y: f32, w: f32) {
-    draw_line(x, y, x + w, y, 1., EDGE);
+    draw_line(x, y, x + w, y, 1., edge());
 }
 fn box_border(r: Rect, color: Color) {
     draw_rectangle_lines(r.x, r.y, r.w, r.h, 1., color);
 }
+// Measure the nominal size once, then rasterize the chosen size. Walking every
+// intermediate size needlessly populates the glyph atlas, especially in Cyrillic.
+fn fitted_size(font: &Font, s: &str, width: f32, min: u16, max: u16) -> u16 {
+    let measured = display::measured(font, s, max).width;
+    if measured <= width {
+        return max;
+    }
+    let mut size = (max as f32 * width / measured)
+        .floor()
+        .clamp(min as f32, max as f32) as u16;
+    while size > min && display::measured(font, s, size).width > width {
+        size -= 1;
+    }
+    size
+}
 fn label(font: &Font, s: &str, x: f32, y: f32) {
-    text(font, s, x, y, 11, MUTED);
+    let translated = loc::tr(s);
+    let width = if x <= 40. {
+        230. - x
+    } else if x >= 1148. {
+        W - x - 18.
+    } else if y == 148. {
+        1040. - x
+    } else {
+        W - x - 18.
+    };
+    let size = fitted_size(font, &translated, width, 8, 11);
+    text_raw(font, &translated, x, y, size, muted());
 }
 fn wrapped(font: &Font, s: &str, x: f32, mut y: f32, width: f32, size: u16, color: Color) -> f32 {
+    let translated = loc::tr(s);
     let mut row = String::new();
-    for word in s.split_whitespace() {
+    for word in translated.split_whitespace() {
         let candidate = if row.is_empty() {
             word.into()
         } else {
             format!("{row} {word}")
         };
         if display::measured(font, &candidate, size).width > width && !row.is_empty() {
-            text(font, &row, x, y, size, color);
+            text_raw(font, &row, x, y, size, color);
             y += size as f32 + 7.;
             row = word.into();
         } else {
@@ -122,12 +152,15 @@ fn wrapped(font: &Font, s: &str, x: f32, mut y: f32, width: f32, size: u16, colo
         }
     }
     if !row.is_empty() {
-        text(font, &row, x, y, size, color);
+        text_raw(font, &row, x, y, size, color);
         y += size as f32 + 7.;
     }
     y
 }
 fn button(font: &Font, s: &str, r: Rect, active: bool) -> bool {
+    display::record_control(s, r, UI_BLOCKED.load(std::sync::atomic::Ordering::Relaxed));
+    let translated = loc::tr(s);
+    let s = translated.as_ref();
     let hover = r.contains(mouse());
     draw_rectangle(
         r.x,
@@ -135,34 +168,31 @@ fn button(font: &Font, s: &str, r: Rect, active: bool) -> bool {
         r.w,
         r.h,
         if active {
-            Color::new(0.09, 0.21, 0.19, 1.)
+            theme::wash(accent(), 0.17)
         } else if hover {
-            Color::new(0.10, 0.16, 0.18, 1.)
+            theme::wash(ink(), 0.10)
         } else {
-            PANEL
+            panel()
         },
     );
     box_border(
         r,
         if active {
-            TEAL
+            accent()
         } else if hover {
-            MUTED
+            muted()
         } else {
-            EDGE
+            edge()
         },
     );
-    let size = (9..=12)
-        .rev()
-        .find(|n| display::measured(font, s, *n).width <= r.w - 10.)
-        .unwrap_or(9);
+    let size = fitted_size(font, s, r.w - 10., 9, 12);
     text(
         font,
         s,
         r.x + (r.w - display::measured(font, s, size).width) / 2.,
         r.y + r.h / 2. + 4.,
         size,
-        if active { TEAL } else { INK },
+        if active { accent() } else { ink() },
     );
     hover
         && !CAPTURE_MODE.load(std::sync::atomic::Ordering::Relaxed)
@@ -170,20 +200,41 @@ fn button(font: &Font, s: &str, r: Rect, active: bool) -> bool {
         && is_mouse_button_pressed(MouseButton::Left)
 }
 fn resource_color(r: Resource) -> Color {
+    if theme::current() == theme::Theme::Blueprint {
+        return match r {
+            Resource::Ferrite => Color::from_rgba(156, 77, 45, 255),
+            Resource::Silicate => Color::from_rgba(35, 114, 136, 255),
+            Resource::Carbon => Color::from_rgba(92, 93, 108, 255),
+            Resource::Alloy => amber(),
+            Resource::Conductor => accent(),
+            Resource::Circuit | Resource::Crystal => Color::from_rgba(125, 71, 142, 255),
+        };
+    }
     match r {
         Resource::Ferrite => Color::new(0.79, 0.48, 0.32, 1.),
         Resource::Silicate => Color::new(0.47, 0.73, 0.78, 1.),
         Resource::Carbon => Color::new(0.58, 0.59, 0.64, 1.),
-        Resource::Alloy => AMBER,
-        Resource::Conductor => TEAL,
+        Resource::Alloy => amber(),
+        Resource::Conductor => accent(),
         Resource::Circuit => Color::new(0.72, 0.62, 0.97, 1.),
         Resource::Crystal => Color::new(0.72, 0.49, 0.76, 1.),
     }
+}
+fn stock_text(stock: &Inventory) -> String {
+    RESOURCES
+        .into_iter()
+        .filter(|&r| stock.get(r) > 0)
+        .map(|r| format!("{} {}", stock.get(r), loc::tr(r.name())))
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 fn icon(k: Kind, c: Vec2, s: f32, color: Color, dir: u8) {
     configured_icon(k, c, s, color, dir, false);
 }
 fn configured_icon(k: Kind, c: Vec2, s: f32, color: Color, dir: u8, mirrored: bool) {
+    if theme::machine(k, c, s, color, dir, mirrored) {
+        return;
+    }
     let q = s * 0.36;
     match k {
         Kind::LabSource | Kind::LabSink => {
@@ -344,7 +395,11 @@ fn configured_icon(k: Kind, c: Vec2, s: f32, color: Color, dir: u8, mirrored: bo
 }
 impl App {
     fn cmd(&mut self, c: Command) {
+        let tracked = self.tutorial.as_ref().map(|_| c.clone());
         let result = self.game.command(c);
+        if let (Some(tutorial), Some(command)) = (&mut self.tutorial, tracked) {
+            tutorial.record(&command, result.is_ok());
+        }
         match result {
             Ok(s) => self.message(s),
             Err(e) => self.message(format!("! {e}")),
@@ -355,6 +410,10 @@ impl App {
         self.toast_until = get_time() + 5.;
     }
     fn persist(&mut self) {
+        if self.tutorial.is_some() {
+            self.message("Practice is temporary. Leave the tutorial to return to your campaign.");
+            return;
+        }
         if self.ephemeral {
             self.message("Demonstration fixture is temporary. Export Blueprints or create a New Universe for a campaign.");
             return;
@@ -372,6 +431,9 @@ impl App {
         }
     }
     fn load(&mut self) {
+        if self.tutorial.is_some() {
+            self.leave_tutorial();
+        }
         if self.game.lab {
             self.leave_lab();
         }
@@ -404,6 +466,9 @@ impl App {
     }
     fn tile(&self) -> Option<usize> {
         let m = mouse();
+        if self.tutorial.is_some() && m.y >= 560. && m.y < MAP.bottom() {
+            return None;
+        }
         if !MAP.contains(m) {
             return None;
         }
@@ -434,7 +499,7 @@ impl App {
             self.fullscreen = !self.fullscreen;
             set_fullscreen(self.fullscreen);
         }
-        if self.title && is_key_pressed(KeyCode::Escape) {
+        if self.title && self.overlay == Overlay::None && is_key_pressed(KeyCode::Escape) {
             macroquad::miniquad::window::request_quit();
             return;
         }
@@ -825,11 +890,12 @@ impl App {
         }
     }
     fn top(&mut self) {
-        draw_rectangle(0., 0., W, 72., PANEL);
-        draw_rectangle(20., 21., 27., 27., Color::new(0.10, 0.22, 0.20, 1.));
-        draw_circle_lines(33.5, 34.5, 8., 1.6, TEAL);
-        draw_line(29., 34.5, 38., 34.5, 1., TEAL);
-        text(&self.font, "ABSENCE", 59., 35., 22, INK);
+        draw_rectangle(0., 0., W, 72., panel());
+        draw_rectangle(20., 21., 27., 27., theme::wash(accent(), 0.18));
+        draw_circle_lines(33.5, 34.5, 8., 1.6, accent());
+        draw_line(29., 34.5, 38., 34.5, 1., accent());
+        theme::title_art(&self.font);
+        text(&self.font, "ABSENCE", 59., 35., 22, ink());
         label(&self.font, "THE UNOBSERVED", 60., 53.);
         label(
             &self.font,
@@ -841,6 +907,8 @@ impl App {
             &self.font,
             if self.game.lab {
                 "ENGINEERING LAB / ISOLATED"
+            } else if self.tutorial.is_some() {
+                "PRACTICE / ISOLATED UNIVERSE"
             } else if self.ephemeral {
                 "DEMONSTRATION / TEMPORARY"
             } else if self.game.portals {
@@ -851,7 +919,7 @@ impl App {
             270.,
             50.,
             12,
-            TEAL,
+            accent(),
         );
         if button(
             &self.font,
@@ -928,7 +996,7 @@ impl App {
         self.sidebar_engineering();
     }
     fn map(&mut self) {
-        draw_rectangle(MAP.x, 72., MAP.w, 42., Color::new(0.035, 0.065, 0.08, 1.));
+        draw_rectangle(MAP.x, 72., MAP.w, 42., panel());
         let Some(w) = self.game.observed else {
             self.network();
             return;
@@ -958,8 +1026,8 @@ impl App {
         ) {
             self.design.layer = if self.design.layer == 1 { 0 } else { 1 };
         }
-        text(&self.font, "II LOCAL TIME HELD", 961., 98., 11, TEAL);
-        draw_rectangle(MAP.x, MAP.y, MAP.w, MAP.h, BG);
+        text(&self.font, "II LOCAL TIME HELD", 961., 98., 11, accent());
+        draw_rectangle(MAP.x, MAP.y, MAP.w, MAP.h, bg());
         let world = &self.game.worlds[w];
         let origin = vec2(MAP.x + MAP.w / 2., MAP.y + MAP.h / 2.) - self.camera * self.zoom;
         let min_x = ((MAP.x - origin.x) / self.zoom).floor().max(0.) as usize;
@@ -978,34 +1046,13 @@ impl App {
                 {
                     continue;
                 }
-                let shade = world.terrain[p];
-                if shade > 0 {
-                    draw_rectangle(
-                        sx + 1.,
-                        sy + 1.,
-                        self.zoom - 2.,
-                        self.zoom - 2.,
-                        if shade == 1 {
-                            Color::new(0.038, 0.065, 0.078, 1.)
-                        } else {
-                            Color::new(0.054, 0.083, 0.089, 1.)
-                        },
-                    );
-                }
-                if self.grid {
-                    draw_rectangle_lines(
-                        sx,
-                        sy,
-                        self.zoom,
-                        self.zoom,
-                        0.5,
-                        Color::new(0.075, 0.12, 0.135, 0.55),
-                    );
-                }
-                if x % 8 == 0 && y % 8 == 0 {
-                    draw_line(sx - 2., sy, sx + 2., sy, 1., EDGE);
-                    draw_line(sx, sy - 2., sx, sy + 2., 1., EDGE);
-                }
+                theme::terrain(
+                    w,
+                    p,
+                    world.terrain[p],
+                    Rect::new(sx, sy, self.zoom, self.zoom),
+                    self.grid,
+                );
                 if let Some(d) = &world.deposits[p]
                     && d.amount > 0
                 {
@@ -1015,9 +1062,11 @@ impl App {
                         sy + 1.,
                         self.zoom - 2.,
                         self.zoom - 2.,
-                        Color::new(col.r * 0.14, col.g * 0.14, col.b * 0.14, 1.),
+                        theme::wash(col, 0.14),
                     );
-                    if self.zoom >= 20. {
+                    if theme::ore(Rect::new(sx, sy, self.zoom, self.zoom), col, d.resource, p) {
+                        // Pixel mineral clusters replace the vector deposit mark.
+                    } else if self.zoom >= 20. {
                         draw_poly_lines(
                             sx + self.zoom / 2.,
                             sy + self.zoom / 2.,
@@ -1025,7 +1074,7 @@ impl App {
                             self.zoom * 0.29,
                             0.,
                             1.,
-                            Color::new(col.r * 0.6, col.g * 0.6, col.b * 0.6, 1.),
+                            theme::wash(col, 0.7),
                         );
                         if self.zoom >= 27. {
                             text(
@@ -1042,11 +1091,11 @@ impl App {
                     }
                 }
                 if let Some(b) = world.buildings.get(&p) {
-                    draw_rectangle(sx + 1., sy + 1., self.zoom - 2., self.zoom - 2., PANEL);
+                    draw_rectangle(sx + 1., sy + 1., self.zoom - 2., self.zoom - 2., panel());
                     let col = match b.kind {
-                        Kind::Furnace => AMBER,
+                        Kind::Furnace => amber(),
                         Kind::Portal => Color::new(0.72, 0.62, 0.97, 1.),
-                        _ => TEAL,
+                        _ => accent(),
                     };
                     draw_rectangle_lines(
                         sx + 1.,
@@ -1054,7 +1103,7 @@ impl App {
                         self.zoom - 2.,
                         self.zoom - 2.,
                         1.,
-                        Color::new(col.r * 0.55, col.g * 0.55, col.b * 0.55, 1.),
+                        theme::wash(col, 0.55),
                     );
                     configured_icon(
                         b.kind,
@@ -1073,7 +1122,7 @@ impl App {
                         };
                         let c = vec2(sx + self.zoom / 2., sy + self.zoom / 2.)
                             + dir * (self.zoom / 2. - 2.);
-                        draw_circle(c.x, c.y, 1.6, INK);
+                        draw_circle(c.x, c.y, 1.6, ink());
                     }
                     if b.output.total() > 0 {
                         draw_circle(
@@ -1085,7 +1134,14 @@ impl App {
                     }
                 }
                 if self.selected == Some(p) {
-                    draw_rectangle_lines(sx - 1., sy - 1., self.zoom + 2., self.zoom + 2., 2., INK);
+                    draw_rectangle_lines(
+                        sx - 1.,
+                        sy - 1.,
+                        self.zoom + 2.,
+                        self.zoom + 2.,
+                        2.,
+                        ink(),
+                    );
                 }
             }
         }
@@ -1113,35 +1169,29 @@ impl App {
             {
                 box_border(
                     Rect::new(v.x, v.y, self.zoom, self.zoom),
-                    if self.demolish { AMBER } else { TEAL },
+                    if self.demolish { amber() } else { accent() },
                 );
                 if let Some(k) = self.tool {
                     icon(
                         k,
                         v + Vec2::splat(self.zoom / 2.),
                         self.zoom * 0.8,
-                        TEAL,
+                        accent(),
                         self.dir,
                     );
                 }
             }
         }
-        if self.design.preview.is_none() {
-            draw_rectangle(
-                268.,
-                MAP.bottom() - 63.,
-                427.,
-                44.,
-                Color::new(0.035, 0.075, 0.085, 0.96),
-            );
-            draw_rectangle(268., MAP.bottom() - 63., 2., 44., TEAL);
+        if self.design.preview.is_none() && self.tutorial.is_none() {
+            draw_rectangle(268., MAP.bottom() - 63., 427., 44., panel());
+            draw_rectangle(268., MAP.bottom() - 63., 2., 44., accent());
             text(
                 &self.font,
                 "TIME IS STILL HERE.",
                 282.,
                 MAP.bottom() - 44.,
                 12,
-                TEAL,
+                accent(),
             );
             label(
                 &self.font,
@@ -1161,9 +1211,13 @@ impl App {
         self.universe_panel();
     }
     fn inspector(&mut self) {
-        draw_rectangle(1148., 72., 292., 804., PANEL);
-        draw_line(1148., 72., 1148., 876., 1., EDGE);
+        draw_rectangle(1148., 72., 292., 804., panel());
+        draw_line(1148., 72., 1148., 876., 1., edge());
         label(&self.font, "INSPECTOR", 1170., 101.);
+        if self.tutorial.is_some() && self.selected.is_none() {
+            self.practice_inspector();
+            return;
+        }
         if let (Some(w), Some(p)) = (self.game.observed, self.selected) {
             text(
                 &self.font,
@@ -1171,13 +1225,20 @@ impl App {
                 1170.,
                 132.,
                 16,
-                INK,
+                ink(),
             );
             line(1170., 150., 248.);
             if let Some(b) = self.game.worlds[w].buildings.get(&p).cloned() {
-                configured_icon(b.kind, vec2(1191., 185.), 35., TEAL, b.dir, b.mirrored);
-                text(&self.font, b.kind.name(), 1220., 182., 17, INK);
-                text(&self.font, "II Observation freeze", 1170., 222., 12, TEAL);
+                configured_icon(b.kind, vec2(1191., 185.), 35., accent(), b.dir, b.mirrored);
+                text(&self.font, b.kind.name(), 1220., 182., 17, ink());
+                text(
+                    &self.font,
+                    "II Observation freeze",
+                    1170.,
+                    222.,
+                    12,
+                    accent(),
+                );
                 label(
                     &self.font,
                     &format!("LAST TICK: {}", b.status.name()),
@@ -1191,7 +1252,7 @@ impl App {
                     275.,
                     245.,
                     12,
-                    MUTED,
+                    muted(),
                 );
                 label(
                     &self.font,
@@ -1267,7 +1328,11 @@ impl App {
                     if b.accepts(r, &self.game.recipes) && self.game.cargo.get(r) > 0 {
                         if button(
                             &self.font,
-                            &format!("+ {} ({})", r.name(), self.game.cargo.get(r)),
+                            &if b.kind == Kind::Generator {
+                                format!("LOAD CARBON ({})", self.game.cargo.get(r))
+                            } else {
+                                format!("+ {} ({})", r.name(), self.game.cargo.get(r))
+                            },
                             Rect::new(1170., yy, 248., 27.),
                             false,
                         ) {
@@ -1408,7 +1473,7 @@ impl App {
                     1170.,
                     217.,
                     13,
-                    INK,
+                    ink(),
                 );
                 wrapped(
                     &self.font,
@@ -1417,7 +1482,7 @@ impl App {
                     253.,
                     248.,
                     13,
-                    MUTED,
+                    muted(),
                 );
                 if button(
                     &self.font,
@@ -1435,12 +1500,12 @@ impl App {
                     186.,
                     248.,
                     14,
-                    MUTED,
+                    muted(),
                 );
             }
             return;
         }
-        text(&self.font, "THE FIRST SIGNAL", 1170., 138., 17, INK);
+        text(&self.font, "THE FIRST SIGNAL", 1170., 138., 17, ink());
         wrapped(
             &self.font,
             "Create a self-sustaining connection between two silent worlds.",
@@ -1448,7 +1513,7 @@ impl App {
             169.,
             245.,
             13,
-            MUTED,
+            muted(),
         );
         line(1170., 231., 248.);
         label(&self.font, "ENGINEERING OBJECTIVES", 1170., 258.);
@@ -1516,7 +1581,7 @@ impl App {
                 1170.,
                 y,
                 13,
-                if *done { TEAL } else { MUTED },
+                if *done { accent() } else { muted() },
             );
             text(
                 &self.font,
@@ -1524,12 +1589,12 @@ impl App {
                 1200.,
                 y,
                 12,
-                if *done { TEAL } else { INK },
+                if *done { accent() } else { ink() },
             );
-            wrapped(&self.font, sub, 1200., y + 22., 214., 11, MUTED);
+            wrapped(&self.font, sub, 1200., y + 22., 214., 11, muted());
         }
         if self.game.objective_complete() {
-            text(&self.font, "SIGNAL ESTABLISHED.", 1170., 788., 16, TEAL);
+            text(&self.font, "SIGNAL ESTABLISHED.", 1170., 788., 16, accent());
             wrapped(
                 &self.font,
                 "Commission board open [C].",
@@ -1537,7 +1602,7 @@ impl App {
                 812.,
                 240.,
                 12,
-                MUTED,
+                muted(),
             );
         } else {
             label(
@@ -1557,7 +1622,7 @@ impl App {
         }
     }
     fn toolbar(&mut self) {
-        draw_rectangle(248., 742., 900., 134., PANEL);
+        draw_rectangle(248., 742., 900., 134., panel());
         line(248., 742., 900.);
         if button(
             &self.font,
@@ -1617,16 +1682,18 @@ impl App {
                 k,
                 vec2(x + 44., 810.),
                 28.,
-                if active { TEAL } else { INK },
+                if active { accent() } else { ink() },
                 self.dir,
             );
-            text(
+            let name = loc::tr(k.name());
+            let size = fitted_size(&self.font, &name, 79., 8, 12);
+            text_raw(
                 &self.font,
-                k.name(),
+                &name,
                 x + 8.,
                 835.,
-                12,
-                if active { TEAL } else { INK },
+                size,
+                if active { accent() } else { ink() },
             );
             label(
                 &self.font,
@@ -1649,7 +1716,7 @@ impl App {
         }
     }
     fn footer(&mut self) {
-        draw_rectangle(0., 876., W, 24., Color::new(0.025, 0.055, 0.065, 1.));
+        draw_rectangle(0., 876., W, 24., panel());
         line(0., 876., W);
         label(
             &self.font,
@@ -1681,14 +1748,14 @@ impl App {
         if get_time() < self.toast_until {
             text(
                 &self.font,
-                &self.toast.chars().take(103).collect::<String>(),
+                &loc::tr(&self.toast).chars().take(103).collect::<String>(),
                 532.,
                 892.,
                 11,
                 if self.toast.starts_with('!') {
-                    AMBER
+                    amber()
                 } else {
-                    TEAL
+                    accent()
                 },
             );
         } else {
@@ -1712,9 +1779,9 @@ impl App {
         }
         draw_rectangle(0., 0., W, H, Color::new(0., 0.015, 0.025, 0.86));
         let r = Rect::new(220., 110., 1000., 660.);
-        draw_rectangle(r.x, r.y, r.w, r.h, PANEL);
-        box_border(r, EDGE);
-        draw_rectangle(r.x, r.y, 3., r.h, TEAL);
+        draw_rectangle(r.x, r.y, r.w, r.h, panel());
+        box_border(r, edge());
+        draw_rectangle(r.x, r.y, 3., r.h, accent());
         if button(
             &self.font,
             "CLOSE [ESC]",
@@ -1739,7 +1806,7 @@ impl App {
             Overlay::Lab => self.lab_panel(),
             Overlay::Menu => {
                 label(&self.font, "UNIVERSE HELD / MENU OPEN", 250., 148.);
-                text(&self.font, "A moment of stillness.", 250., 199., 30, INK);
+                text(&self.font, "A moment of stillness.", 250., 199., 30, ink());
                 wrapped(
                     &self.font,
                     "Time does not pass while this menu is open. Closing the game also stops the universe.",
@@ -1747,7 +1814,7 @@ impl App {
                     234.,
                     650.,
                     14,
-                    MUTED,
+                    muted(),
                 );
                 label(&self.font, "SAVE SLOT", 250., 312.);
                 for slot in 1..=3 {
@@ -1782,6 +1849,9 @@ impl App {
                     Rect::new(250., 507., 360., 43.),
                     false,
                 ) {
+                    if self.tutorial.is_some() {
+                        self.leave_tutorial();
+                    }
                     if self.game.lab {
                         self.leave_lab();
                     }
@@ -1790,10 +1860,18 @@ impl App {
                 }
                 if button(
                     &self.font,
-                    "SAVE & QUIT",
+                    if self.tutorial.is_some() {
+                        "LEAVE TUTORIAL"
+                    } else {
+                        "SAVE & QUIT"
+                    },
                     Rect::new(250., 564., 360., 43.),
                     false,
                 ) {
+                    if self.tutorial.is_some() {
+                        self.leave_tutorial();
+                        return false;
+                    }
                     if self.game.lab && self.design.lab_from_title {
                         self.leave_lab();
                         return true;
@@ -1827,11 +1905,27 @@ impl App {
                 }
                 if button(
                     &self.font,
-                    "SETTINGS / TEXT & NOTIFICATIONS",
+                    "SETTINGS / LANGUAGE & GRAPHICS",
                     Rect::new(250., 625., 360., 38.),
                     false,
                 ) {
                     self.overlay = Overlay::Settings;
+                }
+                if button(
+                    &self.font,
+                    if self.tutorial.is_some() {
+                        "LEAVE TUTORIAL"
+                    } else {
+                        "LEARN TO PLAY"
+                    },
+                    Rect::new(672., 675., 450., 38.),
+                    false,
+                ) {
+                    if self.tutorial.is_some() {
+                        self.leave_tutorial();
+                    } else {
+                        self.enter_tutorial();
+                    }
                 }
                 label(
                     &self.font,
@@ -1846,7 +1940,7 @@ impl App {
                     333.,
                     470.,
                     14,
-                    MUTED,
+                    muted(),
                 );
                 wrapped(
                     &self.font,
@@ -1855,13 +1949,20 @@ impl App {
                     454.,
                     470.,
                     12,
-                    MUTED,
+                    muted(),
                 );
             }
             Overlay::Research => self.research_panel(),
             Overlay::Cargo => {
                 label(&self.font, "OBSERVER / CARGO & RECOVERY", 250., 148.);
-                text(&self.font, "Carry only what matters.", 250., 200., 30, INK);
+                text(
+                    &self.font,
+                    "Carry only what matters.",
+                    250.,
+                    200.,
+                    30,
+                    ink(),
+                );
                 label(
                     &self.font,
                     &format!("CAPACITY {} / 160 ITEMS", self.game.cargo.total()),
@@ -1872,14 +1973,14 @@ impl App {
                     let y = 280. + i as f32 * 47.;
                     line(250., y + 17., 410.);
                     text(&self.font, r.symbol(), 255., y, 16, resource_color(r));
-                    text(&self.font, r.name(), 315., y, 15, INK);
+                    text(&self.font, r.name(), 315., y, 15, ink());
                     text(
                         &self.font,
                         &format!("{:03}", self.game.cargo.get(r)),
                         610.,
                         y,
                         16,
-                        INK,
+                        ink(),
                     );
                 }
                 label(&self.font, "EMERGENCY HANDCRAFTING", 715., 282.);
@@ -1890,7 +1991,7 @@ impl App {
                     316.,
                     450.,
                     14,
-                    MUTED,
+                    muted(),
                 );
                 text(
                     &self.font,
@@ -1898,7 +1999,7 @@ impl App {
                     715.,
                     430.,
                     14,
-                    AMBER,
+                    amber(),
                 );
                 if button(
                     &self.font,
@@ -1914,7 +2015,7 @@ impl App {
                     715.,
                     534.,
                     14,
-                    TEAL,
+                    accent(),
                 );
                 if button(
                     &self.font,
@@ -1931,7 +2032,7 @@ impl App {
                     661.,
                     895.,
                     13,
-                    MUTED,
+                    muted(),
                 );
             }
             Overlay::Guide => self.guide_panel(),
@@ -1944,7 +2045,7 @@ impl App {
                     250.,
                     205.,
                     27,
-                    INK,
+                    ink(),
                 );
                 self.seed_entry(250., 280.);
                 wrapped(
@@ -1958,7 +2059,7 @@ impl App {
                     420.,
                     870.,
                     14,
-                    MUTED,
+                    muted(),
                 );
                 if button(
                     &self.font,
@@ -1979,7 +2080,7 @@ impl App {
             Overlay::None => {}
         }
         if get_time() < self.toast_until {
-            wrapped(&self.font, &self.toast, 250., 744., 920., 12, TEAL);
+            wrapped(&self.font, &self.toast, 250., 744., 920., 12, accent());
         }
         false
     }
@@ -1996,8 +2097,8 @@ impl App {
             self.seed = macroquad::rand::gen_range(1u32, 1_000_000_000).to_string();
         }
         label(&self.font, "UNIVERSE SEED / TYPE A NUMBER", x, y);
-        draw_rectangle(x, y + 18., 390., 60., BG);
-        box_border(Rect::new(x, y + 18., 390., 60.), TEAL);
+        draw_rectangle(x, y + 18., 390., 60., bg());
+        box_border(Rect::new(x, y + 18., 390., 60.), accent());
         text(
             &self.font,
             &format!(
@@ -2012,8 +2113,17 @@ impl App {
             x + 20.,
             y + 58.,
             26,
-            TEAL,
+            accent(),
         );
+        if CAPTURE_MODE.load(std::sync::atomic::Ordering::Relaxed)
+            || (self.title && self.overlay != Overlay::None)
+            || is_key_down(KeyCode::LeftControl)
+            || is_key_down(KeyCode::RightControl)
+            || is_key_pressed(KeyCode::LeftControl)
+            || is_key_pressed(KeyCode::RightControl)
+        {
+            return;
+        }
         while let Some(c) = get_char_pressed() {
             if c.is_ascii_digit() && self.seed.len() < 12 {
                 self.seed.push(c);
@@ -2024,6 +2134,9 @@ impl App {
         }
     }
     fn create(&mut self) {
+        if self.tutorial.is_some() {
+            self.leave_tutorial();
+        }
         if self.game.lab {
             self.leave_lab();
         }
@@ -2043,10 +2156,10 @@ impl App {
         self.message("Universe created. Open the Field Guide [F1] to begin.");
     }
     fn title_screen(&mut self) {
-        clear_background(BG);
+        clear_background(bg());
         for i in 0..40 {
             let y = i as f32 * 25.;
-            draw_line(0., y, W, y, 0.5, Color::new(0.06, 0.10, 0.12, 1.));
+            draw_line(0., y, W, y, 0.5, theme::wash(edge(), 0.55));
         }
         let center = vec2(1060., 430.);
         for i in 0..7 {
@@ -2055,27 +2168,28 @@ impl App {
                 center.y,
                 76. + i as f32 * 43.,
                 1.,
-                if i == 2 { TEAL } else { EDGE },
+                if i == 2 { accent() } else { edge() },
             );
         }
-        draw_ellipse_lines(center.x, center.y, 340., 83., -35., 1., TEAL);
-        draw_line(650., 430., W, 430., 1., EDGE);
-        draw_line(1060., 30., 1060., 830., 1., EDGE);
+        draw_ellipse_lines(center.x, center.y, 340., 83., -35., 1., accent());
+        draw_line(650., 430., W, 430., 1., edge());
+        draw_line(1060., 30., 1060., 830., 1., edge());
         for (x, y) in [(833., 324.), (1267., 569.), (1060., 228.), (993., 686.)] {
-            draw_circle(x, y, 5., TEAL);
-            draw_circle_lines(x, y, 10., 1., EDGE);
+            draw_circle(x, y, 5., accent());
+            draw_circle_lines(x, y, 10., 1., edge());
         }
-        text(&self.font, "ABSENCE", 91., 179., 64, INK);
+        theme::title_art(&self.font);
+        text(&self.font, "ABSENCE", 91., 179., 64, ink());
         text(
             &self.font,
             "T H E   U N O B S E R V E D",
             97.,
             219.,
             16,
-            TEAL,
+            accent(),
         );
-        text(&self.font, "A universe moves", 97., 321., 32, INK);
-        text(&self.font, "when you look away.", 97., 367., 32, INK);
+        text(&self.font, "A universe moves", 97., 321., 32, ink());
+        text(&self.font, "when you look away.", 97., 367., 32, ink());
         wrapped(
             &self.font,
             "An engineering sandbox about attention, time and the quiet machinery between worlds.",
@@ -2083,13 +2197,33 @@ impl App {
             416.,
             490.,
             15,
-            MUTED,
+            muted(),
         );
         self.seed_entry(97., 497.);
+        UI_BLOCKED.store(
+            self.overlay != Overlay::None || display::navigation_hit(),
+            std::sync::atomic::Ordering::Relaxed,
+        );
+        if button(
+            &self.font,
+            "LEARN TO PLAY",
+            Rect::new(97., 592., 265., 42.),
+            false,
+        ) {
+            self.enter_tutorial();
+        }
+        if button(
+            &self.font,
+            "SETTINGS",
+            Rect::new(377., 592., 275., 42.),
+            false,
+        ) {
+            self.overlay = Overlay::Settings;
+        }
         if button(
             &self.font,
             "ENGINEERING LAB",
-            Rect::new(507., 603., 145., 48.),
+            Rect::new(507., 650., 145., 48.),
             false,
         ) {
             self.enter_lab();
@@ -2097,9 +2231,11 @@ impl App {
         if button(
             &self.font,
             "CREATE UNIVERSE  >",
-            Rect::new(97., 603., 390., 48.),
+            Rect::new(97., 650., 390., 48.),
             true,
-        ) || is_key_pressed(KeyCode::Enter)
+        ) || (!CAPTURE_MODE.load(std::sync::atomic::Ordering::Relaxed)
+            && self.overlay == Overlay::None
+            && is_key_pressed(KeyCode::Enter))
         {
             self.create();
         }
@@ -2107,7 +2243,7 @@ impl App {
             if button(
                 &self.font,
                 &format!("SLOT {slot}"),
-                Rect::new(97. + (slot - 1) as f32 * 134., 675., 122., 31.),
+                Rect::new(97. + (slot - 1) as f32 * 134., 716., 122., 31.),
                 self.slot == slot,
             ) {
                 self.slot = slot;
@@ -2116,16 +2252,16 @@ impl App {
         if button(
             &self.font,
             "CONTINUE SELECTED SLOT",
-            Rect::new(97., 721., 390., 38.),
+            Rect::new(97., 763., 390., 38.),
             false,
         ) {
             self.load();
         }
-        label(&self.font, "NATIVE LINUX / OFFLINE / EPOCH 01", 97., 835.);
+        label(&self.font, "NATIVE LINUX / OFFLINE / EPOCH 01", 97., 885.);
         label(&self.font, "OBSERVATION ARRESTS LOCAL TIME.", 879., 823.);
         label(&self.font, "ABSENCE PERMITS CHANGE.", 879., 846.);
         if get_time() < self.toast_until {
-            wrapped(&self.font, &self.toast, 97., 792., 680., 12, AMBER);
+            wrapped(&self.font, &self.toast, 97., 829., 680., 12, amber());
         }
     }
 }
@@ -2137,11 +2273,14 @@ pub async fn run(options: crate::cli::WindowOptions) {
         probe,
         windowed,
         ui_scale,
+        language,
+        theme,
+        tutorial: practice,
     } = options;
     CAPTURE_MODE.store(capture.is_some(), std::sync::atomic::Ordering::Relaxed);
     let font =
         load_ttf_font_from_bytes(include_bytes!("../assets/Mono.ttf")).expect("Bundled font");
-    let mut preferences = if capture.is_some() || probe.is_some() {
+    let mut preferences = if capture.is_some() {
         preferences::Preferences::default()
     } else {
         preferences::Preferences::load()
@@ -2149,12 +2288,20 @@ pub async fn run(options: crate::cli::WindowOptions) {
     if let Some(scale) = ui_scale {
         preferences.ui_scale = scale;
     }
+    if let Some(language) = language {
+        preferences.language = language;
+    }
+    if let Some(theme) = theme {
+        preferences.theme = theme;
+    }
     let mut a = App {
         ui_pan: vec2(0.5, 0.5),
         ui_drag: None,
         last_event: String::new(),
         ephemeral: engineering,
         campaign: None,
+        tutorial: None,
+        practice_view: None,
         design: DesignUi {
             favorites: preferences.favorites.clone(),
             file: absence::save::data_dir()
@@ -2193,12 +2340,18 @@ pub async fn run(options: crate::cli::WindowOptions) {
         confirm_new: false,
         fullscreen: !windowed,
     };
+    if practice {
+        a.enter_tutorial();
+    }
     let mut frame = 0;
     let mut last_pointer = mouse();
     let mut last_activity = get_time();
     let mut capture_target: Option<RenderTarget> = None;
     loop {
         frame += 1;
+        display::begin_controls(probe.is_some());
+        theme::set(a.preferences.theme);
+        loc::set_language(a.preferences.language);
         let (fw, fh) = macroquad::miniquad::window::screen_size();
         if capture.is_some()
             && capture_target
@@ -2244,13 +2397,13 @@ pub async fn run(options: crate::cli::WindowOptions) {
             a.input();
         }
         UI_BLOCKED.store(
-            display::navigation_hit(),
+            a.overlay != Overlay::None || display::navigation_hit(),
             std::sync::atomic::Ordering::Relaxed,
         );
         if a.title {
             a.title_screen();
         } else {
-            clear_background(BG);
+            clear_background(bg());
             UI_BLOCKED.store(
                 a.overlay != Overlay::None || display::navigation_hit(),
                 std::sync::atomic::Ordering::Relaxed,
@@ -2261,6 +2414,7 @@ pub async fn run(options: crate::cli::WindowOptions) {
             a.toolbar();
             a.inspector();
             a.footer();
+            a.tutorial_panel();
             UI_BLOCKED.store(
                 display::navigation_hit(),
                 std::sync::atomic::Ordering::Relaxed,
@@ -2277,6 +2431,15 @@ pub async fn run(options: crate::cli::WindowOptions) {
                 a.autosave = now;
             }
         }
+        if a.title {
+            UI_BLOCKED.store(
+                display::navigation_hit(),
+                std::sync::atomic::Ordering::Relaxed,
+            );
+            if a.modal() {
+                break;
+            }
+        }
         a.ui_navigation(capture_target.clone());
         if let Some(ref path) = probe
             && frame % 5 == 0
@@ -2286,7 +2449,7 @@ pub async fn run(options: crate::cli::WindowOptions) {
 
         if let Some(ref target) = capture_target {
             set_default_camera();
-            clear_background(BG);
+            clear_background(bg());
             draw_texture_ex(
                 &target.texture,
                 0.,
@@ -2303,39 +2466,52 @@ pub async fn run(options: crate::cli::WindowOptions) {
             // Exercise the production renderer without desktop input or touching user saves.
             if frame % 20 == 0 {
                 let stage = frame / 20;
-                let names = [
-                    "title",
-                    "factory",
-                    "generator",
-                    "research",
-                    "guide",
-                    "cargo",
-                    "menu",
-                    "telemetry",
-                    "portal",
-                    "assembler",
-                    "commissions",
-                    "splitter-tool",
-                    "solar",
-                    "routing",
-                    "universe",
-                    "branches",
-                    "blueprints",
-                    "catalog",
-                    "statistics",
-                    "events",
-                    "engineering-trials",
-                    "construction-guide",
-                    "engineering-guide",
-                    "settings",
-                    "lab",
-                    "power-grids",
-                    "configuration",
-                    "experiment",
-                    "comparison",
-                    "logistics",
-                    "blueprint-preview",
-                ];
+                let names: &[&str] = if practice {
+                    &[
+                        "practice-intro",
+                        "practice-extraction",
+                        "practice-flow",
+                        "practice-power",
+                        "practice-absence",
+                        "practice-collection",
+                        "practice-research",
+                        "practice-complete",
+                    ]
+                } else {
+                    &[
+                        "title",
+                        "factory",
+                        "generator",
+                        "research",
+                        "guide",
+                        "cargo",
+                        "menu",
+                        "telemetry",
+                        "portal",
+                        "assembler",
+                        "commissions",
+                        "splitter-tool",
+                        "solar",
+                        "routing",
+                        "universe",
+                        "branches",
+                        "blueprints",
+                        "catalog",
+                        "statistics",
+                        "events",
+                        "engineering-trials",
+                        "construction-guide",
+                        "engineering-guide",
+                        "settings",
+                        "lab",
+                        "power-grids",
+                        "configuration",
+                        "experiment",
+                        "comparison",
+                        "logistics",
+                        "blueprint-preview",
+                    ]
+                };
                 if let Some(name) = names.get(stage - 1) {
                     std::fs::create_dir_all(directory).expect("Render output directory");
                     capture_target
@@ -2345,199 +2521,209 @@ pub async fn run(options: crate::cli::WindowOptions) {
                         .get_texture_data()
                         .export_png(&format!("{directory}/{stage:02}-{name}.png"));
                 }
-                match stage {
-                    1 => {
-                        a.create();
-                        let start = 29 * SIZE + 26;
-                        for (p, k) in [
-                            (start, Kind::Extractor),
-                            (start + 1, Kind::Conveyor),
-                            (start + 2, Kind::Furnace),
-                            (start + 3, Kind::Storage),
-                            (start + SIZE, Kind::Generator),
-                        ] {
-                            a.cmd(Command::Build {
-                                world: 0,
-                                pos: p,
-                                kind: k,
-                                dir: 0,
-                            });
-                        }
-                        a.cmd(Command::Load {
-                            world: 0,
-                            pos: start + SIZE,
-                            resource: Resource::Carbon,
-                        });
-                        a.observe(Some(1));
-                        a.game.advance(250);
-                        a.observe(Some(0));
-                        a.game.step_mode = true;
+                if practice {
+                    if stage >= absence::tutorial::STEPS {
+                        break;
                     }
-                    2 => a.selected = Some(30 * SIZE + 26),
-                    3 => a.overlay = Overlay::Research,
-                    4 => a.overlay = Overlay::Guide,
-                    5 => a.overlay = Overlay::Cargo,
-                    6 => a.overlay = Overlay::Menu,
-                    7 => {
-                        a.overlay = Overlay::None;
-                        a.observe(None);
-                    }
-                    8 => {
-                        a.game = crate::cli::scenario_game().expect("Engineering scenario");
-                        a.observe(Some(0));
-                        a.selected = Some(29 * SIZE + 30);
-                    }
-                    9 => a.selected = Some(32 * SIZE + 30),
-                    10 => {
-                        a.overlay = Overlay::Contracts;
-                    }
-                    11 => {
-                        a.overlay = Overlay::None;
-                        a.selected = None;
-                        a.tool = Some(Kind::Splitter);
-                    }
-                    12 => {
-                        a.tool = None;
-                        a.observe(Some(1));
-                        for _ in 0..3 {
-                            a.cmd(Command::Collect {
-                                world: 1,
-                                pos: 34 * SIZE + 26,
-                            });
-                        }
-                        a.observe(Some(0));
-                        let silicate = a.game.worlds[0]
-                            .deposits
-                            .iter()
-                            .position(|d| {
-                                d.as_ref().is_some_and(|d| {
-                                    d.resource == Resource::Silicate && d.amount > 6
-                                })
-                            })
-                            .expect("Silicate deposit");
-                        for _ in 0..2 {
-                            a.cmd(Command::Harvest {
-                                world: 0,
-                                pos: silicate,
-                            });
-                            a.cmd(Command::Handcraft(Resource::Conductor));
-                        }
-                        a.cmd(Command::Build {
-                            world: 0,
-                            pos: 31 * SIZE + 32,
-                            kind: Kind::Solar,
-                            dir: 0,
-                        });
-                        a.cmd(Command::Build {
-                            world: 0,
-                            pos: 31 * SIZE + 31,
-                            kind: Kind::Splitter,
-                            dir: 0,
-                        });
-                        assert_eq!(
-                            a.game.worlds[0].buildings[&(31 * SIZE + 32)].kind,
-                            Kind::Solar
-                        );
-                        a.observe(Some(1));
-                        a.game.advance(50);
-                        a.observe(Some(0));
-                        a.selected = Some(31 * SIZE + 32);
-                    }
-                    13 => a.selected = Some(31 * SIZE + 31),
-                    14 => {
-                        a.game = crate::cli::engineering_fixture()
-                            .expect("Distributed campaign fixture");
-                        a.game.step_mode = true;
-                        a.overlay = Overlay::None;
-                        a.observe(None);
-                    }
-                    15 => a.overlay = Overlay::Research,
-                    16 => a.overlay = Overlay::Blueprints,
-                    17 => a.overlay = Overlay::Catalog,
-                    18 => a.overlay = Overlay::Statistics,
-                    19 => a.overlay = Overlay::Events,
-                    20 => {
-                        a.overlay = Overlay::Contracts;
-                        a.design.commission_tab = 1;
-                    }
-                    21 => {
-                        a.overlay = Overlay::Guide;
-                        a.design.guide_page = 1;
-                    }
-                    22 => a.design.guide_page = 2,
-                    23 => {
-                        a.overlay = Overlay::Settings;
-                    }
-                    24 => {
-                        a.enter_lab();
-                    }
-                    25 => {
-                        for (p, k) in [
-                            (29 * SIZE + 27, Kind::PowerPole),
-                            (29 * SIZE + 28, Kind::Solar),
-                            (29 * SIZE + 29, Kind::Battery),
-                            (30 * SIZE + 27, Kind::LabSource),
-                            (30 * SIZE + 28, Kind::Furnace),
-                            (30 * SIZE + 29, Kind::LabSink),
-                            (29 * SIZE + 45, Kind::PowerPole),
-                            (29 * SIZE + 46, Kind::Furnace),
-                        ] {
-                            a.game
-                                .command(Command::Build {
+                    a.capture_practice_step(stage);
+                } else {
+                    match stage {
+                        1 => {
+                            a.create();
+                            let start = 29 * SIZE + 26;
+                            for (p, k) in [
+                                (start, Kind::Extractor),
+                                (start + 1, Kind::Conveyor),
+                                (start + 2, Kind::Furnace),
+                                (start + 3, Kind::Storage),
+                                (start + SIZE, Kind::Generator),
+                            ] {
+                                a.cmd(Command::Build {
                                     world: 0,
                                     pos: p,
                                     kind: k,
                                     dir: 0,
-                                })
-                                .expect("Lab fixture structure");
+                                });
+                            }
+                            a.cmd(Command::Load {
+                                world: 0,
+                                pos: start + SIZE,
+                                resource: Resource::Carbon,
+                            });
+                            a.observe(Some(1));
+                            a.game.advance(250);
+                            a.observe(Some(0));
+                            a.game.step_mode = true;
                         }
-                        a.game
-                            .command(Command::Load {
+                        2 => a.selected = Some(30 * SIZE + 26),
+                        3 => a.overlay = Overlay::Research,
+                        4 => a.overlay = Overlay::Guide,
+                        5 => a.overlay = Overlay::Cargo,
+                        6 => a.overlay = Overlay::Menu,
+                        7 => {
+                            a.overlay = Overlay::None;
+                            a.observe(None);
+                        }
+                        8 => {
+                            a.game = crate::cli::scenario_game().expect("Engineering scenario");
+                            a.observe(Some(0));
+                            a.selected = Some(29 * SIZE + 30);
+                        }
+                        9 => a.selected = Some(32 * SIZE + 30),
+                        10 => {
+                            a.overlay = Overlay::Contracts;
+                        }
+                        11 => {
+                            a.overlay = Overlay::None;
+                            a.selected = None;
+                            a.tool = Some(Kind::Splitter);
+                        }
+                        12 => {
+                            a.tool = None;
+                            a.observe(Some(1));
+                            for _ in 0..3 {
+                                a.cmd(Command::Collect {
+                                    world: 1,
+                                    pos: 34 * SIZE + 26,
+                                });
+                            }
+                            a.observe(Some(0));
+                            let silicate = a.game.worlds[0]
+                                .deposits
+                                .iter()
+                                .position(|d| {
+                                    d.as_ref().is_some_and(|d| {
+                                        d.resource == Resource::Silicate && d.amount > 6
+                                    })
+                                })
+                                .expect("Silicate deposit");
+                            for _ in 0..2 {
+                                a.cmd(Command::Harvest {
+                                    world: 0,
+                                    pos: silicate,
+                                });
+                                a.cmd(Command::Handcraft(Resource::Conductor));
+                            }
+                            a.cmd(Command::Build {
                                 world: 0,
-                                pos: 29 * SIZE + 46,
-                                resource: Resource::Ferrite,
-                            })
-                            .expect("Isolated consumer input");
-                        a.game
-                            .command(Command::GridMode {
+                                pos: 31 * SIZE + 32,
+                                kind: Kind::Solar,
+                                dir: 0,
+                            });
+                            a.cmd(Command::Build {
                                 world: 0,
-                                local: true,
-                            })
-                            .unwrap();
-                        a.design.lab_result = Some(a.game.run_experiment(1000).unwrap());
-                        a.overlay = Overlay::Power;
+                                pos: 31 * SIZE + 31,
+                                kind: Kind::Splitter,
+                                dir: 0,
+                            });
+                            assert_eq!(
+                                a.game.worlds[0].buildings[&(31 * SIZE + 32)].kind,
+                                Kind::Solar
+                            );
+                            a.observe(Some(1));
+                            a.game.advance(50);
+                            a.observe(Some(0));
+                            a.selected = Some(31 * SIZE + 32);
+                        }
+                        13 => a.selected = Some(31 * SIZE + 31),
+                        14 => {
+                            a.game = crate::cli::engineering_fixture()
+                                .expect("Distributed campaign fixture");
+                            a.game.step_mode = true;
+                            a.overlay = Overlay::None;
+                            a.observe(None);
+                        }
+                        15 => a.overlay = Overlay::Research,
+                        16 => a.overlay = Overlay::Blueprints,
+                        17 => a.overlay = Overlay::Catalog,
+                        18 => a.overlay = Overlay::Statistics,
+                        19 => a.overlay = Overlay::Events,
+                        20 => {
+                            a.overlay = Overlay::Contracts;
+                            a.design.commission_tab = 1;
+                        }
+                        21 => {
+                            a.overlay = Overlay::Guide;
+                            a.design.guide_page = 1;
+                        }
+                        22 => a.design.guide_page = 2,
+                        23 => {
+                            a.overlay = Overlay::Settings;
+                        }
+                        24 => {
+                            a.enter_lab();
+                        }
+                        25 => {
+                            for (p, k) in [
+                                (29 * SIZE + 27, Kind::PowerPole),
+                                (29 * SIZE + 28, Kind::Solar),
+                                (29 * SIZE + 29, Kind::Battery),
+                                (30 * SIZE + 27, Kind::LabSource),
+                                (30 * SIZE + 28, Kind::Furnace),
+                                (30 * SIZE + 29, Kind::LabSink),
+                                (29 * SIZE + 45, Kind::PowerPole),
+                                (29 * SIZE + 46, Kind::Furnace),
+                            ] {
+                                a.game
+                                    .command(Command::Build {
+                                        world: 0,
+                                        pos: p,
+                                        kind: k,
+                                        dir: 0,
+                                    })
+                                    .expect("Lab fixture structure");
+                            }
+                            a.game
+                                .command(Command::Load {
+                                    world: 0,
+                                    pos: 29 * SIZE + 46,
+                                    resource: Resource::Ferrite,
+                                })
+                                .expect("Isolated consumer input");
+                            a.game
+                                .command(Command::GridMode {
+                                    world: 0,
+                                    local: true,
+                                })
+                                .unwrap();
+                            a.design.lab_result = Some(a.game.run_experiment(1000).unwrap());
+                            a.overlay = Overlay::Power;
+                        }
+                        26 => {
+                            a.selected = Some(30 * SIZE + 28);
+                            a.overlay = Overlay::Configure;
+                        }
+                        27 => a.overlay = Overlay::Lab,
+                        28 => {
+                            a.design.lab_a = a.design.lab_result.clone();
+                            a.game
+                                .command(Command::LabConditions {
+                                    world: 0,
+                                    solar: 6,
+                                    smelting: 2,
+                                })
+                                .unwrap();
+                            a.design.lab_result = Some(a.game.run_experiment(1000).unwrap());
+                            a.design.lab_b = a.design.lab_result.clone();
+                        }
+                        29 => {
+                            a.overlay = Overlay::None;
+                            a.design.layer = 1;
+                            a.selected = None;
+                        }
+                        30 => {
+                            a.design.layer = 0;
+                            a.design.preview = Some(a.game.blueprints[0].clone());
+                        }
+                        _ => break,
                     }
-                    26 => {
-                        a.selected = Some(30 * SIZE + 28);
-                        a.overlay = Overlay::Configure;
-                    }
-                    27 => a.overlay = Overlay::Lab,
-                    28 => {
-                        a.design.lab_a = a.design.lab_result.clone();
-                        a.game
-                            .command(Command::LabConditions {
-                                world: 0,
-                                solar: 6,
-                                smelting: 2,
-                            })
-                            .unwrap();
-                        a.design.lab_result = Some(a.game.run_experiment(1000).unwrap());
-                        a.design.lab_b = a.design.lab_result.clone();
-                    }
-                    29 => {
-                        a.overlay = Overlay::None;
-                        a.design.layer = 1;
-                        a.selected = None;
-                    }
-                    30 => {
-                        a.design.layer = 0;
-                        a.design.preview = Some(a.game.blueprints[0].clone());
-                    }
-                    _ => break,
                 }
             }
         }
         if is_quit_requested() {
+            if a.tutorial.is_some() {
+                a.leave_tutorial();
+            }
             if a.game.lab {
                 a.leave_lab();
             }

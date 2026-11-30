@@ -53,7 +53,7 @@ Envelope version 3 reads versions 1–3. Migration preserves the first two maps,
 
 The App holds the campaign separately while Lab runs. Only the Blueprint library returns. Test Sources/Sinks are Lab-only and excluded from capture, footprint and construction cost. Lab cannot be saved as a campaign. Bounded experiments release observation, run at most 100 ticks per UI frame, allow interruption, then observe the resulting snapshot. A/B results are explicit copies of measured runs, not automatic predictions.
 
-Preferences are app-local JSON under `$XDG_CONFIG_HOME/absence/settings.json`. They contain whole-interface zoom, notifications and catalog favorites; they do not alter campaign economics. No system/compositor configuration, background service, external AI API or WebView is used.
+Preferences are app-local JSON under `$XDG_CONFIG_HOME/absence/settings.json`. They contain whole-interface zoom, notifications, catalog favorites, language and visual theme; they do not alter campaign economics. No system/compositor configuration, background service, external AI API or WebView is used.
 
 ## Physical framebuffer and UI coordinates
 
@@ -62,3 +62,11 @@ Wayland negotiates a per-surface fractional scale; logical toplevel dimensions a
 `presentation::Viewport` maps the aspect-preserving design canvas to physical pixels, including independent 75–200% UI zoom and bounded panning. Mouse input converts from Macroquad logical coordinates through DPI and the exact inverse viewport. Text measurement/drawing share a camera-aware raster size and compensation, giving one atlas texel per physical pixel. Axis-aligned strokes and rectangle edges snap to framebuffer pixels. Circle/ellipse tessellation follows physical radius. No sharpening shader, compositor override or fixed-resolution upscaling is used.
 
 At enlarged zoom, native edge scrollbars keep all controls reachable; this is canvas scrolling, not automatic panel reflow. Ctrl+0 restores fit. The old `text_scale` preference migrates through a serde alias into `ui_scale`; simulation saves do not change. See `docs/HIDPI.md` for exact mode/DPI/input checks and resource measurements.
+
+## Localized presentation and tutorial isolation
+
+`localization` is presentation-only. English content/messages remain stable in simulation and saves. A bundled catalog resolves exact entries and whole-message templates after Rust formatting, preserving named/positional parameter values. UI wrapping and button measurement happen after localization. Cache entries are bounded at 2,048. Catalog tests check uniqueness, parameter retention, every dynamic template and all core machine/recipe/tutorial content. Editable text fields draw raw data. Cyrillic is subset into Absence Mono under the retained OFL license.
+
+`ui/theme` supplies a palette and procedural terrain, ore and machine art. Signal Foundry uses twelve-cell sprite masks and contiguous horizontal material runs; rectangles are snapped to the existing physical viewport. Other themes use the native vector renderer. No sprite framebuffer, full-screen filter, extra graphics dependency or simulation effect is introduced.
+
+`tutorial::Tutorial` swaps the campaign into a held value and starts an ordinary `Game::new(7421)`. It validates lesson evidence from actual factories, fuel, production, collection and research. App retains the prior design/camera/tool state separately. Practice blocks campaign saves, Lab entry and autosave; leaving discards its game and restores the held campaign. Restart also clears private lesson evidence. The normal quit path restores the campaign before any ordinary save. No practice stock, time, technology or Blueprint library returns. Tests replay the complete lesson path with validated commands and compare serialized held/restored campaigns. Native diagnostics additionally expose bounded visible button geometry and state digests only when `--display-check` is requested, allowing actual pointer/keyboard verification without a second UI implementation.

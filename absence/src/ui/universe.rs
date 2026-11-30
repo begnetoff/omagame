@@ -2,8 +2,8 @@ use super::*;
 use absence::technology::Branch;
 impl App {
     pub(super) fn sidebar_engineering(&mut self) {
-        draw_rectangle(0., 72., 248., 804., PANEL);
-        draw_line(247., 72., 247., 876., 1., EDGE);
+        draw_rectangle(0., 72., 248., 804., panel());
+        draw_line(247., 72., 247., 876., 1., edge());
         label(
             &self.font,
             &format!(
@@ -25,28 +25,27 @@ impl App {
                 r.w,
                 r.h,
                 if observed {
-                    Color::new(0.06, 0.14, 0.14, 1.)
+                    theme::wash(accent(), 0.12)
                 } else {
-                    BG
+                    bg()
                 },
             );
-            box_border(r, if observed { TEAL } else { EDGE });
+            box_border(r, if observed { accent() } else { edge() });
             text(
                 &self.font,
-                &format!("{:02} {}", index + 1, world.name),
+                &format!("{:02} {}", index + 1, loc::tr(&world.name)),
                 32.,
                 y + 24.,
                 15,
-                if world.unlocked { INK } else { MUTED },
+                if world.unlocked { ink() } else { muted() },
             );
             if world.unlocked {
                 label(
                     &self.font,
                     &format!(
-                        "SMELT {}{} / SOLAR {}",
-                        if index == 2 { "0.5" } else { "" },
+                        "SMELT {} / SOLAR {}",
                         if index == 2 {
-                            String::new()
+                            "0.5x".to_owned()
                         } else {
                             format!("{}x", world.profile.smelting)
                         },
@@ -67,7 +66,7 @@ impl App {
                     32.,
                     y + 66.,
                     11,
-                    if observed { TEAL } else { AMBER },
+                    if observed { accent() } else { amber() },
                 );
                 label(
                     &self.font,
@@ -90,7 +89,7 @@ impl App {
                     y + 50.,
                     183.,
                     11,
-                    MUTED,
+                    muted(),
                 );
             }
             if r.contains(mouse())
@@ -153,8 +152,8 @@ impl App {
             268.,
             98.,
         );
-        text(&self.font, "NO DIRECT OBSERVATION", 970., 98., 10, AMBER);
-        draw_rectangle(MAP.x, MAP.y, MAP.w, MAP.h, BG);
+        text(&self.font, "NO DIRECT OBSERVATION", 970., 98., 10, amber());
+        draw_rectangle(MAP.x, MAP.y, MAP.w, MAP.h, bg());
         let cards = [
             Rect::new(280., 145., 370., 242.),
             Rect::new(746., 145., 370., 242.),
@@ -182,7 +181,7 @@ impl App {
                 continue;
             }
             let (a, b) = (centers[from], centers[to]);
-            draw_line(a.x, a.y, b.x, b.y, 1.5, TEAL);
+            draw_line(a.x, a.y, b.x, b.y, 1.5, accent());
             let mid = (a + b) / 2.;
             let dir = (b - a).normalize();
             let side = vec2(-dir.y, dir.x);
@@ -190,7 +189,7 @@ impl App {
                 mid + dir * 8.,
                 mid - dir * 5. + side * 5.,
                 mid - dir * 5. - side * 5.,
-                TEAL,
+                accent(),
             );
             label(
                 &self.font,
@@ -201,13 +200,13 @@ impl App {
         }
         for (index, r) in cards.into_iter().enumerate() {
             let w = &self.game.worlds[index];
-            draw_rectangle(r.x, r.y, r.w, r.h, PANEL);
+            draw_rectangle(r.x, r.y, r.w, r.h, panel());
             box_border(
                 r,
                 if self.design.overview_world == index {
-                    TEAL
+                    accent()
                 } else {
-                    EDGE
+                    edge()
                 },
             );
             text(
@@ -216,7 +215,7 @@ impl App {
                 r.x + 18.,
                 r.y + 30.,
                 18,
-                if w.unlocked { INK } else { MUTED },
+                if w.unlocked { ink() } else { muted() },
             );
             label(&self.font, &w.profile.name, r.x + 18., r.y + 53.);
             if w.unlocked {
@@ -236,7 +235,7 @@ impl App {
                     r.x + 18.,
                     r.y + 84.,
                     12,
-                    TEAL,
+                    accent(),
                 );
                 text(
                     &self.font,
@@ -244,7 +243,7 @@ impl App {
                     r.x + 18.,
                     r.y + 111.,
                     12,
-                    if warnings > 0 { AMBER } else { INK },
+                    if warnings > 0 { amber() } else { ink() },
                 );
                 let mut produced: Vec<_> = RESOURCES
                     .into_iter()
@@ -254,7 +253,7 @@ impl App {
                 let line = produced
                     .into_iter()
                     .take(2)
-                    .map(|r| format!("{} {}", w.produced.get(r), r.name()))
+                    .map(|r| format!("{} {}", w.produced.get(r), loc::tr(r.name())))
                     .collect::<Vec<_>>()
                     .join(" / ");
                 label(
@@ -303,7 +302,7 @@ impl App {
                     r.y + 93.,
                     334.,
                     13,
-                    MUTED,
+                    muted(),
                 );
                 if button(
                     &self.font,
@@ -335,7 +334,7 @@ impl App {
             250.,
             200.,
             28,
-            INK,
+            ink(),
         );
         let alloy: u32 = self
             .game
@@ -413,16 +412,16 @@ impl App {
         }
     }
     fn research_card(&self, name: &str, requirement: &str, done: bool, x: f32, y: f32) {
-        box_border(Rect::new(x, y, 450., 136.), EDGE);
+        box_border(Rect::new(x, y, 450., 136.), edge());
         text(
             &self.font,
             name,
             x + 16.,
             y + 29.,
             17,
-            if done { TEAL } else { INK },
+            if done { accent() } else { ink() },
         );
-        wrapped(&self.font, requirement, x + 16., y + 54., 418., 11, MUTED);
+        wrapped(&self.font, requirement, x + 16., y + 54., 418., 11, muted());
     }
     pub(super) fn events_panel(&mut self) {
         label(&self.font, "EVENT HISTORY / LAST 50 RECORDS", 250., 148.);
@@ -432,7 +431,7 @@ impl App {
             250.,
             200.,
             28,
-            INK,
+            ink(),
         );
         for (i, event) in self.game.events.iter().rev().take(14).enumerate() {
             text(
@@ -441,7 +440,7 @@ impl App {
                 250.,
                 249. + i as f32 * 32.,
                 11,
-                TEAL,
+                accent(),
             );
             wrapped(
                 &self.font,
@@ -450,7 +449,7 @@ impl App {
                 249. + i as f32 * 32.,
                 880.,
                 12,
-                MUTED,
+                muted(),
             );
         }
     }

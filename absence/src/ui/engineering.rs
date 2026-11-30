@@ -35,8 +35,8 @@ pub(super) struct DesignUi {
 }
 fn field(font: &Font, title: &str, value: &mut String, r: Rect, focus: &mut u8, id: u8) {
     label(font, title, r.x, r.y - 8.);
-    draw_rectangle(r.x, r.y, r.w, r.h, BG);
-    box_border(r, if *focus == id { TEAL } else { EDGE });
+    draw_rectangle(r.x, r.y, r.w, r.h, bg());
+    box_border(r, if *focus == id { accent() } else { edge() });
     let shown: String = value
         .chars()
         .rev()
@@ -45,7 +45,7 @@ fn field(font: &Font, title: &str, value: &mut String, r: Rect, focus: &mut u8, 
         .chars()
         .rev()
         .collect();
-    text(font, &shown, r.x + 10., r.y + 22., 13, INK);
+    text_raw(font, &shown, r.x + 10., r.y + 22., 13, ink());
     if r.contains(mouse()) && is_mouse_button_pressed(MouseButton::Left) {
         *focus = id;
     }
@@ -91,7 +91,7 @@ impl App {
             250.,
             198.,
             28,
-            INK,
+            ink(),
         );
         field(
             &self.font,
@@ -111,6 +111,9 @@ impl App {
                 format!("{} {}", b.name, b.category)
                     .to_lowercase()
                     .contains(&search)
+                    || format!("{} {}", loc::tr(&b.name), loc::tr(&b.category))
+                        .to_lowercase()
+                        .contains(&search)
             })
             .map(|(i, b)| (i, b.name.clone()))
             .collect();
@@ -196,12 +199,12 @@ impl App {
             }
             wrapped(
                 &self.font,
-                &format!("COST: {}", b.costs_text()),
+                &format!("COST: {}", stock_text(&b.cost())),
                 594.,
                 473.,
                 578.,
                 13,
-                AMBER,
+                amber(),
             );
             if button(
                 &self.font,
@@ -337,7 +340,7 @@ impl App {
     }
     pub(super) fn catalog_panel(&mut self) {
         label(&self.font, "CONSTRUCTION / SEARCH & FAVORITES", 250., 148.);
-        text(&self.font, "Choose the next tool.", 250., 198., 28, INK);
+        text(&self.font, "Choose the next tool.", 250., 198., 28, ink());
         field(
             &self.font,
             "SEARCH STRUCTURES",
@@ -363,7 +366,10 @@ impl App {
         let kinds: Vec<Kind> = KINDS
             .into_iter()
             .filter(|k| self.game.lab || !matches!(k, Kind::LabSource | Kind::LabSink))
-            .filter(|k| k.name().to_lowercase().contains(&query))
+            .filter(|k| {
+                k.name().to_lowercase().contains(&query)
+                    || loc::tr(k.name()).to_lowercase().contains(&query)
+            })
             .filter(|k| match self.design.catalog_category {
                 1 => matches!(k, Kind::Extractor | Kind::Furnace | Kind::Assembler),
                 2 => matches!(
@@ -418,13 +424,13 @@ impl App {
                 self.save_preferences();
             }
             if Rect::new(x, y, 294., 60.).contains(mouse()) {
-                draw_rectangle(245., 712., 944., 38., BG);
-                wrapped(&self.font, k.description(), 252., 727., 920., 11, TEAL);
+                draw_rectangle(245., 712., 944., 38., bg());
+                wrapped(&self.font, k.description(), 252., 727., 920., 11, accent());
             }
             let cost = k
                 .cost()
                 .into_iter()
-                .map(|(r, n)| format!("{n} {}", r.name()))
+                .map(|(r, n)| format!("{n} {}", loc::tr(r.name())))
                 .collect::<Vec<_>>()
                 .join(" + ");
             label(&self.font, &cost, x, y + 54.);
@@ -453,7 +459,7 @@ impl App {
         let Some(b) = self.game.worlds[w].buildings.get(&p).cloned() else {
             return;
         };
-        text(&self.font, b.kind.name(), 250., 200., 28, INK);
+        text(&self.font, b.kind.name(), 250., 200., 28, ink());
         let mut settings = Settings::capture(&b, &self.game);
         let mut changed = false;
         if button(
@@ -497,12 +503,12 @@ impl App {
                 &self.font,
                 &format!(
                     "{}: {}",
-                    if b.kind == Kind::LabSource {
+                    loc::tr(if b.kind == Kind::LabSource {
                         "SOURCE MATERIAL"
                     } else {
                         "RESOURCE FILTER"
-                    },
-                    b.filter.map_or("ALL", |r| r.name())
+                    }),
+                    loc::tr(b.filter.map_or("ALL", |r| r.name()))
                 ),
                 Rect::new(250., 420., 430., 38.),
                 false,
@@ -591,7 +597,7 @@ impl App {
                         recipe.power,
                         recipe
                             .world
-                            .map_or(String::new(), |kind| format!(" / {}", kind.name()))
+                            .map_or(String::new(), |kind| format!(" / {}", loc::tr(kind.name())))
                     ),
                     730.,
                     y + 53.,
@@ -604,7 +610,7 @@ impl App {
             250.,
             638.,
             12,
-            MUTED,
+            muted(),
         );
         if b.kind == Kind::Battery {
             text(
@@ -613,7 +619,7 @@ impl App {
                 730.,
                 274.,
                 18,
-                TEAL,
+                accent(),
             );
             if button(
                 &self.font,
@@ -635,7 +641,7 @@ impl App {
                 395.,
                 430.,
                 13,
-                MUTED,
+                muted(),
             );
         }
         if b.kind == Kind::Splitter {
@@ -661,7 +667,7 @@ impl App {
                 521.,
                 430.,
                 13,
-                MUTED,
+                muted(),
             );
         }
         if changed {
@@ -680,7 +686,7 @@ impl App {
                 let a = origin + vec2((a % SIZE) as f32 + 0.5, (a / SIZE) as f32 + 0.5) * self.zoom;
                 let b = origin + vec2((b % SIZE) as f32 + 0.5, (b / SIZE) as f32 + 0.5) * self.zoom;
                 if MAP.contains(a) && MAP.contains(b) {
-                    draw_line(a.x, a.y, b.x, b.y, 2., TEAL);
+                    draw_line(a.x, a.y, b.x, b.y, 2., accent());
                 }
             }
             for (&p, b) in &self.game.worlds[w].buildings {
@@ -697,7 +703,7 @@ impl App {
                         radius,
                         0.,
                         1.,
-                        if b.enabled { TEAL } else { AMBER },
+                        if b.enabled { accent() } else { amber() },
                     );
                 }
             }
@@ -716,9 +722,9 @@ impl App {
                     b.status,
                     Status::OutputFull | Status::NoPower | Status::MissingInput | Status::Waiting
                 ) {
-                    AMBER
+                    amber()
                 } else {
-                    TEAL
+                    accent()
                 };
                 for q in absence::logistics::destinations(
                     &self.game.worlds[w],
@@ -762,7 +768,7 @@ impl App {
                         width as f32 * self.zoom,
                         height as f32 * self.zoom,
                     ),
-                    TEAL,
+                    accent(),
                 );
             }
         }
@@ -771,7 +777,7 @@ impl App {
                 || RESOURCES
                     .into_iter()
                     .all(|r| self.game.cargo.get(r) >= b.cost().get(r));
-            draw_rectangle(MAP.x + 8., MAP.bottom() - 61., MAP.w - 16., 53., BG);
+            draw_rectangle(MAP.x + 8., MAP.bottom() - 61., MAP.w - 16., 53., bg());
             text(
                 &self.font,
                 &format!(
@@ -787,18 +793,18 @@ impl App {
                 MAP.x + 20.,
                 MAP.bottom() - 40.,
                 12,
-                if affordable { TEAL } else { AMBER },
+                if affordable { accent() } else { amber() },
             );
             text(
                 &self.font,
                 &format!(
                     "{} | R rotate / H,V reflect / Escape cancel",
-                    b.costs_text()
+                    stock_text(&b.cost())
                 ),
                 MAP.x + 20.,
                 MAP.bottom() - 19.,
                 11,
-                MUTED,
+                muted(),
             );
         }
         if let (Some(w), Some(p), Some(b)) = (
@@ -823,7 +829,7 @@ impl App {
                     && self.game.worlds[w].terrain[q] == 3)
                     || self.game.worlds[w].buildings.contains_key(&q)
                     || (e.kind == Kind::Extractor && self.game.worlds[w].deposits[q].is_none());
-                let color = if blocked { AMBER } else { TEAL };
+                let color = if blocked { amber() } else { accent() };
                 box_border(Rect::new(pos.x, pos.y, self.zoom, self.zoom), color);
                 configured_icon(
                     e.kind,

@@ -14,7 +14,7 @@ impl App {
             250.,
             197.,
             27,
-            INK,
+            ink(),
         );
         if button(
             &self.font,
@@ -43,17 +43,17 @@ impl App {
         for (row, c) in contracts.iter().skip(start).take(3).enumerate() {
             let index = start + row;
             let x = 250. + row as f32 * 314.;
-            box_border(Rect::new(x, 277., 294., 355.), EDGE);
+            box_border(Rect::new(x, 277., 294., 355.), edge());
             label(
                 &self.font,
                 &format!(
                     "{} / {}",
-                    self.game.worlds[c.world].name,
-                    if c.goal == Goal::Supply {
+                    loc::tr(&self.game.worlds[c.world].name),
+                    loc::tr(if c.goal == Goal::Supply {
                         "SUPPLY"
                     } else {
                         "MEASURED"
-                    }
+                    })
                 ),
                 x + 18.,
                 307.,
@@ -64,17 +64,25 @@ impl App {
                 x + 18.,
                 339.,
                 16,
-                if c.complete() { TEAL } else { INK },
+                if c.complete() { accent() } else { ink() },
             );
-            wrapped(&self.font, &c.requirement(), x + 18., 379., 258., 12, MUTED);
-            text(&self.font, &c.progress_text(), x + 18., 535., 12, INK);
-            draw_rectangle(x + 18., 550., 258., 4., EDGE);
+            wrapped(
+                &self.font,
+                &c.requirement(),
+                x + 18.,
+                379.,
+                258.,
+                12,
+                muted(),
+            );
+            text(&self.font, &c.progress_text(), x + 18., 535., 12, ink());
+            draw_rectangle(x + 18., 550., 258., 4., edge());
             draw_rectangle(
                 x + 18.,
                 550.,
                 258. * c.supplied as f32 / c.amount as f32,
                 4.,
-                TEAL,
+                accent(),
             );
             if c.complete() {
                 text(
@@ -83,7 +91,7 @@ impl App {
                     x + 18.,
                     596.,
                     12,
-                    TEAL,
+                    accent(),
                 );
             } else if c.goal == Goal::Supply {
                 if button(
@@ -141,7 +149,7 @@ impl App {
             667.,
             594.,
             12,
-            MUTED,
+            muted(),
         );
     }
 }

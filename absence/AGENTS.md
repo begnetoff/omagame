@@ -1,6 +1,6 @@
 # Contributor instructions
 
-- All game UI, content, errors, tutorials, CLI output, comments and documentation must be in English.
+- English is the default player language. All player-facing UI, content, errors and tutorials must support English and Russian. Keep source identifiers, comments, CLI diagnostics and documentation in English.
 - Preserve the central invariant: simulation never mutates an observed world. Switching worlds creates no ticks or materials.
 - Keep simulation in the library, with stable iteration order and integer resource accounting. Rendering and wall clock must not enter simulation rules.
 - All player mutations go through validated commands. Check coordinates, technology, material costs and capacity before mutating.

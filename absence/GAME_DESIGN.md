@@ -41,7 +41,7 @@ First Signal opens optional engineering trials: sustained output, manufacturing-
 
 The isolated Lab provides all branches, free construction and explicit external Sources/Sinks. Bounded runs release observation and return to a frozen snapshot. Compare measured A/B output, consumption, energy, construction cost and footprint. Only Blueprint designs return to the campaign. Lab stocks, elapsed time, technology and energy cannot be smuggled back.
 
-The English Field Guide has three short pages. Catalog search/categories/favorites, contextual building descriptions, event history, notification settings and 90–110% text sizing support discovery without a forced tutorial or long dialogues. A dark geometric renderer uses shape, text and resource color together.
+The English/Russian Field Guide has three short pages. Optional Learn to Play runs eight action-checked lessons in a separate ordinary-rule universe; it never changes a held campaign. Catalog search/categories/favorites, contextual descriptions, event history, notifications and 75–200% interface zoom support discovery. Settings select English/Russian and one of three native visual themes: pixel Signal Foundry, ivory Paper Universe and classic dark vectors. Themes change presentation only; no low-resolution canvas or stretched text is used.
 
 ## Evidence and remaining design work
 

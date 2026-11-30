@@ -2,6 +2,10 @@ use super::*;
 use absence::lab::Experiment;
 impl App {
     pub(super) fn enter_lab(&mut self) {
+        if self.tutorial.is_some() {
+            self.message("Leave practice before entering the Engineering Lab.");
+            return;
+        }
         if self.game.lab {
             return;
         }
@@ -100,7 +104,7 @@ impl App {
             250.,
             200.,
             28,
-            INK,
+            ink(),
         );
         if !self.game.lab {
             wrapped(
@@ -110,7 +114,7 @@ impl App {
                 272.,
                 890.,
                 16,
-                MUTED,
+                muted(),
             );
             if button(
                 &self.font,
@@ -129,7 +133,7 @@ impl App {
                 250.,
                 252.,
                 20,
-                TEAL,
+                accent(),
             );
             wrapped(
                 &self.font,
@@ -138,7 +142,7 @@ impl App {
                 298.,
                 900.,
                 14,
-                MUTED,
+                muted(),
             );
             if button(
                 &self.font,
@@ -230,7 +234,7 @@ impl App {
                 258.,
                 430.,
                 14,
-                MUTED,
+                muted(),
             );
         }
         for (i, (name, result)) in [
@@ -254,7 +258,7 @@ impl App {
                     250.,
                     y,
                     13,
-                    TEAL,
+                    accent(),
                 );
             }
         }
@@ -275,7 +279,7 @@ impl App {
             x,
             y + 31.,
             16,
-            TEAL,
+            accent(),
         );
         for (i, r) in RESOURCES.into_iter().enumerate() {
             text(
@@ -289,7 +293,7 @@ impl App {
                 x,
                 y + 65. + i as f32 * 26.,
                 13,
-                INK,
+                ink(),
             );
         }
         wrapped(
@@ -305,7 +309,7 @@ impl App {
             y + 265.,
             430.,
             12,
-            MUTED,
+            muted(),
         );
     }
 }

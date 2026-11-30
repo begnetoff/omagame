@@ -1,6 +1,6 @@
 # Measured performance and validation
 
-Latest: [HiDPI correction measurements](docs/HIDPI.md#performance) supersede the original low-DPI native samples below. The historical baseline is retained for comparison.
+Latest: [themes and localization measurements](docs/EXPERIENCE.md#measured-cost) extend the [HiDPI measurements](docs/HIDPI.md#performance) and supersede the original low-DPI native samples below. The historical baseline is retained for comparison.
 
 Measured on 2026-11-30, Intel Core i5-1335U (12 logical CPUs), Rust 1.100.1, Hyprland 0.56.2 / native Wayland, 1920×1200 physical / 1280×800 logical fullscreen. Values are local samples, not hardware guarantees. No dependencies, system settings or global packages were added for 0.3.0.
 

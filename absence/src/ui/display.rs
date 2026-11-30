@@ -1,8 +1,27 @@
 use super::*;
 use absence::presentation::Viewport;
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 thread_local! {
+    static CONTROLS: RefCell<Option<Vec<(String, Rect)>>> = const { RefCell::new(None) };
     static VIEW: Cell<Viewport> = Cell::new(Viewport::new([W,H],1.0,100,[0.5,0.5]));
+}
+pub(super) fn begin_controls(enabled: bool) {
+    CONTROLS.with_borrow_mut(|controls| {
+        if enabled {
+            controls.get_or_insert_with(Vec::new).clear();
+        } else {
+            *controls = None;
+        }
+    });
+}
+pub(super) fn record_control(name: &str, rect: Rect, blocked: bool) {
+    if !blocked {
+        CONTROLS.with_borrow_mut(|controls| {
+            if let Some(controls) = controls {
+                controls.push((name.to_string(), rect));
+            }
+        });
+    }
 }
 pub(super) fn viewport() -> Viewport {
     VIEW.get()
@@ -132,8 +151,8 @@ impl App {
             } else {
                 Rect::new(w - 20., 24., 12., h - 48.)
             };
-            draw_rectangle(r.x, r.y, r.w, r.h, PANEL);
-            box_border(r, EDGE);
+            draw_rectangle(r.x, r.y, r.w, r.h, panel());
+            box_border(r, edge());
             let fraction = if axis == 0 {
                 self.ui_pan.x
             } else {
@@ -149,10 +168,11 @@ impl App {
             } else {
                 Rect::new(r.x, r.y + start, r.w, thumb)
             };
-            draw_rectangle(handle.x, handle.y, handle.w, handle.h, TEAL);
+            draw_rectangle(handle.x, handle.y, handle.w, handle.h, accent());
             if !CAPTURE_MODE.load(std::sync::atomic::Ordering::Relaxed)
                 && r.contains(pointer)
-                && is_mouse_button_down(MouseButton::Left)
+                && (is_mouse_button_down(MouseButton::Left)
+                    || is_mouse_button_pressed(MouseButton::Left))
             {
                 let p = if axis == 0 {
                     pointer.x - r.x
@@ -215,7 +235,22 @@ impl App {
             let ui = v.from_pixel(pixel);
             // Capture the presented surface externally (for example with grim).
             // Diagnostics never create a low-resolution intermediate render target.
-            let metadata = serde_json::json!({"framebuffer":v.framebuffer,"logical":macroquad::miniquad::window::logical_size(),"dpi":v.dpi,"ui_scale":self.preferences.ui_scale,"pixels_per_unit":v.pixels_per_unit,"origin":v.origin,"overflow":v.overflow,"mouse_logical":[x,y],"mouse_pixel":pixel,"mouse_ui":ui,"map_hit":MAP.contains(vec2(ui[0],ui[1])),"observed":self.game.observed,"selected":self.selected,"fullscreen":self.fullscreen,"viewport_pixels":macroquad::miniquad::window::screen_size()});
+            let digest = |game: &Game| -> u64 {
+                serde_json::to_vec(game)
+                    .unwrap_or_default()
+                    .iter()
+                    .fold(0xcbf29ce484222325u64, |h, b| {
+                        (h ^ *b as u64).wrapping_mul(0x100000001b3)
+                    })
+            };
+            let metadata = serde_json::json!({
+                "framebuffer":v.framebuffer,"logical":macroquad::miniquad::window::logical_size(),"dpi":v.dpi,"ui_scale":self.preferences.ui_scale,"pixels_per_unit":v.pixels_per_unit,"origin":v.origin,"overflow":v.overflow,"mouse_logical":[x,y],"mouse_pixel":pixel,"mouse_ui":ui,"map_hit":self.tile().is_some(),"observed":self.game.observed,"selected":self.selected,"fullscreen":self.fullscreen,"viewport_pixels":macroquad::miniquad::window::screen_size(),
+                "title":self.title,"overlay":format!("{:?}",self.overlay),"language":self.preferences.language,"theme":self.preferences.theme,
+                "tutorial_step":self.tutorial.as_ref().map(|t|t.step),"tutorial_ready":self.tutorial.as_ref().is_some_and(|t|t.ready(&self.game)),
+                "game_digest":digest(&self.game).to_string(),"held_digest":self.tutorial.as_ref().map(|t|digest(&t.held).to_string()),
+                "controls":CONTROLS.with_borrow(|controls| controls.as_ref().map(|controls| controls.iter().map(|(name,r)| serde_json::json!({"label":name,"rect":[r.x,r.y,r.w,r.h]})).collect::<Vec<_>>())),
+                "camera":[self.camera.x,self.camera.y],"map_zoom":self.zoom,"paused":self.game.paused,
+            });
             let temporary = path.join("metrics.tmp");
             std::fs::write(
                 &temporary,

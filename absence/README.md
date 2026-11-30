@@ -2,7 +2,7 @@
 
 A native, offline factory sandbox for Linux. Observation stops a world's time. Build in stillness; look away to let the machines work.
 
-**0.3.0 — Engineering Freedom** adds reusable Blueprints, mass construction, underground logistics, four gradually discovered worlds, production analytics, independent power grids and an isolated Engineering Lab. All game UI, content and documentation are in English. Thermal simulation and local temporal regulators are deferred.
+**0.3.0 — Engineering Freedom** adds reusable Blueprints, mass construction, underground logistics, four gradually discovered worlds, production analytics, independent power grids and an isolated Engineering Lab. English is the default interface language; Russian is available in Settings. Three visual themes include native pixel machinery, an ivory notebook and the original dark vectors. A separate eight-step tutorial teaches the first factory without changing a campaign. Thermal simulation and local temporal regulators are deferred.
 
 ![Four-world passive telemetry](docs/images/universe.png)
 
@@ -14,7 +14,7 @@ A native, offline factory sandbox for Linux. Observation stops a world's time. B
 
 The launcher rebuilds a missing/outdated release. It uses project-local Rust when present, otherwise system Cargo. Without Rust, `./scripts/bootstrap-rust` downloads a project-local toolchain. Building requires network access on a fresh checkout; playing does not. No global installation, compositor changes or background service is needed.
 
-Create a seeded universe or continue one of three slots. **F1** opens the skippable Field Guide. **F11** toggles fullscreen; `./play.sh --windowed` starts a resizable window. Wayland fractional HiDPI renders directly at physical resolution; see [HiDPI verification](docs/HIDPI.md). Menus hold the universe; quitting stops it without offline production. Settings offer 75–200% interface zoom, independently of the native framebuffer, plus discovery/commission notifications. Ctrl +/- changes zoom and Ctrl+0 restores fit. At enlarged zoom, edge scrollbars or middle-drag pan the full interface. Favorites persist in the building catalog.
+Choose **Learn to Play** on the title screen for guided practice, create a seeded universe or continue one of three slots. **Settings** is available on the title screen and in the Escape menu; language, theme and UI scale persist on this computer. **F1** opens the skippable Field Guide. **F11** toggles fullscreen; `./play.sh --windowed` starts a resizable window. Wayland fractional HiDPI renders directly at physical resolution; see [HiDPI verification](docs/HIDPI.md). Menus hold the universe; quitting stops it without offline production. Settings offer 75–200% interface zoom, independently of the native framebuffer, plus discovery/commission notifications. Ctrl +/- changes zoom and Ctrl+0 restores fit. At enlarged zoom, edge scrollbars or middle-drag pan the full interface. Favorites persist in the building catalog.
 
 ## Establish the First Signal
 
@@ -39,6 +39,19 @@ Mistakes are recoverable: hand-extract finite raw materials and handcraft Alloy/
 **Analysis and goals.** **P** shows industrial production, consumption, imports, exports, stock, rates and up to one hour of sampled history. World rates use active local time; universe rates use global time. Current stock includes observer cargo at universe scope; transit is separate. Handcrafting and construction are outside industrial flow ledgers. Select a machine for deficits, occupancy, power, progress and utilization; **J** jumps to a constraint. **C** offers stock-consuming supply requests plus sustained output, manufacturing-energy, reliability, compactness and multi-source logistics trials. Goals have no real-time deadlines or material rewards. **F4** retains the last fifty discovery/verification events.
 
 **Lab.** **F6** holds the campaign and opens an isolated experiment. All branches, free construction and test Sources/Sinks are available. Run 10/100/1,000 ticks, or until blocked with a 10,000-tick ceiling; stop at any time. Compare measured A/B output, consumption, energy, cost and footprint. Only Blueprint library changes return to the campaign. Test stock, time, research and energy never return; Lab cannot be saved as a campaign.
+
+## Visual themes, languages and practice
+
+**Signal Foundry** draws original twelve-cell industrial sprites, mineral clusters and world-tinted terrain directly into the native framebuffer. **Paper Universe** uses ivory paper, ink contours and survey hatching. **Classic Signal** retains the dark vector style. Theme previews are live; changing theme never changes recipes, world generation or simulation. Text stays physically rasterized in every theme.
+
+English and Russian cover the interface, descriptions, guide, tutorial, research and ordinary game messages. Cyrillic is bundled in the small OFL font. Catalog search accepts the displayed building names as well as English names. Editable names and save identifiers retain their original data.
+
+Practice runs in a separate ordinary-rule universe: extraction, a Conveyor/Furnace/Storage chain, fuel, observation freeze, collection and Electronics. Each lesson checks the real result before enabling Next. Restart discards practice; leaving restores the prior campaign, camera and tools. Practice has no campaign autosave or material/Blueprint transfer. See [experience validation](docs/EXPERIENCE.md).
+
+```bash
+./play.sh --tutorial --language ru
+./play.sh --theme paper --language en
+```
 
 ## Four worlds, independent branches
 
