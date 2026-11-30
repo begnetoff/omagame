@@ -1,91 +1,99 @@
 # ABSENCE: The Unobserved
 
-A native, offline factory sandbox for Linux. Observation stops a world's time. Build while a space is frozen, then look away to let its machines work.
+A native, offline factory sandbox for Linux. Observation stops a world's time. Build in stillness, then look away to let the machines work.
 
-**Version 0.1.0 is the first playable iteration**, covering the first epoch. All player-facing content, errors, controls and project documentation are in English.
+**Version 0.2.0** expands the first playable epoch with different world conditions, filtered Splitters, Solar arrays, alternative recipes and seeded commissions. All game text and documentation are in English.
 
 ## Play
 
 ```bash
-cd absence
 ./play.sh
 ```
 
-A release binary is already built in this workspace. `play.sh` opens the seed menu; create a universe or continue one of three local save slots. Open the in-game **Field Guide (F1)** for the complete first-epoch walkthrough.
+The launcher builds a missing or outdated release binary. It uses the project-local Rust toolchain when present, otherwise the installed `cargo`. For a fresh checkout without Rust, run `scripts/bootstrap-rust` to download a project-local toolchain, or install Rust yourself. Building needs network access; playing does not.
 
-Nothing is installed globally. No desktop configuration, launcher bindings, services or remote repositories are created. Closing the window stops the universe and saves the selected slot. The game never simulates time spent offline.
+Create a universe from a seed or use **New Seed**. Continue one of three save slots. **F1** opens the Field Guide. The game starts fullscreen; **F11** switches to a window. No desktop configuration or background service is installed. Closing the window stops the universe and saves the selected slot; offline time earns nothing.
 
-## First factory
+## Your first connection
 
-1. Place an **Extractor** on Ferrite. Its default output faces east.
-2. Place a **Conveyor**, **Furnace**, and **Storage** in a line east of it. Machine inputs accept items from any adjacent side; the white output dot shows the sending side.
-3. Build a **Generator** anywhere in the same world. Select it and load Carbon from observer cargo. The starter grid covers the whole world.
-4. Switch to **Foundry**. Origin now runs; the directly observed Foundry is frozen. Watch Origin's passive telemetry in the left panel.
-5. Make at least **5 Alloy** in Furnaces. Open Research and discover Electronics using 2 Alloy and 4 Conductors from cargo.
-6. Build an Assembler. Select **Circuit fabrication** before loading Conductors and Silicate. Produce **4 Circuits**, then discover Interconnection.
-7. Build a Portal and a powered Alloy line in each world. Link the sending Portal to the receiving one in its inspector. Feed the sender from Storage; place Storage after the receiving Portal to prevent backpressure.
-8. Produce at least 5 Alloy in each world and deliver **20 items** through Portals. The sandbox continues after this goal.
+1. Place an **Extractor** on Ferrite, then a **Conveyor**, **Furnace** and **Storage** in a line following the output arrows. Inputs accept from any adjacent side.
+2. Build a **Generator** and load Carbon using its inspector. The starter grid covers the whole world; one Generator supplies up to 20 power.
+3. Observe the other world. The one you leave starts running at 10 TPS. Its aggregate power and production remain visible as passive telemetry.
+4. Produce **5 Alloy** in Furnaces. Open Research and discover Electronics using 2 Alloy and 4 Conductors from cargo.
+5. Build an **Assembler**, choose **Circuit fabrication**, and load Conductors and Silicate. Produce **4 Circuits**, then discover Interconnection.
+6. Build a Portal and a powered Alloy line in each world. Link a sending Portal to the other world. Feed its input; put Storage after the receiver to prevent backpressure.
+7. Produce at least **5 Alloy in each world** and make **20 actual Portal deliveries** to establish the First Signal.
 
-Foundry smelts twice as fast as Origin. It needs a correspondingly higher raw-material supply to use that advantage. A Generator provides at most 20 power, so inspect grid load when adding machines.
+Mistakes are recoverable: select a deposit and hand-extract, then open Cargo to handcraft Alloy or Conductors. Dismantling returns construction materials and both buffers when cargo has room. Burned fuel is not refunded.
 
-Mistakes are recoverable: select a deposit to hand-extract, then open Cargo to handcraft Alloy or Conductors. Dismantling returns building materials and both item buffers when cargo has room. Already burned fuel is not refunded.
+## Different seeds, different engineering
+
+Origin guarantees a starter Ferrite patch. Other deposits move between seeds, with guaranteed supplies of Ferrite, Silicate, Carbon and Crystal. The second world can have one of four conditions:
+
+| Foundry condition | Furnace progress | Solar power per array | Ore richness | Portal transit |
+| --- | --- | --- | --- | --- |
+| Furnace belt | 2x | 3 | 120% | 10 ticks |
+| Red giant | 3x | 2 | 75% | 20 ticks |
+| Crystal shelf | 1x | 5 | 150% | 8 ticks |
+| Quiet orbit | 2x | 6 | 85% | 15 ticks |
+
+Origin's Solar output also varies between 3 and 5. Compare actual conditions on the **Commission Board (C)**. Smelting multipliers advance integer recipe progress; cycle durations round up to whole ticks. Portal delay belongs to the sending world; delivery still waits if the destination is observed.
+
+Electronics opens several ways to expand:
+
+- **Solar arrays** replace fuel demand with a larger material and space investment. Starlight is a local environmental energy source; arrays work only when their world ticks.
+- **Splitters** alternate between forward and clockwise outputs, with a fallback when one is blocked. Set a filter to send the chosen material forward and all other materials clockwise; filtered outputs obey backpressure.
+- **Carbothermal smelting** uses Carbon and higher power to stretch Ferrite supply.
+- **Crystal imprinting** trades Crystal for lower Conductor demand in Circuit production.
+
+After the First Signal, three seeded commissions request manufactured goods in particular worlds. Select Storage or a Portal in the requested world, press **C**, then consign its stock. Partial batches count; submitted goods are consumed, preventing repeated claims with the same stock. Complete all three to begin the next survey. Requests grow by 12 items per survey, capped at 500 per commission. There are no deadlines. The worlds' deposits remain finite.
 
 ## Controls
 
 | Input | Action |
 | --- | --- |
-| 1–7 | Select Extractor, Conveyor, Furnace, Generator, Storage, Assembler, Portal |
-| Left click | Select a tile or place the active structure |
-| Drag left mouse | Draw Conveyors; rotation determines their direction |
-| Right click | Cancel construction or demolition tool |
-| R | Rotate active tool or selected structure |
-| Q | Copy selected building type and direction |
-| X / Delete | Toggle demolition tool |
-| Ctrl+Z | Undo the newest empty, unsimulated construction |
-| F | Hand-extract from selected tile, or tile under pointer |
-| WASD / arrows | Pan |
-| Mouse wheel | Zoom |
-| Tab | Cycle Origin, Foundry, passive telemetry |
-| Space | Global pause |
-| T / E / F1 | Research / Cargo / Field Guide |
-| G | Toggle map grid |
+| 1–9 | Extractor, Conveyor, Furnace, Generator, Storage, Assembler, Portal, Solar array, Splitter |
+| Left click | Select or build |
+| Drag left mouse | Draw Conveyors in the selected direction |
+| Right click | Cancel construction or demolition |
+| R / Q | Rotate / copy selected building type and direction |
+| X or Delete | Toggle demolition |
+| Ctrl+Z | Undo newest empty construction before its world's next tick |
+| F | Hand-extract from selected tile or tile under pointer |
+| WASD or arrows / wheel | Pan / zoom |
+| Tab | Cycle both worlds and passive telemetry |
+| Space | Pause all simulation |
+| T / E / C / F1 | Research / Cargo / Commissions / Field Guide |
+| G / F11 | Grid / fullscreen |
 | F5 / F9 | Save / load selected slot |
-| Escape | Close overlay, cancel tool, or open menu |
-| F11 | Toggle fullscreen |
+| Escape | Close overlay, cancel tool or open menu; quit from title |
 
-Use the top bar to switch Continuous/Step modes, choose 1x/4x/16x speed, or advance exactly 100 ticks in Step mode. The observed world stays frozen in both modes. Global pause also blocks stepping. Opening a modal menu explicitly holds global time without accumulating catch-up ticks.
+Continuous and Step modes use the same simulation. The top bar offers 1x/4x/16x and exactly 100 ticks per step. Observation and global pause still apply. Modal menus hold global time without collecting catch-up ticks.
 
-## Saves
+## Saves and compatibility
 
-Three slots are stored in `$XDG_DATA_HOME/absence/saves`, defaulting to `~/.local/share/absence/saves`. Autosave runs once per minute of active play. Each slot uses a versioned envelope, checksum, atomic replacement and a `.bak` copy of the previous valid save. A damaged main save falls back to the backup. Invalid main data never replaces a valid backup.
+Three slots live in `$XDG_DATA_HOME/absence/saves`, defaulting to `~/.local/share/absence/saves`. Autosave runs once per minute of active play. Each slot uses a versioned checksum, atomic replacement and a backup of the previous valid save. A damaged main save falls back to its backup.
 
-Use a different slot before starting a separate universe. New Universe saves the current game first; later autosaves write the selected slot. No cloud services are used.
+Version 1 saves migrate to version 2: existing maps, stock, factories and transit are preserved; old world speeds remain intact, and the new recipes and commissions become available. Saving writes version 2, which the older 0.1 application cannot read. A valid previous file remains as `.bak`.
 
-## Build and verify
+Choose another slot to keep separate universes. New Universe saves the current game first; later autosaves use the selected slot.
 
-This checkout contains a project-local Rust toolchain in `.tools/`; it does not alter shell startup files. Use the wrapper:
+## Verify and profile
 
 ```bash
-./scripts/cargo build --release
-./scripts/cargo test
 ./scripts/cargo fmt --check
-./scripts/cargo clippy --all-targets -- -D warnings
+./scripts/cargo clippy --all-targets --locked -- -D warnings
+./scripts/cargo test --locked
+./scripts/cargo build --release --locked
 ./play.sh --verify-scenario
 ./play.sh --benchmark
 ./play.sh --diagnostics
 ./play.sh --headless 1000
+python scripts/profile-native.py
 ```
 
-For a fresh checkout, install a Rust toolchain yourself and use ordinary `cargo` commands, or run `scripts/bootstrap-rust` to download Rust into this project only. Building needs network access to crates.io; the resulting binary runs offline. Linux needs the existing OpenGL/EGL and Wayland or X11 libraries. There is no audio dependency.
+`--render-check DIRECTORY` exports fourteen screens from the actual native renderer without writing player saves. It needs a graphical session. The native profile script also isolates saves and opens the game for eight seconds. See [PERFORMANCE.md](PERFORMANCE.md) for measurements and their limits.
 
-The renderer uses [Macroquad](https://docs.rs/macroquad/0.4.16/macroquad/) and Miniquad's [Wayland/X11 backends](https://docs.rs/miniquad/0.4.11/miniquad/conf/enum.LinuxBackend.html). The installed system has Hyprland 0.56.2; no compositor integration is required for gameplay. Project-local Rust follows the [Rustup installation options](https://rust-lang.github.io/rustup/installation/index.html).
+The renderer uses [Macroquad](https://docs.rs/macroquad/0.4.16/macroquad/) with Wayland and X11 fallback. Linux needs existing OpenGL/EGL and display libraries. There is no audio dependency, online service or external AI API.
 
-`--render-check DIRECTORY` exercises the actual native renderer and exports ten UI screens without writing user saves. It requires a graphical session. It is a rendering smoke check, not a substitute for human playtesting.
-
-## Scope
-
-Implemented: deterministic 64×64 maps, two mechanically distinct spaces, observation, two time modes, harvesting, finite deposits, construction, constrained undo, demolition, fuel-based power, conveyors and backpressure, furnaces, assemblers with data-defined recipes, storage, filtered linked portals with bounded transit, discovery, a first-epoch engineering goal, diagnostics, manual recovery, menus, three save slots and backups.
-
-Later phases remain in [ROADMAP.md](ROADMAP.md): ecosystem simulation, heat diffusion, large worlds, independent power networks, blueprints, controllers, remappable controls, sound, replay, full accessibility settings and optional Omarchy/Hyprland workspace integration. The first-epoch goal works; its intended 20–40 minute human playtime has not yet been validated.
-
-Code is MIT licensed. The bundled JetBrains Mono Nerd Font has its own [SIL Open Font License](assets/OFL.txt).
+Further phases remain in [ROADMAP.md](ROADMAP.md), including blueprints, heat, ecology, controllers and optional compositor integration. Human playtime and long-session balance still need playtesting. Code is MIT licensed; [Absence Mono](assets/FONT.md) retains its [SIL Open Font License](assets/OFL.txt).

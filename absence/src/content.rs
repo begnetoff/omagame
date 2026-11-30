@@ -53,6 +53,19 @@ pub fn parse(source: &str) -> Result<Vec<Recipe>, String> {
     {
         return Err("Required starting recipes are missing".into());
     }
+    for (id, machine) in [
+        ("alloy", Kind::Furnace),
+        ("conductors", Kind::Assembler),
+        ("circuits", Kind::Assembler),
+    ] {
+        if recipes
+            .iter()
+            .find(|r| r.id == id)
+            .is_none_or(|r| r.machine != machine)
+        {
+            return Err(format!("Invalid default machine for '{id}'"));
+        }
+    }
     Ok(recipes)
 }
 pub fn builtin() -> Vec<Recipe> {

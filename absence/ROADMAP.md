@@ -26,9 +26,21 @@
 
 This is a stable first playable iteration, not the complete multi-epoch game described in the original brief.
 
+## Version 0.2 — Delivered
+
+- [x] Seed-dependent resource geography and four world-condition combinations.
+- [x] Solar arrays with world-dependent output and no idle fuel burn.
+- [x] Buffered Splitters, fair routing, filters and backpressure.
+- [x] Carbon-based smelting and Crystal-based Circuit alternatives.
+- [x] Seeded commissions, partial stock consumption and successive surveys.
+- [x] Version 1 save migration preserving factories and existing map state.
+- [x] Smaller font asset, lower native memory, reusable simulation buffers and tile culling.
+- [x] Public repository, CI, source-aware launcher and documented profiling.
+- [ ] Human feedback on recipe tradeoffs and commission pacing.
+
 ## Phase 2 — Industrial expansion
 
-Independent power networks and priorities; splitters, filters and underground belts; multiple factory layouts; blueprint capture and placement without stock copying; charts, event history, replay; heat diffusion, radiators; active-entity/chunk optimization after profiling.
+Independent power networks and priorities; underground belts; multiple factory layouts; blueprint capture and placement without stock copying; charts, event history, replay; heat diffusion, radiators; active-entity/chunk optimization after profiling.
 
 ## Phase 3 — Artificial life
 

@@ -5,7 +5,7 @@ use std::{
     io::Write,
     path::{Path, PathBuf},
 };
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 #[derive(Serialize, Deserialize)]
 struct Envelope {
     version: u32,
@@ -37,7 +37,7 @@ pub fn decode(bytes: &[u8]) -> Result<Game, String> {
     }
     let e: Envelope =
         serde_json::from_slice(bytes).map_err(|e| format!("Save envelope is damaged: {e}"))?;
-    if e.version != VERSION {
+    if !(1..=VERSION).contains(&e.version) {
         return Err(format!(
             "Unsupported save version {} (expected {VERSION})",
             e.version
@@ -46,8 +46,29 @@ pub fn decode(bytes: &[u8]) -> Result<Game, String> {
     if checksum(e.payload.as_bytes()) != e.checksum {
         return Err("Save checksum mismatch".into());
     }
-    let g: Game =
+    let mut g: Game =
         serde_json::from_str(&e.payload).map_err(|e| format!("Save data is damaged: {e}"))?;
+    if e.version == 1 {
+        for (index, world) in g.worlds.iter_mut().enumerate() {
+            world.profile = crate::worldgen::WorldProfile::legacy(index);
+            world.landmarks = [
+                (26, 29, crate::sim::Resource::Ferrite),
+                (37, 27, crate::sim::Resource::Silicate),
+                (28, 38, crate::sim::Resource::Carbon),
+                (42, 39, crate::sim::Resource::Crystal),
+            ]
+            .into_iter()
+            .map(|(x, y, resource)| crate::worldgen::Landmark { x, y, resource })
+            .collect();
+        }
+        g.contracts = crate::campaign::contracts(g.seed, 0);
+        g.survey = 0;
+        for recipe in crate::content::builtin() {
+            if !g.recipes.iter().any(|r| r.id == recipe.id) {
+                g.recipes.push(recipe);
+            }
+        }
+    }
     g.validate()?;
     Ok(g)
 }

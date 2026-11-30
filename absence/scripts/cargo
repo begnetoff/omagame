@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-export CARGO_HOME="$project_dir/.tools/cargo"
-export RUSTUP_HOME="$project_dir/.tools/rustup"
-export PATH="$CARGO_HOME/bin:$PATH"
+if [[ -x "$project_dir/.tools/cargo/bin/cargo" ]]; then
+  export CARGO_HOME="$project_dir/.tools/cargo"
+  export RUSTUP_HOME="$project_dir/.tools/rustup"
+  export PATH="$CARGO_HOME/bin:$PATH"
+fi
 cd "$project_dir"
+if ! command -v cargo >/dev/null; then
+  printf '%s\n' 'Rust is unavailable. Run scripts/bootstrap-rust or install a Rust toolchain.' >&2
+  exit 1
+fi
 exec cargo "$@"

@@ -1,5 +1,118 @@
 [
-  {"id":"alloy","name":"Alloy smelting","machine":"Furnace","inputs":[["Ferrite",2]],"outputs":[["Alloy",1]],"ticks":20,"power":4,"research":false},
-  {"id":"conductors","name":"Conductor extrusion","machine":"Assembler","inputs":[["Alloy",1],["Silicate",1]],"outputs":[["Conductor",2]],"ticks":20,"power":5,"research":false},
-  {"id":"circuits","name":"Circuit fabrication","machine":"Assembler","inputs":[["Conductor",2],["Silicate",1]],"outputs":[["Circuit",1]],"ticks":30,"power":6,"research":true}
+  {
+    "id": "alloy",
+    "name": "Alloy smelting",
+    "machine": "Furnace",
+    "inputs": [
+      [
+        "Ferrite",
+        2
+      ]
+    ],
+    "outputs": [
+      [
+        "Alloy",
+        1
+      ]
+    ],
+    "ticks": 20,
+    "power": 4,
+    "research": false
+  },
+  {
+    "id": "conductors",
+    "name": "Conductor extrusion",
+    "machine": "Assembler",
+    "inputs": [
+      [
+        "Alloy",
+        1
+      ],
+      [
+        "Silicate",
+        1
+      ]
+    ],
+    "outputs": [
+      [
+        "Conductor",
+        2
+      ]
+    ],
+    "ticks": 20,
+    "power": 5,
+    "research": false
+  },
+  {
+    "id": "circuits",
+    "name": "Circuit fabrication",
+    "machine": "Assembler",
+    "inputs": [
+      [
+        "Conductor",
+        2
+      ],
+      [
+        "Silicate",
+        1
+      ]
+    ],
+    "outputs": [
+      [
+        "Circuit",
+        1
+      ]
+    ],
+    "ticks": 30,
+    "power": 6,
+    "research": true
+  },
+  {
+    "id": "carbothermal",
+    "name": "Carbothermal smelting",
+    "machine": "Furnace",
+    "inputs": [
+      [
+        "Ferrite",
+        2
+      ],
+      [
+        "Carbon",
+        1
+      ]
+    ],
+    "outputs": [
+      [
+        "Alloy",
+        2
+      ]
+    ],
+    "ticks": 16,
+    "power": 8,
+    "research": true
+  },
+  {
+    "id": "crystal_circuits",
+    "name": "Crystal imprinting",
+    "machine": "Assembler",
+    "inputs": [
+      [
+        "Crystal",
+        1
+      ],
+      [
+        "Conductor",
+        1
+      ]
+    ],
+    "outputs": [
+      [
+        "Circuit",
+        2
+      ]
+    ],
+    "ticks": 40,
+    "power": 8,
+    "research": true
+  }
 ]

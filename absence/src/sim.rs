@@ -1,4 +1,8 @@
-use crate::content::{self, Recipe};
+use crate::{
+    campaign::{self, Contract},
+    content::{self, Recipe},
+    worldgen::{self, Landmark, WorldProfile, noise},
+};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -92,8 +96,10 @@ pub enum Kind {
     Storage,
     Assembler,
     Portal,
+    Solar,
+    Splitter,
 }
-pub const KINDS: [Kind; 7] = [
+pub const KINDS: [Kind; 9] = [
     Kind::Extractor,
     Kind::Conveyor,
     Kind::Furnace,
@@ -101,6 +107,8 @@ pub const KINDS: [Kind; 7] = [
     Kind::Storage,
     Kind::Assembler,
     Kind::Portal,
+    Kind::Solar,
+    Kind::Splitter,
 ];
 impl Kind {
     pub fn name(self) -> &'static str {
@@ -112,6 +120,8 @@ impl Kind {
             Self::Storage => "Storage",
             Self::Assembler => "Assembler",
             Self::Portal => "Portal",
+            Self::Solar => "Solar array",
+            Self::Splitter => "Splitter",
         }
     }
     pub fn cost(self) -> Vec<(Resource, u32)> {
@@ -124,12 +134,15 @@ impl Kind {
             Self::Storage => vec![(Alloy, 5)],
             Self::Assembler => vec![(Alloy, 10), (Conductor, 4)],
             Self::Portal => vec![(Alloy, 15), (Circuit, 5)],
+            Self::Solar => vec![(Alloy, 12), (Conductor, 4)],
+            Self::Splitter => vec![(Alloy, 2), (Conductor, 1)],
         }
     }
     pub fn capacity(self) -> u32 {
         match self {
             Self::Storage => 100,
             Self::Conveyor => 2,
+            Self::Splitter => 4,
             Self::Portal => 16,
             _ => 24,
         }
@@ -148,6 +161,12 @@ impl Kind {
             }
             Self::Storage => {
                 "A 100-item buffer. Receives from any side and outputs in the arrow direction."
+            }
+            Self::Solar => {
+                "Converts local starlight to power without Carbon. Output depends on this world. Requires Electronics."
+            }
+            Self::Splitter => {
+                "Balances items between the forward and right outputs. A filter sends only that material forward; others turn right."
             }
             Self::Assembler => {
                 "Makes Conductors or Circuits. Set the recipe in the machine inspector."
@@ -197,6 +216,8 @@ pub struct Building {
     pub destination: Option<(usize, usize, u64)>,
     pub filter: Option<Resource>,
     pub built_at: u64,
+    #[serde(default)]
+    pub route: u8,
 }
 impl Building {
     fn new(kind: Kind, dir: u8, id: u64, ticks: u64) -> Self {
@@ -213,10 +234,11 @@ impl Building {
             destination: None,
             filter: None,
             built_at: ticks,
+            route: 0,
         }
     }
     pub fn input_room(&self) -> u32 {
-        let shared = if matches!(self.kind, Kind::Storage | Kind::Conveyor) {
+        let shared = if matches!(self.kind, Kind::Storage | Kind::Conveyor | Kind::Splitter) {
             self.output.total()
         } else {
             0
@@ -231,7 +253,7 @@ impl Building {
             Kind::Furnace | Kind::Assembler => {
                 recipes[self.recipe].inputs.iter().any(|(x, _)| *x == r)
             }
-            Kind::Extractor => false,
+            Kind::Extractor | Kind::Solar => false,
             _ => true,
         }
     }
@@ -251,12 +273,17 @@ pub struct World {
     pub supply: u32,
     pub demand: u32,
     pub produced: Inventory,
+    #[serde(default)]
+    pub profile: WorldProfile,
+    #[serde(default)]
+    pub landmarks: Vec<Landmark>,
+    #[serde(skip)]
+    runtime: WorldRuntime,
 }
-fn noise(mut n: u64) -> u64 {
-    n = n.wrapping_add(0x9e3779b97f4a7c15);
-    n = (n ^ (n >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
-    n = (n ^ (n >> 27)).wrapping_mul(0x94d049bb133111eb);
-    n ^ (n >> 31)
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct WorldRuntime {
+    moves: Vec<(usize, usize, Resource)>,
+    demands: Vec<(usize, u32)>,
 }
 impl World {
     fn generate(seed: u64, index: usize) -> Self {
@@ -269,6 +296,9 @@ impl World {
             supply: 0,
             demand: 0,
             produced: Inventory::default(),
+            profile: WorldProfile::seeded(seed, index),
+            landmarks: worldgen::patches(seed),
+            runtime: WorldRuntime::default(),
         };
         for y in 0..SIZE {
             for x in 0..SIZE {
@@ -277,25 +307,23 @@ impl World {
                 w.terrain[i] = ((n % 10 < 2) as u8) + 2 * (n.is_multiple_of(79) as u8);
             }
         }
-        let patches = [
-            (26, 29, Resource::Ferrite),
-            (37, 27, Resource::Silicate),
-            (28, 38, Resource::Carbon),
-            (42, 39, Resource::Crystal),
-            (15, 19, Resource::Ferrite),
-            (47, 17, Resource::Carbon),
-            (18, 43, Resource::Silicate),
-        ];
-        for (cx, cy, r) in patches {
+        for patch in &w.landmarks {
+            let (cx, cy, r) = (patch.x as i32, patch.y as i32, patch.resource);
             for dy in -3i32..=3 {
                 for dx in -3i32..=3 {
                     if dx * dx + dy * dy
                         <= 8 + (noise(seed ^ ((cx + dx) + (cy + dy) * 64) as u64) % 4) as i32
                     {
                         let i = ((cy + dy) * 64 + cx + dx) as usize;
+                        let mut amount = (150 + (noise(seed ^ i as u64) % 250) as u32)
+                            * w.profile.richness
+                            / 100;
+                        if cx == 26 && cy == 29 && dx == 0 && dy == 0 {
+                            amount = amount.max(400);
+                        }
                         w.deposits[i] = Some(Deposit {
                             resource: r,
-                            amount: 150 + (noise(seed ^ i as u64) % 250) as u32,
+                            amount,
                         });
                         w.terrain[i] = 0;
                     }
@@ -331,10 +359,22 @@ pub struct Game {
     pub next_id: u64,
     pub events: Vec<String>,
     pub undo: Vec<(usize, usize, u64)>,
+    #[serde(default)]
+    pub contracts: Vec<Contract>,
+    #[serde(default)]
+    pub survey: u32,
+    #[serde(skip)]
+    portal_positions: Vec<(usize, usize)>,
 }
 #[derive(Clone, Debug)]
 pub enum Command {
     Observe(Option<usize>),
+    Consign {
+        world: usize,
+        pos: usize,
+        contract: usize,
+    },
+    NextSurvey,
     Build {
         world: usize,
         pos: usize,
@@ -411,6 +451,9 @@ impl Game {
             next_id: 1,
             events: vec!["Signal acquired. Observation arrests local time.".into()],
             undo: vec![],
+            contracts: campaign::contracts(seed, 0),
+            survey: 0,
+            portal_positions: vec![],
         }
     }
     pub fn event(&mut self, text: impl Into<String>) {
@@ -431,6 +474,62 @@ impl Game {
     pub fn command(&mut self, c: Command) -> Result<String, String> {
         use Command::*;
         match c {
+            Consign {
+                world: w,
+                pos: p,
+                contract: index,
+            } => {
+                self.editable(w, p)?;
+                if !self.objective_complete() {
+                    return Err("Establish the First Signal to accept commissions".into());
+                }
+                let contract = self.contracts.get_mut(index).ok_or("Unknown commission")?;
+                if contract.world != w {
+                    return Err("Deliver this commission in its requested world".into());
+                }
+                if contract.complete() {
+                    return Err("This commission is already fulfilled".into());
+                }
+                let b = self.worlds[w]
+                    .buildings
+                    .get_mut(&p)
+                    .ok_or("Select a Storage or Portal with the requested goods")?;
+                if !matches!(b.kind, Kind::Storage | Kind::Portal) {
+                    return Err("Commissions accept goods from Storage or Portals".into());
+                }
+                let r = contract.resource;
+                let n = (contract.amount - contract.supplied).min(b.input.get(r) + b.output.get(r));
+                if n == 0 {
+                    return Err("The selected buffer has none of the requested resource".into());
+                }
+                let from_output = n.min(b.output.get(r));
+                b.output.take(r, from_output);
+                b.input.take(r, n - from_output);
+                contract.supplied += n;
+                let message = format!("Consigned {n} {} to {}", r.name(), contract.title);
+                if contract.complete() {
+                    let title = contract.title.clone();
+                    self.event(format!("Commission fulfilled: {title}."));
+                }
+                Ok(message)
+            }
+            NextSurvey => {
+                if !self.objective_complete() || !self.contracts.iter().all(Contract::complete) {
+                    return Err(
+                        "Complete all current commissions before beginning another survey".into(),
+                    );
+                }
+                if self.survey >= 1000 {
+                    return Err("Survey archive is complete. The sandbox remains open.".into());
+                }
+                self.survey += 1;
+                self.contracts = campaign::contracts(self.seed, self.survey);
+                self.event(format!(
+                    "Survey {} commissioned. New industrial requests received.",
+                    self.survey + 1
+                ));
+                Ok("Next survey begun".into())
+            }
             Observe(w) => {
                 if w.is_some_and(|x| x >= self.worlds.len()) {
                     return Err("Unknown world".into());
@@ -470,6 +569,9 @@ impl Game {
                 if self.worlds[w].buildings.contains_key(&p) {
                     return Err("Tile is occupied".into());
                 }
+                if kind == Kind::Solar && !self.electronics {
+                    return Err("Discover Electronics to build Solar arrays".into());
+                }
                 if kind == Kind::Portal && !self.portals {
                     return Err("Discover Interconnection to build portals".into());
                 }
@@ -490,9 +592,21 @@ impl Game {
                 let id = self.next_id;
                 self.next_id += 1;
                 let built_at = self.worlds[w].ticks;
-                self.worlds[w]
-                    .buildings
-                    .insert(p, Building::new(kind, dir, id, built_at));
+                let mut building = Building::new(kind, dir, id, built_at);
+                if matches!(kind, Kind::Furnace | Kind::Assembler) {
+                    building.recipe = self
+                        .recipes
+                        .iter()
+                        .position(|r| {
+                            r.id == if kind == Kind::Furnace {
+                                "alloy"
+                            } else {
+                                "conductors"
+                            }
+                        })
+                        .ok_or("Default recipe is missing")?;
+                }
+                self.worlds[w].buildings.insert(p, building);
                 self.undo.push((w, p, id));
                 if self.undo.len() > 256 {
                     self.undo.remove(0);
@@ -649,11 +763,11 @@ impl Game {
                     .buildings
                     .get_mut(&p)
                     .ok_or("Select a portal")?;
-                if b.kind != Kind::Portal {
-                    return Err("Select a portal".into());
+                if !matches!(b.kind, Kind::Portal | Kind::Splitter) {
+                    return Err("Select a Portal or Splitter".into());
                 }
                 b.filter = resource;
-                Ok("Portal filter updated".into())
+                Ok("Routing filter updated".into())
             }
             Research => {
                 if !self.electronics {
@@ -737,11 +851,8 @@ impl Game {
             return;
         }
         self.ticks += 1;
-        let active: Vec<bool> = (0..self.worlds.len())
-            .map(|i| self.observed != Some(i))
-            .collect();
-        let mut keep = Vec::new();
-        for s in self.shipments.drain(..) {
+        let active = [self.observed != Some(0), self.observed != Some(1)];
+        self.shipments.retain(|s| {
             if active[s.world]
                 && s.ready <= self.ticks
                 && let Some(b) = self.worlds[s.world].buildings.get_mut(&s.pos)
@@ -750,11 +861,11 @@ impl Game {
             {
                 b.output.add(s.resource, s.amount);
                 self.delivered += s.amount;
-                continue;
+                false
+            } else {
+                true
             }
-            keep.push(s);
-        }
-        self.shipments = keep;
+        });
         for (wi, is_active) in active.iter().enumerate() {
             if !is_active {
                 continue;
@@ -763,7 +874,7 @@ impl Game {
             w.ticks += 1;
             // Stage buffers, then move one item per conveyor interval from a stable snapshot.
             for b in w.buildings.values_mut() {
-                if matches!(b.kind, Kind::Conveyor | Kind::Storage)
+                if matches!(b.kind, Kind::Conveyor | Kind::Storage | Kind::Splitter)
                     && let Some(r) = b.input.first()
                     && b.output.total() < b.kind.capacity()
                 {
@@ -772,26 +883,53 @@ impl Game {
                 }
             }
             if w.ticks.is_multiple_of(5) {
-                let mut moves = vec![];
+                w.runtime.moves.clear();
                 for (&p, b) in &w.buildings {
-                    if let Some(r) = b.output.first()
-                        && let Some(q) = neighbor(p, b.dir)
-                        && let Some(t) = w.buildings.get(&q)
-                        && t.accepts(r, &self.recipes)
-                        && t.input_room() > 0
-                    {
-                        moves.push((p, q, r));
+                    let Some(r) = b.output.first() else {
+                        continue;
+                    };
+                    let direction = if b.kind == Kind::Splitter {
+                        if let Some(filter) = b.filter {
+                            (b.dir + u8::from(r != filter)) % 4
+                        } else {
+                            (b.dir + b.route) % 4
+                        }
+                    } else {
+                        b.dir
+                    };
+                    let candidates = [
+                        direction,
+                        if b.kind == Kind::Splitter && b.filter.is_none() {
+                            (b.dir + 1 - b.route) % 4
+                        } else {
+                            direction
+                        },
+                    ];
+                    for dir in candidates {
+                        if let Some(q) = neighbor(p, dir)
+                            && let Some(t) = w.buildings.get(&q)
+                            && t.accepts(r, &self.recipes)
+                            && t.input_room() > 0
+                        {
+                            w.runtime.moves.push((p, q, r));
+                            break;
+                        }
                     }
                 }
-                for (p, q, r) in moves {
-                    let target = w.buildings.get(&q).unwrap();
-                    if target.input_room() > 0 {
-                        w.buildings.get_mut(&p).unwrap().output.take(r, 1);
+                for &(p, q, r) in &w.runtime.moves {
+                    if w.buildings.get(&q).unwrap().input_room() > 0 {
+                        let source = w.buildings.get_mut(&p).unwrap();
+                        source.output.take(r, 1);
+                        if source.kind == Kind::Splitter && source.filter.is_none() {
+                            source.route ^= 1;
+                        }
                         w.buildings.get_mut(&q).unwrap().input.add(r, 1);
                     }
                 }
             }
-            let mut demands = BTreeMap::new();
+            w.runtime.demands.clear();
+            let mut fuel_supply = 0;
+            let mut solar = 0;
             for (&p, b) in &mut w.buildings {
                 let mut demand = 0;
                 b.status = Status::Working;
@@ -829,7 +967,15 @@ impl Game {
                             demand = 3;
                         }
                     }
+                    Kind::Solar => {
+                        solar += w.profile.solar;
+                    }
                     Kind::Generator => {
+                        fuel_supply += if b.input.get(Resource::Carbon) > 0 {
+                            20
+                        } else {
+                            b.fuel.min(20)
+                        };
                         if b.fuel == 0 && b.input.get(Resource::Carbon) == 0 {
                             b.status = Status::MissingInput;
                         }
@@ -841,25 +987,14 @@ impl Game {
                     }
                 }
                 if demand > 0 {
-                    demands.insert(p, demand);
+                    w.runtime.demands.push((p, demand));
                 }
             }
-            w.demand = demands.values().sum();
-            w.supply = w
-                .buildings
-                .values()
-                .filter(|b| b.kind == Kind::Generator)
-                .map(|b| {
-                    if b.input.get(Resource::Carbon) > 0 {
-                        20
-                    } else {
-                        b.fuel.min(20)
-                    }
-                })
-                .sum();
+            w.demand = w.runtime.demands.iter().map(|(_, d)| *d).sum();
+            w.supply = fuel_supply + solar;
             let mut available = w.supply;
             let mut used = 0;
-            for (p, d) in demands {
+            for &(p, d) in &w.runtime.demands {
                 let b = w.buildings.get_mut(&p).unwrap();
                 if available < d {
                     b.status = Status::NoPower;
@@ -880,8 +1015,8 @@ impl Game {
                     }
                     Kind::Furnace | Kind::Assembler => {
                         let r = &self.recipes[b.recipe];
-                        b.progress += if wi == 1 && b.kind == Kind::Furnace {
-                            2
+                        b.progress += if b.kind == Kind::Furnace {
+                            w.profile.smelting
                         } else {
                             1
                         };
@@ -899,81 +1034,83 @@ impl Game {
                     _ => {}
                 }
             }
+            used = used.saturating_sub(solar);
             // Fuel is prepaid in integer energy units: no idle burn, no rounding exploit.
-            for b in w
-                .buildings
-                .values_mut()
-                .filter(|b| b.kind == Kind::Generator)
-            {
-                let capacity = if b.input.get(Resource::Carbon) > 0 {
-                    20
-                } else {
-                    b.fuel.min(20)
-                };
-                let draw = used.min(capacity);
-                used -= draw;
-                if b.fuel < draw && b.input.take(Resource::Carbon, 1) {
-                    b.fuel += 2000;
+            if used > 0 {
+                for b in w
+                    .buildings
+                    .values_mut()
+                    .filter(|b| b.kind == Kind::Generator)
+                {
+                    let capacity = if b.input.get(Resource::Carbon) > 0 {
+                        20
+                    } else {
+                        b.fuel.min(20)
+                    };
+                    let draw = used.min(capacity);
+                    used -= draw;
+                    if b.fuel < draw && b.input.take(Resource::Carbon, 1) {
+                        b.fuel += 2000;
+                    }
+                    b.fuel = b.fuel.saturating_sub(draw);
                 }
-                b.fuel = b.fuel.saturating_sub(draw);
             }
         }
         // Portal sends are globally ordered; arrivals never mutate an observed world.
+        self.portal_positions.clear();
         for (wi, is_active) in active.iter().enumerate() {
-            if !is_active || !self.worlds[wi].ticks.is_multiple_of(10) {
+            if *is_active && self.worlds[wi].ticks.is_multiple_of(10) {
+                for (&p, b) in &self.worlds[wi].buildings {
+                    if b.kind == Kind::Portal && b.status == Status::Working {
+                        self.portal_positions.push((wi, p));
+                    }
+                }
+            }
+        }
+        for &(wi, p) in &self.portal_positions {
+            let b = &self.worlds[wi].buildings[&p];
+            let Some((tw, tp, id)) = b.destination else {
+                continue;
+            };
+            let Some(r) = b.filter.filter(|&r| b.input.get(r) > 0).or_else(|| {
+                if b.filter.is_none() {
+                    b.input.first()
+                } else {
+                    None
+                }
+            }) else {
+                continue;
+            };
+            let target = self.worlds.get(tw).and_then(|w| w.buildings.get(&tp));
+            let reserved: u32 = self
+                .shipments
+                .iter()
+                .filter(|s| s.target == id)
+                .map(|s| s.amount)
+                .sum();
+            if target.is_none_or(|t| {
+                t.id != id
+                    || t.kind != Kind::Portal
+                    || t.output.total() + reserved >= t.kind.capacity()
+            }) || self.shipments.len() >= 64
+            {
+                self.worlds[wi].buildings.get_mut(&p).unwrap().status = Status::Waiting;
                 continue;
             }
-            let positions: Vec<usize> = self.worlds[wi]
+            self.worlds[wi]
                 .buildings
-                .iter()
-                .filter(|(_, b)| b.kind == Kind::Portal && b.status == Status::Working)
-                .map(|(&p, _)| p)
-                .collect();
-            for p in positions {
-                let b = &self.worlds[wi].buildings[&p];
-                let Some((tw, tp, id)) = b.destination else {
-                    continue;
-                };
-                let Some(r) = b.filter.filter(|&r| b.input.get(r) > 0).or_else(|| {
-                    if b.filter.is_none() {
-                        b.input.first()
-                    } else {
-                        None
-                    }
-                }) else {
-                    continue;
-                };
-                let target = self.worlds.get(tw).and_then(|w| w.buildings.get(&tp));
-                let reserved: u32 = self
-                    .shipments
-                    .iter()
-                    .filter(|s| s.target == id)
-                    .map(|s| s.amount)
-                    .sum();
-                if target.is_none_or(|t| {
-                    t.id != id
-                        || t.kind != Kind::Portal
-                        || t.output.total() + reserved >= t.kind.capacity()
-                }) || self.shipments.len() >= 64
-                {
-                    self.worlds[wi].buildings.get_mut(&p).unwrap().status = Status::Waiting;
-                    continue;
-                }
-                self.worlds[wi]
-                    .buildings
-                    .get_mut(&p)
-                    .unwrap()
-                    .input
-                    .take(r, 1);
-                self.shipments.push(Shipment {
-                    world: tw,
-                    pos: tp,
-                    target: id,
-                    resource: r,
-                    amount: 1,
-                    ready: self.ticks + 10,
-                });
-            }
+                .get_mut(&p)
+                .unwrap()
+                .input
+                .take(r, 1);
+            self.shipments.push(Shipment {
+                world: tw,
+                pos: tp,
+                target: id,
+                resource: r,
+                amount: 1,
+                ready: self.ticks + self.worlds[wi].profile.transit_ticks as u64,
+            });
         }
     }
     pub fn advance(&mut self, n: u32) {
@@ -1006,20 +1143,35 @@ impl Game {
             || self.shipments.len() > 64
             || self.events.len() > 50
             || self.undo.len() > 256
+            || self.survey > 1000
+            || self.contracts.len() != 3
+            || self.contracts.iter().any(|c| {
+                c.world >= 2
+                    || c.amount == 0
+                    || c.amount > 500
+                    || c.supplied > c.amount
+                    || c.title.len() > 64
+            })
         {
             return Err("Invalid universe dimensions or limits".into());
         }
         content::parse(&serde_json::to_string(&self.recipes).map_err(|e| e.to_string())?)?;
         let mut ids = std::collections::BTreeSet::new();
         for w in &self.worlds {
-            if w.terrain.len() != SIZE * SIZE || w.deposits.len() != SIZE * SIZE {
+            if w.terrain.len() != SIZE * SIZE
+                || w.deposits.len() != SIZE * SIZE
+                || !w.profile.valid()
+                || w.landmarks.len() > 32
+                || w.landmarks.iter().any(|l| l.x >= SIZE || l.y >= SIZE)
+            {
                 return Err("Invalid map dimensions".into());
             }
             for (&p, b) in &w.buildings {
                 if p >= SIZE * SIZE
                     || b.dir > 3
+                    || b.route > 1
                     || b.recipe >= self.recipes.len()
-                    || (matches!(b.kind, Kind::Storage | Kind::Conveyor)
+                    || (matches!(b.kind, Kind::Storage | Kind::Conveyor | Kind::Splitter)
                         && b.input.total().saturating_add(b.output.total()) > b.kind.capacity())
                     || b.input.total() > b.kind.capacity()
                     || b.output.total() > b.kind.capacity()
