@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+export CARGO_HOME="$project_dir/.tools/cargo"
+export RUSTUP_HOME="$project_dir/.tools/rustup"
+export PATH="$CARGO_HOME/bin:$PATH"
+cd "$project_dir"
+exec cargo "$@"

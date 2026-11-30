@@ -1,0 +1,4 @@
+absence/.tools/
+absence/target/
+absence/artifacts/
+*.tmp

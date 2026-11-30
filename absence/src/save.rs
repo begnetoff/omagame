@@ -1,0 +1,107 @@
+use crate::sim::Game;
+use serde::{Deserialize, Serialize};
+use std::{
+    fs,
+    io::Write,
+    path::{Path, PathBuf},
+};
+const VERSION: u32 = 1;
+#[derive(Serialize, Deserialize)]
+struct Envelope {
+    version: u32,
+    checksum: String,
+    payload: String,
+}
+fn checksum(data: &[u8]) -> String {
+    let mut h = 0xcbf29ce484222325u64;
+    for b in data {
+        h ^= *b as u64;
+        h = h.wrapping_mul(0x100000001b3);
+    }
+    format!("{h:016x}")
+}
+pub fn data_dir() -> PathBuf {
+    std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| {
+            PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(".local/share")
+        })
+        .join("absence/saves")
+}
+pub fn slot_path(slot: u8) -> PathBuf {
+    data_dir().join(format!("universe-{}.json", slot.clamp(1, 3)))
+}
+pub fn decode(bytes: &[u8]) -> Result<Game, String> {
+    if bytes.len() > 16 * 1024 * 1024 {
+        return Err("Save exceeds the 16 MiB safety limit".into());
+    }
+    let e: Envelope =
+        serde_json::from_slice(bytes).map_err(|e| format!("Save envelope is damaged: {e}"))?;
+    if e.version != VERSION {
+        return Err(format!(
+            "Unsupported save version {} (expected {VERSION})",
+            e.version
+        ));
+    }
+    if checksum(e.payload.as_bytes()) != e.checksum {
+        return Err("Save checksum mismatch".into());
+    }
+    let g: Game =
+        serde_json::from_str(&e.payload).map_err(|e| format!("Save data is damaged: {e}"))?;
+    g.validate()?;
+    Ok(g)
+}
+fn read(path: &Path) -> Result<Game, String> {
+    let meta = fs::metadata(path).map_err(|e| e.to_string())?;
+    if meta.len() > 16 * 1024 * 1024 {
+        return Err("Save is too large".into());
+    }
+    decode(&fs::read(path).map_err(|e| e.to_string())?)
+}
+pub fn load(path: &Path) -> Result<(Game, bool), String> {
+    match read(path) {
+        Ok(g) => Ok((g, false)),
+        Err(e) => read(&path.with_extension("bak"))
+            .map(|g| (g, true))
+            .map_err(|b| format!("Cannot load save: {e}. Backup: {b}")),
+    }
+}
+fn atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
+    let result = (|| {
+        let mut f = fs::File::create(&tmp).map_err(|e| e.to_string())?;
+        f.write_all(bytes).map_err(|e| e.to_string())?;
+        f.sync_all().map_err(|e| e.to_string())?;
+        fs::rename(&tmp, path).map_err(|e| e.to_string())?;
+        if let Some(parent) = path.parent() {
+            fs::File::open(parent)
+                .and_then(|f| f.sync_all())
+                .map_err(|e| e.to_string())?;
+        }
+        Ok(())
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(tmp);
+    }
+    result
+}
+pub fn save(game: &Game, path: &Path) -> Result<(), String> {
+    game.validate()?;
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    let payload = serde_json::to_string(game).map_err(|e| e.to_string())?;
+    let bytes = serde_json::to_vec(&Envelope {
+        version: VERSION,
+        checksum: checksum(payload.as_bytes()),
+        payload,
+    })
+    .map_err(|e| e.to_string())?;
+    if read(path).is_ok() {
+        atomic(
+            &path.with_extension("bak"),
+            &fs::read(path).map_err(|e| e.to_string())?,
+        )?;
+    }
+    atomic(path, &bytes)
+}

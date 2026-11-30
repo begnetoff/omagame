@@ -1,0 +1,5 @@
+[
+  {"id":"alloy","name":"Alloy smelting","machine":"Furnace","inputs":[["Ferrite",2]],"outputs":[["Alloy",1]],"ticks":20,"power":4,"research":false},
+  {"id":"conductors","name":"Conductor extrusion","machine":"Assembler","inputs":[["Alloy",1],["Silicate",1]],"outputs":[["Conductor",2]],"ticks":20,"power":5,"research":false},
+  {"id":"circuits","name":"Circuit fabrication","machine":"Assembler","inputs":[["Conductor",2],["Silicate",1]],"outputs":[["Circuit",1]],"ticks":30,"power":6,"research":true}
+]
