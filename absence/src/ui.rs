@@ -432,6 +432,9 @@ impl App {
             self.acc = 0.;
         }
         if is_key_pressed(KeyCode::F1) {
+            if self.design.lab_remaining > 0 {
+                self.stop_lab_run();
+            }
             self.overlay = if self.overlay == Overlay::Guide {
                 Overlay::None
             } else {
@@ -1684,7 +1687,11 @@ impl App {
             Rect::new(1050., 130., 146., 30.),
             false,
         ) {
-            self.overlay = Overlay::None;
+            if self.design.lab_remaining > 0 {
+                self.stop_lab_run();
+            } else {
+                self.overlay = Overlay::None;
+            }
             return false;
         }
         match self.overlay {
