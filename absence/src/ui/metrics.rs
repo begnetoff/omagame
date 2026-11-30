@@ -318,7 +318,7 @@ impl App {
             &self.font,
             "Reserve estimate assumes the displayed source capacity and demand remain constant.",
             250.,
-            739.,
+            654.,
         );
     }
 }

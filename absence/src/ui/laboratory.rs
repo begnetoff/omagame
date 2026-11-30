@@ -19,6 +19,7 @@ impl App {
         self.design.lab_result = None;
         self.design.lab_remaining = 0;
         self.acc = 0.;
+        self.toast.clear();
     }
     pub(super) fn leave_lab(&mut self) {
         let Some(mut campaign) = self.campaign.take() else {

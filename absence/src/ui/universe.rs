@@ -342,13 +342,13 @@ impl App {
             .worlds
             .iter()
             .map(|w| w.produced.get(Resource::Alloy))
-            .sum();
+            .fold(0, u32::saturating_add);
         let circuits: u32 = self
             .game
             .worlds
             .iter()
             .map(|w| w.produced.get(Resource::Circuit))
-            .sum();
+            .fold(0, u32::saturating_add);
         let foundation = [
             (
                 "Electronics",

@@ -8,6 +8,9 @@ pub(super) struct DesignUi {
     pub preview: Option<Blueprint>,
     pub copied: Option<Settings>,
     pub layer: u8,
+    pub commission_tab: u8,
+    pub guide_page: usize,
+    pub commission_page: usize,
     pub overview_world: usize,
     pub stats_world: Option<usize>,
     pub stats_horizon: u64,
@@ -411,6 +414,12 @@ impl App {
                 } else {
                     self.design.favorites.push(k);
                 }
+                self.preferences.favorites = self.design.favorites.clone();
+                self.save_preferences();
+            }
+            if Rect::new(x, y, 294., 60.).contains(mouse()) {
+                draw_rectangle(245., 712., 944., 38., BG);
+                wrapped(&self.font, k.description(), 252., 727., 920., 11, TEAL);
             }
             let cost = k
                 .cost()
@@ -733,6 +742,41 @@ impl App {
                 );
             }
         }
+        if let Some(b) = &self.design.preview {
+            let affordable = self.game.lab
+                || RESOURCES
+                    .into_iter()
+                    .all(|r| self.game.cargo.get(r) >= b.cost().get(r));
+            draw_rectangle(MAP.x + 8., MAP.bottom() - 61., MAP.w - 16., 53., BG);
+            text(
+                &self.font,
+                &format!(
+                    "{} / {} structures / {}",
+                    b.name,
+                    b.entries.len(),
+                    if affordable {
+                        "CARGO READY"
+                    } else {
+                        "INSUFFICIENT CARGO"
+                    }
+                ),
+                MAP.x + 20.,
+                MAP.bottom() - 40.,
+                12,
+                if affordable { TEAL } else { AMBER },
+            );
+            text(
+                &self.font,
+                &format!(
+                    "{} | R rotate / H,V reflect / Escape cancel",
+                    b.costs_text()
+                ),
+                MAP.x + 20.,
+                MAP.bottom() - 19.,
+                11,
+                MUTED,
+            );
+        }
         if let (Some(w), Some(p), Some(b)) = (
             self.game.observed,
             self.tile(),
@@ -750,16 +794,20 @@ impl App {
                 {
                     continue;
                 }
-                let blocked = self.game.worlds[w].buildings.contains_key(&q)
+                let blocked = (self.game.worlds[w].profile.kind
+                    == absence::worldgen::WorldType::Fracture
+                    && self.game.worlds[w].terrain[q] == 3)
+                    || self.game.worlds[w].buildings.contains_key(&q)
                     || (e.kind == Kind::Extractor && self.game.worlds[w].deposits[q].is_none());
                 let color = if blocked { AMBER } else { TEAL };
                 box_border(Rect::new(pos.x, pos.y, self.zoom, self.zoom), color);
-                icon(
+                configured_icon(
                     e.kind,
                     pos + Vec2::splat(self.zoom / 2.),
                     self.zoom * 0.8,
                     color,
                     e.dir,
+                    e.settings.mirrored,
                 );
             }
         }

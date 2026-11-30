@@ -1,6 +1,9 @@
+mod commissions;
 mod engineering;
+mod guide;
 mod laboratory;
 mod metrics;
+mod preferences;
 mod universe;
 use absence::{save, sim::*};
 use engineering::DesignUi;
@@ -31,9 +34,13 @@ enum Overlay {
     Events,
     Power,
     Lab,
+    Settings,
 }
 struct App {
     design: DesignUi,
+    preferences: preferences::Preferences,
+    last_event: String,
+    ephemeral: bool,
     campaign: Option<Game>,
     game: Game,
     font: Font,
@@ -59,6 +66,9 @@ struct App {
     fullscreen: bool,
 }
 fn mouse() -> Vec2 {
+    if CAPTURE_MODE.load(std::sync::atomic::Ordering::Relaxed) {
+        return vec2(840., 410.);
+    }
     let (x, y) = mouse_position();
     vec2(x * W / screen_width(), y * H / screen_height())
 }
@@ -69,7 +79,7 @@ fn text(font: &Font, s: &str, x: f32, y: f32, size: u16, color: Color) {
         y,
         TextParams {
             font: Some(font),
-            font_size: size,
+            font_size: scaled(size),
             color,
             ..Default::default()
         },
@@ -92,9 +102,9 @@ fn wrapped(font: &Font, s: &str, x: f32, mut y: f32, width: f32, size: u16, colo
         } else {
             format!("{row} {word}")
         };
-        if measure_text(&candidate, Some(font), size, 1.).width > width && !row.is_empty() {
+        if measure_text(&candidate, Some(font), scaled(size), 1.).width > width && !row.is_empty() {
             text(font, &row, x, y, size, color);
-            y += size as f32 + 7.;
+            y += scaled(size) as f32 + 7.;
             row = word.into();
         } else {
             row = candidate;
@@ -102,7 +112,7 @@ fn wrapped(font: &Font, s: &str, x: f32, mut y: f32, width: f32, size: u16, colo
     }
     if !row.is_empty() {
         text(font, &row, x, y, size, color);
-        y += size as f32 + 7.;
+        y += scaled(size) as f32 + 7.;
     }
     y
 }
@@ -131,11 +141,14 @@ fn button(font: &Font, s: &str, r: Rect, active: bool) -> bool {
             EDGE
         },
     );
-    let size = 12;
+    let size = (9..=12)
+        .rev()
+        .find(|n| measure_text(s, Some(font), scaled(*n), 1.).width <= r.w - 10.)
+        .unwrap_or(9);
     text(
         font,
         s,
-        r.x + (r.w - measure_text(s, Some(font), size, 1.).width) / 2.,
+        r.x + (r.w - measure_text(s, Some(font), scaled(size), 1.).width) / 2.,
         r.y + r.h / 2. + 4.,
         size,
         if active { TEAL } else { INK },
@@ -157,6 +170,9 @@ fn resource_color(r: Resource) -> Color {
     }
 }
 fn icon(k: Kind, c: Vec2, s: f32, color: Color, dir: u8) {
+    configured_icon(k, c, s, color, dir, false);
+}
+fn configured_icon(k: Kind, c: Vec2, s: f32, color: Color, dir: u8, mirrored: bool) {
     let q = s * 0.36;
     match k {
         Kind::LabSource | Kind::LabSink => {
@@ -223,11 +239,16 @@ fn icon(k: Kind, c: Vec2, s: f32, color: Color, dir: u8) {
             draw_circle(c.x + q * 0.65, c.y - q * 0.9, q * 0.22, color);
         }
         Kind::Splitter => {
-            let rotate = |p: Vec2| match dir % 4 {
-                0 => p,
-                1 => vec2(-p.y, p.x),
-                2 => -p,
-                _ => vec2(p.y, -p.x),
+            let rotate = |mut p: Vec2| {
+                if mirrored {
+                    p.y = -p.y;
+                }
+                match dir % 4 {
+                    0 => p,
+                    1 => vec2(-p.y, p.x),
+                    2 => -p,
+                    _ => vec2(p.y, -p.x),
+                }
             };
             for (a, b) in [
                 (vec2(-q, 0.), vec2(q, 0.)),
@@ -323,6 +344,10 @@ impl App {
         self.toast_until = get_time() + 5.;
     }
     fn persist(&mut self) {
+        if self.ephemeral {
+            self.message("Demonstration fixture is temporary. Export Blueprints or create a New Universe for a campaign.");
+            return;
+        }
         if self.game.lab && self.design.lab_from_title {
             self.message(
                 "Laboratory state is temporary. Export a Blueprint to preserve a construction.",
@@ -341,11 +366,14 @@ impl App {
         }
         match save::load(&save::slot_path(self.slot)) {
             Ok((g, backup)) => {
+                self.ephemeral = false;
                 self.game = g;
                 self.title = false;
                 self.overlay = Overlay::None;
                 self.tool = None;
                 self.selected = None;
+                self.design.preview = None;
+                self.design.selection = None;
                 self.acc = 0.;
                 self.message(if backup {
                     "Recovered backup save"
@@ -393,6 +421,8 @@ impl App {
         if is_key_pressed(KeyCode::Escape) {
             if self.overlay != Overlay::None {
                 self.overlay = Overlay::None;
+            } else if self.design.preview.is_some() {
+                self.design.preview = None;
             } else if self.tool.is_some() || self.demolish {
                 self.tool = None;
                 self.demolish = false;
@@ -772,14 +802,15 @@ impl App {
         );
         text(
             &self.font,
-            &format!(
-                "EPOCH 01 / {}",
-                if self.game.portals {
-                    "INTERCONNECTION"
-                } else {
-                    "AWAKENING"
-                }
-            ),
+            if self.game.lab {
+                "ENGINEERING LAB / ISOLATED"
+            } else if self.ephemeral {
+                "DEMONSTRATION / TEMPORARY"
+            } else if self.game.portals {
+                "EPOCH 01 / INTERCONNECTION"
+            } else {
+                "EPOCH 01 / AWAKENING"
+            },
             270.,
             50.,
             12,
@@ -988,12 +1019,13 @@ impl App {
                         1.,
                         Color::new(col.r * 0.55, col.g * 0.55, col.b * 0.55, 1.),
                     );
-                    icon(
+                    configured_icon(
                         b.kind,
                         vec2(sx + self.zoom / 2., sy + self.zoom / 2.),
                         self.zoom * 0.82,
                         col,
                         b.dir,
+                        b.mirrored,
                     );
                     if !matches!(b.kind, Kind::Generator | Kind::Conveyor | Kind::Solar) {
                         let dir = match b.dir {
@@ -1057,34 +1089,36 @@ impl App {
                 }
             }
         }
-        draw_rectangle(
-            268.,
-            MAP.bottom() - 63.,
-            427.,
-            44.,
-            Color::new(0.035, 0.075, 0.085, 0.96),
-        );
-        draw_rectangle(268., MAP.bottom() - 63., 2., 44., TEAL);
-        text(
-            &self.font,
-            "TIME IS STILL HERE.",
-            282.,
-            MAP.bottom() - 44.,
-            12,
-            TEAL,
-        );
-        label(
-            &self.font,
-            "Build in stillness. Switch spaces to begin production.",
-            282.,
-            MAP.bottom() - 28.,
-        );
-        label(
-            &self.font,
-            &format!("64 x 64  /  ZOOM {:.0}%", self.zoom / 24. * 100.),
-            924.,
-            MAP.bottom() - 19.,
-        );
+        if self.design.preview.is_none() {
+            draw_rectangle(
+                268.,
+                MAP.bottom() - 63.,
+                427.,
+                44.,
+                Color::new(0.035, 0.075, 0.085, 0.96),
+            );
+            draw_rectangle(268., MAP.bottom() - 63., 2., 44., TEAL);
+            text(
+                &self.font,
+                "TIME IS STILL HERE.",
+                282.,
+                MAP.bottom() - 44.,
+                12,
+                TEAL,
+            );
+            label(
+                &self.font,
+                "Build in stillness. Switch spaces to begin production.",
+                282.,
+                MAP.bottom() - 28.,
+            );
+            label(
+                &self.font,
+                &format!("64 x 64  /  ZOOM {:.0}%", self.zoom / 24. * 100.),
+                924.,
+                MAP.bottom() - 19.,
+            );
+        }
     }
     fn network(&mut self) {
         self.universe_panel();
@@ -1104,7 +1138,7 @@ impl App {
             );
             line(1170., 150., 248.);
             if let Some(b) = self.game.worlds[w].buildings.get(&p).cloned() {
-                icon(b.kind, vec2(1191., 185.), 35., TEAL, b.dir);
+                configured_icon(b.kind, vec2(1191., 185.), 35., TEAL, b.dir, b.mirrored);
                 text(&self.font, b.kind.name(), 1220., 182., 17, INK);
                 text(&self.font, "II Observation freeze", 1170., 222., 12, TEAL);
                 label(
@@ -1707,6 +1741,9 @@ impl App {
                     Rect::new(250., 507., 360., 43.),
                     false,
                 ) {
+                    if self.game.lab {
+                        self.leave_lab();
+                    }
                     self.overlay = Overlay::New;
                     self.confirm_new = true;
                 }
@@ -1716,8 +1753,15 @@ impl App {
                     Rect::new(250., 564., 360., 43.),
                     false,
                 ) {
+                    if self.game.lab && self.design.lab_from_title {
+                        self.leave_lab();
+                        return true;
+                    }
                     if self.game.lab {
                         self.leave_lab();
+                    }
+                    if self.ephemeral {
+                        return true;
                     }
                     match save::save(&self.game, &save::slot_path(self.slot)) {
                         Ok(()) => return true,
@@ -1739,6 +1783,14 @@ impl App {
                     false,
                 ) {
                     self.overlay = Overlay::Power;
+                }
+                if button(
+                    &self.font,
+                    "SETTINGS / TEXT & NOTIFICATIONS",
+                    Rect::new(250., 625., 360., 38.),
+                    false,
+                ) {
+                    self.overlay = Overlay::Settings;
                 }
                 label(
                     &self.font,
@@ -1841,61 +1893,8 @@ impl App {
                     MUTED,
                 );
             }
-            Overlay::Guide => {
-                label(&self.font, "FIELD GUIDE / THE FIRST SIGNAL", 250., 148.);
-                text(
-                    &self.font,
-                    "Your absence makes it possible.",
-                    250.,
-                    201.,
-                    29,
-                    INK,
-                );
-                let sections = [
-                    (
-                        "01 / POWER",
-                        "Build a Generator anywhere. Select it and load Carbon from cargo. One Carbon supplies 2,000 energy; each Generator provides 20 power to the world's starter grid.",
-                    ),
-                    (
-                        "02 / MATERIAL FLOW",
-                        "Place an Extractor on Ferrite. Face its output toward a Conveyor, then a Furnace and Storage. Adjacent structures connect automatically. Inputs accept from any side; output follows the white dot.",
-                    ),
-                    (
-                        "03 / OBSERVATION",
-                        "Switch spaces with Tab or the left cards. The space you leave starts ticking at 10 TPS. Release Observation shows passive telemetry while both worlds run. Nothing runs after you quit.",
-                    ),
-                    (
-                        "04 / ELECTRONICS",
-                        "Make 5 Alloy in Furnaces. Open Research and discover Electronics. Set an Assembler to Circuit fabrication. Load Conductors and Silicate. Make 4 Circuits, then discover Interconnection.",
-                    ),
-                    (
-                        "05 / CONNECT TWO FACTORIES",
-                        "Build a Portal and a powered Alloy line in each world. Select the sending Portal and Link. Feed its input directly or with a belt. Received items leave through the output arrow. Delivery waits while the receiving world is observed.",
-                    ),
-                    (
-                        "06 / THE ENGINEERING GOAL",
-                        "Deliver 20 items by Portal and produce 5 Alloy in each world. Try different layouts. World conditions vary by seed. Read the Commission Board to compare smelting, starlight and portal delay. You can keep building after the goal.",
-                    ),
-                ];
-                for (i, (title, body)) in sections.iter().enumerate() {
-                    let col = i % 2;
-                    let row = i / 2;
-                    let x = 250. + col as f32 * 474.;
-                    let y = 249. + row as f32 * 137.;
-                    text(&self.font, title, x, y, 13, TEAL);
-                    wrapped(&self.font, body, x, y + 25., 444., 12, MUTED);
-                }
-                line(250., 659., 920.);
-                wrapped(
-                    &self.font,
-                    "1-9 build | C commissions | R rotate | Q copy type | X demolish | Ctrl+Z undo new empty construction | F hand extract | E cargo | T research | G grid | WASD pan | Scroll zoom | Space pause | F5 save | F9 load | Escape menu",
-                    250.,
-                    691.,
-                    920.,
-                    12,
-                    INK,
-                );
-            }
+            Overlay::Guide => self.guide_panel(),
+            Overlay::Settings => self.settings_panel(),
             Overlay::New => {
                 label(&self.font, "CREATE / NEW UNIVERSE", 250., 148.);
                 text(
@@ -1909,7 +1908,7 @@ impl App {
                 self.seed_entry(250., 280.);
                 wrapped(
                     &self.font,
-                    if self.confirm_new {
+                    if self.confirm_new && !self.ephemeral {
                         "Your current universe will be saved to the selected slot before the new one is created. Choose another slot in the menu to preserve separate universes."
                     } else {
                         "The seed determines geography, world conditions and commissions. All production follows deterministic rules."
@@ -1926,7 +1925,7 @@ impl App {
                     Rect::new(250., 545., 390., 46.),
                     true,
                 ) {
-                    if self.confirm_new {
+                    if self.confirm_new && !self.ephemeral {
                         match save::save(&self.game, &save::slot_path(self.slot)) {
                             Ok(()) => self.create(),
                             Err(e) => self.message(format!("Save failed: {e}")),
@@ -1944,137 +1943,7 @@ impl App {
         false
     }
     fn commission_board(&mut self) {
-        label(
-            &self.font,
-            &format!("COMMISSION BOARD / SURVEY {:02}", self.game.survey + 1),
-            250.,
-            148.,
-        );
-        text(
-            &self.font,
-            "Build for a universe beyond you.",
-            250.,
-            201.,
-            27,
-            INK,
-        );
-        for w in 0..2 {
-            let x = 250. + w as f32 * 474.;
-            let profile = &self.game.worlds[w].profile;
-            text(
-                &self.font,
-                &format!("{} / {}", self.game.worlds[w].name, profile.name),
-                x,
-                242.,
-                13,
-                TEAL,
-            );
-            label(
-                &self.font,
-                &format!(
-                    "Smelt {}x | Solar {} | Ore {}% | Transit {} ticks",
-                    profile.smelting, profile.solar, profile.richness, profile.transit_ticks
-                ),
-                x,
-                266.,
-            );
-        }
-        let contracts = self.game.contracts.clone();
-        for (index, contract) in contracts.iter().enumerate() {
-            let x = 250. + index as f32 * 314.;
-            let color = if contract.complete() { TEAL } else { INK };
-            box_border(Rect::new(x, 295., 294., 331.), EDGE);
-            label(
-                &self.font,
-                &format!("REQUEST {:02}", index + 1),
-                x + 18.,
-                325.,
-            );
-            text(&self.font, &contract.title, x + 18., 355., 17, color);
-            text(
-                &self.font,
-                &format!("DESTINATION: {}", self.game.worlds[contract.world].name),
-                x + 18.,
-                389.,
-                12,
-                TEAL,
-            );
-            wrapped(
-                &self.font,
-                &format!(
-                    "Consign {} {} from a Storage or Portal in this world. Goods are consumed by the commission.",
-                    contract.amount,
-                    contract.resource.name()
-                ),
-                x + 18.,
-                423.,
-                256.,
-                12,
-                MUTED,
-            );
-            text(
-                &self.font,
-                &format!(
-                    "{} / {} {}",
-                    contract.supplied,
-                    contract.amount,
-                    contract.resource.name()
-                ),
-                x + 18.,
-                535.,
-                13,
-                color,
-            );
-            draw_rectangle(x + 18., 550., 258., 4., EDGE);
-            draw_rectangle(
-                x + 18.,
-                550.,
-                258. * contract.supplied as f32 / contract.amount as f32,
-                4.,
-                TEAL,
-            );
-            if button(
-                &self.font,
-                if contract.complete() {
-                    "FULFILLED"
-                } else {
-                    "CONSIGN SELECTED STOCK"
-                },
-                Rect::new(x + 18., 579., 258., 31.),
-                contract.complete(),
-            ) {
-                if let (Some(world), Some(pos)) = (self.game.observed, self.selected) {
-                    self.cmd(Command::Consign {
-                        world,
-                        pos,
-                        contract: index,
-                    });
-                } else {
-                    self.message("Select a Storage or Portal in the destination world, then reopen Commissions");
-                }
-            }
-        }
-        if button(
-            &self.font,
-            "BEGIN NEXT SURVEY",
-            Rect::new(250., 668., 294., 39.),
-            false,
-        ) {
-            self.cmd(Command::NextSurvey);
-        }
-        wrapped(
-            &self.font,
-            if self.game.objective_complete() {
-                "Select a buffer on the map, then press C to consign its stock. Fulfill all three requests to commission a new survey. There are no deadlines."
-            } else {
-                "Establish the First Signal to accept commissions: produce 5 Alloy in each world and deliver 20 items through Portals. You can plan for these requests now."
-            },
-            573.,
-            665.,
-            605.,
-            12,
-            MUTED,
-        );
+        self.commission_board_v3();
     }
     fn seed_entry(&mut self, x: f32, y: f32) {
         if button(
@@ -2118,10 +1987,13 @@ impl App {
             self.leave_lab();
         }
         let seed = self.seed.parse().unwrap_or(7421);
+        self.ephemeral = false;
         self.game = Game::new(seed);
         self.title = false;
         self.overlay = Overlay::None;
         self.confirm_new = false;
+        self.design.preview = None;
+        self.design.selection = None;
         self.selected = None;
         self.tool = None;
         self.camera = vec2(32., 33.);
@@ -2216,13 +2088,25 @@ impl App {
         }
     }
 }
-pub async fn run(quick: bool, capture: Option<String>) {
+pub async fn run(quick: bool, engineering: bool, capture: Option<String>) {
     CAPTURE_MODE.store(capture.is_some(), std::sync::atomic::Ordering::Relaxed);
     let font =
         load_ttf_font_from_bytes(include_bytes!("../assets/Mono.ttf")).expect("Bundled font");
+    let preferences = if capture.is_some() {
+        preferences::Preferences::default()
+    } else {
+        preferences::Preferences::load()
+    };
+    TEXT_SCALE.store(
+        preferences.text_scale as u32,
+        std::sync::atomic::Ordering::Relaxed,
+    );
     let mut a = App {
+        last_event: String::new(),
+        ephemeral: engineering,
         campaign: None,
         design: DesignUi {
+            favorites: preferences.favorites.clone(),
             file: absence::save::data_dir()
                 .parent()
                 .unwrap()
@@ -2231,7 +2115,12 @@ pub async fn run(quick: bool, capture: Option<String>) {
                 .to_string(),
             ..Default::default()
         },
-        game: Game::new(7421),
+        preferences,
+        game: if engineering {
+            crate::cli::engineering_fixture().expect("Engineering fixture")
+        } else {
+            Game::new(7421)
+        },
         font,
         tool: None,
         dir: 0,
@@ -2285,6 +2174,14 @@ pub async fn run(quick: bool, capture: Option<String>) {
             a.lab_slice();
         }
         if capture.is_none() {
+            if let Some(event) = a.game.events.last().cloned()
+                && event != a.last_event
+            {
+                a.last_event = event.clone();
+                if a.preferences.notifications {
+                    a.message(event);
+                }
+            }
             a.input();
         }
         if a.title {
@@ -2305,7 +2202,11 @@ pub async fn run(quick: bool, capture: Option<String>) {
             if a.modal() {
                 break;
             }
-            if capture.is_none() && now - a.autosave > 60. && a.overlay == Overlay::None {
+            if capture.is_none()
+                && !a.ephemeral
+                && now - a.autosave > 60.
+                && a.overlay == Overlay::None
+            {
                 a.persist();
                 a.autosave = now;
             }
@@ -2344,6 +2245,23 @@ pub async fn run(quick: bool, capture: Option<String>) {
                     "splitter-tool",
                     "solar",
                     "routing",
+                    "universe",
+                    "branches",
+                    "blueprints",
+                    "catalog",
+                    "statistics",
+                    "events",
+                    "engineering-trials",
+                    "construction-guide",
+                    "engineering-guide",
+                    "settings",
+                    "lab",
+                    "power-grids",
+                    "configuration",
+                    "experiment",
+                    "comparison",
+                    "logistics",
+                    "blueprint-preview",
                 ];
                 if let Some(name) = names.get(stage - 1) {
                     std::fs::create_dir_all(directory).expect("Render output directory");
@@ -2453,6 +2371,98 @@ pub async fn run(quick: bool, capture: Option<String>) {
                         a.selected = Some(31 * SIZE + 32);
                     }
                     13 => a.selected = Some(31 * SIZE + 31),
+                    14 => {
+                        a.game = crate::cli::engineering_fixture()
+                            .expect("Distributed campaign fixture");
+                        a.game.step_mode = true;
+                        a.overlay = Overlay::None;
+                        a.observe(None);
+                    }
+                    15 => a.overlay = Overlay::Research,
+                    16 => a.overlay = Overlay::Blueprints,
+                    17 => a.overlay = Overlay::Catalog,
+                    18 => a.overlay = Overlay::Statistics,
+                    19 => a.overlay = Overlay::Events,
+                    20 => {
+                        a.overlay = Overlay::Contracts;
+                        a.design.commission_tab = 1;
+                    }
+                    21 => {
+                        a.overlay = Overlay::Guide;
+                        a.design.guide_page = 1;
+                    }
+                    22 => a.design.guide_page = 2,
+                    23 => {
+                        a.overlay = Overlay::Settings;
+                        a.preferences.text_scale = 110;
+                        TEXT_SCALE.store(110, std::sync::atomic::Ordering::Relaxed);
+                    }
+                    24 => {
+                        TEXT_SCALE.store(100, std::sync::atomic::Ordering::Relaxed);
+                        a.enter_lab();
+                    }
+                    25 => {
+                        for (p, k) in [
+                            (29 * SIZE + 27, Kind::PowerPole),
+                            (29 * SIZE + 28, Kind::Solar),
+                            (29 * SIZE + 29, Kind::Battery),
+                            (30 * SIZE + 27, Kind::LabSource),
+                            (30 * SIZE + 28, Kind::Furnace),
+                            (30 * SIZE + 29, Kind::LabSink),
+                            (29 * SIZE + 45, Kind::PowerPole),
+                            (29 * SIZE + 46, Kind::Furnace),
+                        ] {
+                            a.game
+                                .command(Command::Build {
+                                    world: 0,
+                                    pos: p,
+                                    kind: k,
+                                    dir: 0,
+                                })
+                                .expect("Lab fixture structure");
+                        }
+                        a.game
+                            .command(Command::Load {
+                                world: 0,
+                                pos: 29 * SIZE + 46,
+                                resource: Resource::Ferrite,
+                            })
+                            .expect("Isolated consumer input");
+                        a.game
+                            .command(Command::GridMode {
+                                world: 0,
+                                local: true,
+                            })
+                            .unwrap();
+                        a.design.lab_result = Some(a.game.run_experiment(1000).unwrap());
+                        a.overlay = Overlay::Power;
+                    }
+                    26 => {
+                        a.selected = Some(30 * SIZE + 28);
+                        a.overlay = Overlay::Configure;
+                    }
+                    27 => a.overlay = Overlay::Lab,
+                    28 => {
+                        a.design.lab_a = a.design.lab_result.clone();
+                        a.game
+                            .command(Command::LabConditions {
+                                world: 0,
+                                solar: 6,
+                                smelting: 2,
+                            })
+                            .unwrap();
+                        a.design.lab_result = Some(a.game.run_experiment(1000).unwrap());
+                        a.design.lab_b = a.design.lab_result.clone();
+                    }
+                    29 => {
+                        a.overlay = Overlay::None;
+                        a.design.layer = 1;
+                        a.selected = None;
+                    }
+                    30 => {
+                        a.design.layer = 0;
+                        a.design.preview = Some(a.game.blueprints[0].clone());
+                    }
                     _ => break,
                 }
             }
@@ -2464,7 +2474,7 @@ pub async fn run(quick: bool, capture: Option<String>) {
             if capture.is_some() {
                 break;
             }
-            if !a.title {
+            if !a.title && !a.ephemeral {
                 match save::save(&a.game, &save::slot_path(a.slot)) {
                     Ok(()) => break,
                     Err(e) => {
@@ -2494,3 +2504,8 @@ pub async fn run(quick: bool, capture: Option<String>) {
 static UI_BLOCKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 static CAPTURE_MODE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+static TEXT_SCALE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(100);
+fn scaled(size: u16) -> u16 {
+    (size as u32 * TEXT_SCALE.load(std::sync::atomic::Ordering::Relaxed) / 100).max(8) as u16
+}
