@@ -12,6 +12,10 @@ pub struct Recipe {
     pub ticks: u32,
     pub power: u32,
     pub research: bool,
+    #[serde(default)]
+    pub world: Option<crate::worldgen::WorldType>,
+    #[serde(default)]
+    pub branch: Option<crate::technology::Branch>,
 }
 
 pub fn parse(source: &str) -> Result<Vec<Recipe>, String> {

@@ -1,0 +1,2662 @@
+[
+  [
+    "01 / BUILD AN INDEPENDENT GRID",
+    "01 / СОБЕРИТЕ НЕЗАВИСИМУЮ СЕТЬ"
+  ],
+  [
+    "01 / POWER",
+    "01 / ЭНЕРГИЯ"
+  ],
+  [
+    "01 / SELECT A MODULE",
+    "01 / ВЫБЕРИТЕ МОДУЛЬ"
+  ],
+  [
+    "02 / MATERIAL FLOW",
+    "02 / ПОТОК МАТЕРИАЛОВ"
+  ],
+  [
+    "02 / REUSE THE DESIGN",
+    "02 / ПОВТОРИТЕ ЧЕРТЁЖ"
+  ],
+  [
+    "02 / STORE REAL SURPLUS",
+    "02 / СОХРАНИТЕ ИЗБЫТОК ЭНЕРГИИ"
+  ],
+  [
+    "03 / FIND THE CONSTRAINT",
+    "03 / НАЙДИТЕ УЗКОЕ МЕСТО"
+  ],
+  [
+    "03 / KEEP YOUR LIBRARY",
+    "03 / СОХРАНИТЕ БИБЛИОТЕКУ"
+  ],
+  [
+    "03 / OBSERVATION",
+    "03 / НАБЛЮДЕНИЕ"
+  ],
+  [
+    "04 / CHOOSE A SPECIALIZATION",
+    "04 / ВЫБЕРИТЕ СПЕЦИАЛИЗАЦИЮ"
+  ],
+  [
+    "04 / EDIT A FACTORY",
+    "04 / ИЗМЕНИТЕ ФАБРИКУ"
+  ],
+  [
+    "04 / ELECTRONICS",
+    "04 / ЭЛЕКТРОНИКА"
+  ],
+  [
+    "05 / CROSS WITHOUT COLLISIONS",
+    "05 / ПЕРЕСЕКАЙТЕ МАРШРУТЫ"
+  ],
+  [
+    "05 / LINK FACTORIES",
+    "05 / СОЕДИНИТЕ ФАБРИКИ"
+  ],
+  [
+    "05 / VERIFY YOUR ENGINEERING",
+    "05 / ПРОВЕРЬТЕ ПРОЕКТ"
+  ],
+  [
+    "06 / EXPERIMENT SAFELY",
+    "06 / ЭКСПЕРИМЕНТИРУЙТЕ БЕЗОПАСНО"
+  ],
+  [
+    "06 / FIRST SIGNAL",
+    "06 / ПЕРВЫЙ СИГНАЛ"
+  ],
+  [
+    "06 / ROUTE DELIBERATELY",
+    "06 / УПРАВЛЯЙТЕ МАРШРУТАМИ"
+  ],
+  [
+    "1 Alloy + 1 Silicate > 2 Conductors",
+    "1 сплав + 1 силикат > 2 проводника"
+  ],
+  [
+    "10 minutes",
+    "10 минут"
+  ],
+  [
+    "2 Ferrite + 1 Carbon > 1 Alloy",
+    "2 феррита + 1 углерод > 1 сплав"
+  ],
+  [
+    "20 deliveries. 5 Alloy in each world.",
+    "20 доставок. 5 сплава в каждом мире."
+  ],
+  [
+    "64 x 64  /  ZOOM {:.0}%",
+    "64 x 64  /  МАСШТАБ {:.0}%"
+  ],
+  [
+    "A FACTORY BETWEEN MOMENTS",
+    "ФАБРИКА МЕЖДУ МГНОВЕНИЯМИ"
+  ],
+  [
+    "A moment of stillness.",
+    "Мгновение тишины."
+  ],
+  [
+    "A portal must lead to another world",
+    "Портал должен вести в другой мир"
+  ],
+  [
+    "A spatial rift cannot support structures. Route around it or cross underground.",
+    "На пространственном разломе строить нельзя. Обойдите его или проложите тоннель."
+  ],
+  [
+    "A universe moves",
+    "Вселенная живёт,"
+  ],
+  [
+    "ABSENCE",
+    "ABSENCE"
+  ],
+  [
+    "ABSENCE PERMITS CHANGE.",
+    "ОТСУТСТВИЕ ПОЗВОЛЯЕТ ПЕРЕМЕНЫ."
+  ],
+  [
+    "ALL",
+    "ВСЁ"
+  ],
+  [
+    "AUTOMATIC / NO MATERIAL REWARD",
+    "АВТОМАТИЧЕСКИ / БЕЗ НАГРАДЫ РЕСУРСАМИ"
+  ],
+  [
+    "Advanced 100 global ticks",
+    "Выполнено 100 глобальных тактов"
+  ],
+  [
+    "All",
+    "Все"
+  ],
+  [
+    "All first-epoch technologies discovered",
+    "Все технологии первой эпохи открыты"
+  ],
+  [
+    "Alloy",
+    "Сплав"
+  ],
+  [
+    "Archive uplink",
+    "Архивный канал"
+  ],
+  [
+    "Ask the machinery a question.",
+    "Задайте механизмам вопрос."
+  ],
+  [
+    "Assembler",
+    "Сборщик"
+  ],
+  [
+    "Attention arrests local time.",
+    "Внимание останавливает местное время."
+  ],
+  [
+    "BALANCE",
+    "БАЛАНС"
+  ],
+  [
+    "BEGIN NEXT SURVEY",
+    "НАЧАТЬ СЛЕДУЮЩУЮ ЭКСПЕДИЦИЮ"
+  ],
+  [
+    "BLUEPRINT LIBRARY / CONFIGURATION ONLY",
+    "БИБЛИОТЕКА ЧЕРТЕЖЕЙ / ТОЛЬКО СХЕМЫ"
+  ],
+  [
+    "BLUEPRINTS [B]",
+    "ЧЕРТЕЖИ [B]"
+  ],
+  [
+    "BUILD [F2]",
+    "ПОСТРОЙКИ [F2]"
+  ],
+  [
+    "Balanced",
+    "Поровну"
+  ],
+  [
+    "Basic Smelting Line",
+    "Базовая плавильная линия"
+  ],
+  [
+    "Battery",
+    "Аккумулятор"
+  ],
+  [
+    "Begin again, somewhere else.",
+    "Начните снова. В другом месте."
+  ],
+  [
+    "Blueprint Library is full",
+    "Библиотека чертежей заполнена"
+  ],
+  [
+    "Blueprint Library is full (128 entries)",
+    "Библиотека заполнена (128 чертежей)"
+  ],
+  [
+    "Blueprint Library updated",
+    "Библиотека чертежей обновлена"
+  ],
+  [
+    "Blueprint exceeds the 256 KiB limit",
+    "Чертёж превышает предел 256 КиБ"
+  ],
+  [
+    "Blueprint exported",
+    "Чертёж экспортирован"
+  ],
+  [
+    "Blueprint extends beyond the map",
+    "Чертёж выходит за границы карты"
+  ],
+  [
+    "Blueprint file is too large",
+    "Файл чертежа слишком большой"
+  ],
+  [
+    "Bridge two spaces",
+    "Соедините два пространства"
+  ],
+  [
+    "Build a Generator. Load Carbon.",
+    "Постройте генератор. Загрузите углерод."
+  ],
+  [
+    "Build a portal in the other world first",
+    "Сначала постройте портал в другом мире"
+  ],
+  [
+    "Build in stillness. Switch spaces to begin production.",
+    "Стройте в тишине. Смените мир, чтобы запустить производство."
+  ],
+  [
+    "Build once. Think in systems.",
+    "Постройте однажды. Мыслите системно."
+  ],
+  [
+    "Building dismantled. Materials recovered.",
+    "Постройка разобрана. Материалы возвращены."
+  ],
+  [
+    "Building settings applied; surplus ingredients returned",
+    "Настройки применены; лишние ингредиенты возвращены"
+  ],
+  [
+    "C/min",
+    "У/мин"
+  ],
+  [
+    "CAPACITY {} / 160 ITEMS",
+    "ЗАНЯТО {} / 160 ПРЕДМЕТОВ"
+  ],
+  [
+    "CAPTURE SELECTION",
+    "СОХРАНИТЬ ВЫДЕЛЕННОЕ"
+  ],
+  [
+    "CARGO & HANDCRAFT [E]",
+    "ГРУЗ И РУЧНОЕ СОЗДАНИЕ [E]"
+  ],
+  [
+    "CARGO READY",
+    "МАТЕРИАЛЫ ЕСТЬ"
+  ],
+  [
+    "CARGO {:03}/160",
+    "ГРУЗ {:03}/160"
+  ],
+  [
+    "CATEGORY",
+    "КАТЕГОРИЯ"
+  ],
+  [
+    "CHARGE: SOLAR + FUEL",
+    "ЗАРЯДКА: СОЛНЦЕ + ТОПЛИВО"
+  ],
+  [
+    "CHARGE: SURPLUS SOLAR",
+    "ЗАРЯДКА: ИЗБЫТОК СОЛНЦА"
+  ],
+  [
+    "CLASSIC SIGNAL",
+    "КЛАССИЧЕСКИЙ СИГНАЛ"
+  ],
+  [
+    "CLOSE [ESC]",
+    "ЗАКРЫТЬ [ESC]"
+  ],
+  [
+    "COLLECT UP TO 10",
+    "СОБРАТЬ ДО 10"
+  ],
+  [
+    "COMMISSION BOARD / SURVEY {:02}",
+    "ДОСКА ЗАКАЗОВ / ЭКСПЕДИЦИЯ {:02}"
+  ],
+  [
+    "COMMISSIONS [C]",
+    "ЗАКАЗЫ [C]"
+  ],
+  [
+    "CONFIGURE / PRIORITIES",
+    "НАСТРОЙКА / ПРИОРИТЕТЫ"
+  ],
+  [
+    "CONSIGN SELECTED STOCK",
+    "СДАТЬ ВЫБРАННЫЙ ЗАПАС"
+  ],
+  [
+    "CONSTRUCTION / SEARCH & FAVORITES",
+    "ПОСТРОЙКИ / ПОИСК И ИЗБРАННОЕ"
+  ],
+  [
+    "CONTINUE SELECTED SLOT",
+    "ПРОДОЛЖИТЬ ИЗ СЛОТА"
+  ],
+  [
+    "CONTINUOUS",
+    "НЕПРЕРЫВНО"
+  ],
+  [
+    "COST: {}",
+    "ЦЕНА: {}"
+  ],
+  [
+    "CREATE / NEW UNIVERSE",
+    "СОЗДАНИЕ / НОВАЯ ВСЕЛЕННАЯ"
+  ],
+  [
+    "CREATE UNIVERSE",
+    "СОЗДАТЬ ВСЕЛЕННУЮ"
+  ],
+  [
+    "CREATE UNIVERSE  >",
+    "СОЗДАТЬ ВСЕЛЕННУЮ  >"
+  ],
+  [
+    "CYCLE {} / {} TICKS",
+    "ЦИКЛ {} / {} ТАКТОВ"
+  ],
+  [
+    "Cannot load save: {e}. Backup: {b}",
+    "Не удалось загрузить: {e}. Резервная копия: {b}"
+  ],
+  [
+    "Cannot undo after simulation or loading. Dismantle instead.",
+    "После симуляции или загрузки отмена недоступна. Разберите постройку."
+  ],
+  [
+    "Carbon",
+    "Углерод"
+  ],
+  [
+    "Cargo cannot hold the refunded materials",
+    "В грузе недостаточно места для возврата материалов"
+  ],
+  [
+    "Carry only what matters.",
+    "Берите только нужное."
+  ],
+  [
+    "Charts: {} / 10 active-second samples / up to one hour",
+    "Графики: {} / отсчёт каждые 10 активных секунд / до часа"
+  ],
+  [
+    "Choose the next tool.",
+    "Выберите следующий инструмент."
+  ],
+  [
+    "Circuit",
+    "Схема"
+  ],
+  [
+    "Circuits",
+    "Схемы"
+  ],
+  [
+    "Clipboard",
+    "Буфер обмена"
+  ],
+  [
+    "Cold precision, slow smelting and abundant Crystal. Open Precision Industry.",
+    "Холодная точность, медленная плавка и много кристаллов. Откройте точную промышленность."
+  ],
+  [
+    "Collected {} items",
+    "Собрано предметов: {}"
+  ],
+  [
+    "Collecting data",
+    "Сбор данных"
+  ],
+  [
+    "Commission board open [C].",
+    "Доска заказов открыта [C]."
+  ],
+  [
+    "Commission fulfilled: {title}.",
+    "Заказ выполнен: {title}."
+  ],
+  [
+    "Commissions accept goods from Storage or Portals",
+    "Заказы принимают товары со складов и из порталов"
+  ],
+  [
+    "Compact Assembly",
+    "Компактная сборка"
+  ],
+  [
+    "Compact module",
+    "Компактный модуль"
+  ],
+  [
+    "Compatible logistics structure replaced",
+    "Совместимая постройка заменена"
+  ],
+  [
+    "Complete all current commissions before beginning another survey",
+    "Выполните текущие заказы перед началом новой экспедиции"
+  ],
+  [
+    "Conductor",
+    "Проводник"
+  ],
+  [
+    "Conductors",
+    "Проводники"
+  ],
+  [
+    "Connected worlds",
+    "Соединённые миры"
+  ],
+  [
+    "Consign {} {} from Storage or a Portal. Submitted goods are consumed.",
+    "Сдайте {} ед. ресурса «{}» со склада или из портала. Сданные товары расходуются."
+  ],
+  [
+    "Consigned {n} {} to {}",
+    "Сдано: {n} ед. ресурса «{}». Заказ: {}"
+  ],
+  [
+    "Construction",
+    "Строительство"
+  ],
+  [
+    "Construction operation undone",
+    "Строительная операция отменена"
+  ],
+  [
+    "Construction segment",
+    "Строительный сегмент"
+  ],
+  [
+    "Consumed",
+    "Расход"
+  ],
+  [
+    "Continuous mode enabled",
+    "Включён непрерывный режим"
+  ],
+  [
+    "Conveyor",
+    "Конвейер"
+  ],
+  [
+    "Copied structure",
+    "Постройка скопирована"
+  ],
+  [
+    "Create a self-sustaining connection between two silent worlds.",
+    "Создайте самодостаточную связь между двумя безмолвными мирами."
+  ],
+  [
+    "Cryogenic shelf",
+    "Криогенный шельф"
+  ],
+  [
+    "Cryosphere",
+    "Криосфера"
+  ],
+  [
+    "Cryosphere signal resolved. Precision industry can cross into the cold.",
+    "Сигнал Криосферы расшифрован. Точная промышленность сможет освоить холод."
+  ],
+  [
+    "Crystal",
+    "Кристалл"
+  ],
+  [
+    "Crystal shelf",
+    "Кристальный шельф"
+  ],
+  [
+    "DELETE",
+    "УДАЛИТЬ"
+  ],
+  [
+    "DEMONSTRATION / TEMPORARY",
+    "ДЕМОНСТРАЦИЯ / ВРЕМЕННО"
+  ],
+  [
+    "DESCRIPTION",
+    "ОПИСАНИЕ"
+  ],
+  [
+    "DIRECTION: {}  /  [R] ROTATE",
+    "НАПРАВЛЕНИЕ: {}  /  [R] ПОВОРОТ"
+  ],
+  [
+    "DISABLED",
+    "ВЫКЛЮЧЕНО"
+  ],
+  [
+    "DISCOVER",
+    "ОТКРЫТЬ"
+  ],
+  [
+    "DISCOVERED",
+    "ОТКРЫТО"
+  ],
+  [
+    "DISCOVERY / INDEPENDENT ENGINEERING BRANCHES",
+    "ИССЛЕДОВАНИЯ / НЕЗАВИСИМЫЕ ВЕТВИ"
+  ],
+  [
+    "DISMANTLE",
+    "РАЗОБРАТЬ"
+  ],
+  [
+    "DISPATCH EVERY {} TICKS",
+    "ОТПРАВКА КАЖДЫЕ {} ТАКТОВ"
+  ],
+  [
+    "DUPLICATE",
+    "ДУБЛИРОВАТЬ"
+  ],
+  [
+    "Default recipe is missing",
+    "Рецепт по умолчанию отсутствует"
+  ],
+  [
+    "Deliver this commission in its requested world",
+    "Сдайте этот заказ в указанном мире"
+  ],
+  [
+    "Demand",
+    "Спрос"
+  ],
+  [
+    "Demonstration fixture is temporary. Export Blueprints or create a New Universe for a campaign.",
+    "Демонстрация временная. Экспортируйте чертежи или создайте новую вселенную для кампании."
+  ],
+  [
+    "Deposit depleted",
+    "Месторождение истощено"
+  ],
+  [
+    "Deposit depleted or cargo full",
+    "Месторождение истощено или груз заполнен"
+  ],
+  [
+    "Destination must be a portal",
+    "Целью должен быть портал"
+  ],
+  [
+    "Destination portal not found",
+    "Портал назначения не найден"
+  ],
+  [
+    "Disabled by player",
+    "Выключено игроком"
+  ],
+  [
+    "Discover Electronics to build Solar arrays",
+    "Откройте электронику для постройки солнечных панелей"
+  ],
+  [
+    "Discover Fracture Research to resolve this signal.",
+    "Откройте исследование Разлома, чтобы расшифровать сигнал."
+  ],
+  [
+    "Discover Interconnection to build portals",
+    "Откройте межмировую связь для постройки порталов"
+  ],
+  [
+    "Discover Logistics Engineering for priority routing",
+    "Откройте логистику для приоритетных маршрутов"
+  ],
+  [
+    "Discover Logistics Engineering to build Underground Conveyors",
+    "Откройте логистику для постройки тоннелей"
+  ],
+  [
+    "Discover Power Engineering before changing grid mode",
+    "Откройте энергетику перед изменением режима сети"
+  ],
+  [
+    "Discover Power Engineering for consumer priorities",
+    "Откройте энергетику для приоритетов потребителей"
+  ],
+  [
+    "Discover Power Engineering to build grid infrastructure",
+    "Откройте энергетику для строительства сетей"
+  ],
+  [
+    "Discover Precision Industry to resolve this signal.",
+    "Откройте точную промышленность, чтобы расшифровать сигнал."
+  ],
+  [
+    "Discover electronics",
+    "Откройте электронику"
+  ],
+  [
+    "Discover this world first",
+    "Сначала откройте этот мир"
+  ],
+  [
+    "Discovered: {}.",
+    "Открыто: {}."
+  ],
+  [
+    "Dismantled {} structures",
+    "Разобрано построек: {}"
+  ],
+  [
+    "Drag a rectangle on the map, then press Ctrl+C to capture",
+    "Выделите прямоугольник на карте и нажмите Ctrl+C"
+  ],
+  [
+    "Duplicate resource in '{}'",
+    "Повторяющийся ресурс в «{}»"
+  ],
+  [
+    "EAST",
+    "ВОСТОК"
+  ],
+  [
+    "EMERGENCY HANDCRAFTING",
+    "АВАРИЙНОЕ РУЧНОЕ СОЗДАНИЕ"
+  ],
+  [
+    "ENABLED",
+    "ВКЛЮЧЕНО"
+  ],
+  [
+    "ENERGY: {} USED / {} GENERATED | INDUSTRIAL FLOWS; HANDCRAFT AND CONSTRUCTION EXCLUDED",
+    "ЭНЕРГИЯ: {} ПОТРЕБЛЕНО / {} ВЫРАБОТАНО | БЕЗ РУЧНОГО СОЗДАНИЯ И СТРОИТЕЛЬСТВА"
+  ],
+  [
+    "ENGINEERING LAB",
+    "ЛАБОРАТОРИЯ"
+  ],
+  [
+    "ENGINEERING LAB / ISOLATED",
+    "ЛАБОРАТОРИЯ / ОТДЕЛЬНЫЙ МИР"
+  ],
+  [
+    "ENGINEERING LAB / ISOLATED FROM CAMPAIGN",
+    "ЛАБОРАТОРИЯ / ОТДЕЛЬНО ОТ КАМПАНИИ"
+  ],
+  [
+    "ENGINEERING LAB [F6]",
+    "ЛАБОРАТОРИЯ [F6]"
+  ],
+  [
+    "ENGINEERING OBJECTIVES",
+    "ИНЖЕНЕРНЫЕ ЗАДАЧИ"
+  ],
+  [
+    "ENGINEERING TRIALS",
+    "ИНЖЕНЕРНЫЕ ИСПЫТАНИЯ"
+  ],
+  [
+    "ENTER ENGINEERING LAB",
+    "ВОЙТИ В ЛАБОРАТОРИЮ"
+  ],
+  [
+    "EPOCH 01 / AWAKENING",
+    "ЭПОХА 01 / ПРОБУЖДЕНИЕ"
+  ],
+  [
+    "EPOCH 01 / INTERCONNECTION",
+    "ЭПОХА 01 / МЕЖМИРОВАЯ СВЯЗЬ"
+  ],
+  [
+    "EVENT HISTORY / LAST 50 RECORDS",
+    "ИСТОРИЯ СОБЫТИЙ / ПОСЛЕДНИЕ 50 ЗАПИСЕЙ"
+  ],
+  [
+    "EVENT HISTORY [F4]",
+    "СОБЫТИЯ [F4]"
+  ],
+  [
+    "EXPORT SELECTED",
+    "ЭКСПОРТ ВЫБРАННОГО"
+  ],
+  [
+    "Electronics",
+    "Электроника"
+  ],
+  [
+    "Electronics + 10 industrial Conductors. Unlocks Underground Conveyors.",
+    "Электроника + 10 произведённых проводников. Открывает тоннели."
+  ],
+  [
+    "Electronics + 4 industrial Circuits. Unlocks local grids, Batteries and Switches.",
+    "Электроника + 4 произведённые схемы. Открывает локальные сети, аккумуляторы и выключатели."
+  ],
+  [
+    "Electronics + {circuits}/4 industrial Circuits. Opens powered interworld Portals.",
+    "Электроника + {circuits}/4 произведённых схем. Открывает межмировые порталы."
+  ],
+  [
+    "Electronics discovered. Circuit fabrication is available.",
+    "Электроника открыта. Доступно производство схем."
+  ],
+  [
+    "Electronics unlocked",
+    "Электроника открыта"
+  ],
+  [
+    "Empty observer cargo before changing recipe; surplus ingredients must be returned safely",
+    "Освободите груз перед сменой рецепта: лишние ингредиенты должны поместиться при возврате"
+  ],
+  [
+    "Empty terrain. Choose a structure from the construction bar below.",
+    "Пустая местность. Выберите постройку на панели внизу."
+  ],
+  [
+    "Engineering",
+    "Инженерия"
+  ],
+  [
+    "Engineering is more than volume.",
+    "Инженерия не сводится к объёму."
+  ],
+  [
+    "Engineering verified: {}. Survey mark recorded.",
+    "Испытание пройдено: {}. Отметка экспедиции получена."
+  ],
+  [
+    "Establish power",
+    "Наладьте энергоснабжение"
+  ],
+  [
+    "Establish the First Signal to accept commissions",
+    "Установите первый сигнал, чтобы принимать заказы"
+  ],
+  [
+    "Exported",
+    "Экспортировано"
+  ],
+  [
+    "Extractor",
+    "Добытчик"
+  ],
+  [
+    "Extractor > belt > Furnace.",
+    "Добытчик > конвейер > печь."
+  ],
+  [
+    "Extractors require a resource deposit",
+    "Добытчику необходимо месторождение"
+  ],
+  [
+    "FIELD GUIDE / AVAILABLE AT ANY TIME [F1]",
+    "СПРАВОЧНИК / ДОСТУПЕН ВСЕГДА [F1]"
+  ],
+  [
+    "FIELD GUIDE [F1]",
+    "СПРАВОЧНИК [F1]"
+  ],
+  [
+    "FILTER: {}",
+    "ФИЛЬТР: {}"
+  ],
+  [
+    "FLOW [L]",
+    "ПОТОК [L]"
+  ],
+  [
+    "FORWARD: {}",
+    "ВПЕРЁД: {}"
+  ],
+  [
+    "FUEL RESERVE {} energy",
+    "ЗАПАС ТОПЛИВА: {} ЭНЕРГИИ"
+  ],
+  [
+    "Fabricate 4 Circuits to discover Interconnection",
+    "Произведите 4 схемы, чтобы открыть межмировую связь"
+  ],
+  [
+    "Factory stock",
+    "Запас фабрик"
+  ],
+  [
+    "Favorites",
+    "Избранное"
+  ],
+  [
+    "Ferrite",
+    "Феррит"
+  ],
+  [
+    "Filtered Distribution",
+    "Распределение с фильтром"
+  ],
+  [
+    "Find the constraint.",
+    "Найдите узкое место."
+  ],
+  [
+    "First Signal",
+    "Первый сигнал"
+  ],
+  [
+    "Follow the displayed foundation requirements",
+    "Выполните указанные базовые требования"
+  ],
+  [
+    "Forward first",
+    "Сначала вперёд"
+  ],
+  [
+    "Foundry",
+    "Литейный мир"
+  ],
+  [
+    "Fracture",
+    "Разлом"
+  ],
+  [
+    "Fracture Research",
+    "Исследование Разлома"
+  ],
+  [
+    "Fracture signal resolved. Geometry is broken; its Portals answer unusually quickly.",
+    "Сигнал Разлома расшифрован. Геометрия нарушена; порталы реагируют необычайно быстро."
+  ],
+  [
+    "Furnace",
+    "Печь"
+  ],
+  [
+    "Furnace belt",
+    "Плавильная линия"
+  ],
+  [
+    "Generator",
+    "Генератор"
+  ],
+  [
+    "Grid",
+    "Сеть"
+  ],
+  [
+    "Grid Switch",
+    "Выключатель"
+  ],
+  [
+    "HAND EXTRACT 3 [F]",
+    "ДОБЫТЬ 3 ВРУЧНУЮ [F]"
+  ],
+  [
+    "HANDCRAFT ALLOY",
+    "СОЗДАТЬ СПЛАВ"
+  ],
+  [
+    "HANDCRAFT CONDUCTORS",
+    "СОЗДАТЬ ПРОВОДНИКИ"
+  ],
+  [
+    "HOME",
+    "ДОМОЙ"
+  ],
+  [
+    "Hand extracted {n} {}",
+    "Добыто вручную: {n} ед. ресурса «{}»"
+  ],
+  [
+    "Handcrafted {n} {}",
+    "Создано вручную: {n} ед. ресурса «{}»"
+  ],
+  [
+    "High",
+    "Высокий"
+  ],
+  [
+    "II GLOBAL PAUSE",
+    "II ГЛОБАЛЬНАЯ ПАУЗА"
+  ],
+  [
+    "II LOCAL TIME HELD",
+    "II МЕСТНОЕ ВРЕМЯ СТОИТ"
+  ],
+  [
+    "II OBSERVATION FREEZE",
+    "II ОСТАНОВКА НАБЛЮДЕНИЕМ"
+  ],
+  [
+    "II Observation freeze",
+    "II Остановка наблюдением"
+  ],
+  [
+    "II PAUSED",
+    "II ПАУЗА"
+  ],
+  [
+    "IMPORT / EXPORT FILE PATH",
+    "ПУТЬ ФАЙЛА ИМПОРТА / ЭКСПОРТА"
+  ],
+  [
+    "IMPORT FILE",
+    "ИМПОРТИРОВАТЬ ФАЙЛ"
+  ],
+  [
+    "IMPORT FILE PATH",
+    "ПУТЬ ФАЙЛА ДЛЯ ИМПОРТА"
+  ],
+  [
+    "INPUT LIMIT: {}",
+    "ЛИМИТ ВХОДА: {}"
+  ],
+  [
+    "INPUT {}/{}  OUTPUT {}/{}",
+    "ВХОД {}/{}  ВЫХОД {}/{}"
+  ],
+  [
+    "INSPECTOR",
+    "ИНСПЕКТОР"
+  ],
+  [
+    "INSUFFICIENT CARGO",
+    "НЕ ХВАТАЕТ МАТЕРИАЛОВ"
+  ],
+  [
+    "INTERFACE SCALE / NATIVE RESOLUTION IS PRESERVED",
+    "МАСШТАБ ИНТЕРФЕЙСА / РОДНОЕ РАЗРЕШЕНИЕ"
+  ],
+  [
+    "Import {} from {sources} distinct worlds in every 100-tick window for {} active ticks.",
+    "Импортируйте ресурс «{}» из {sources} разных миров в каждом окне по 100 тактов на протяжении {} активных тактов."
+  ],
+  [
+    "Imported",
+    "Импортировано"
+  ],
+  [
+    "Incoming shipment reserved. Let it arrive before demolition.",
+    "Есть входящий груз. Дождитесь прибытия перед разборкой."
+  ],
+  [
+    "Incompatible saved recipe",
+    "Несовместимый сохранённый рецепт"
+  ],
+  [
+    "Input limit must hold at least one complete recipe batch",
+    "Лимит входа должен вмещать полную партию рецепта"
+  ],
+  [
+    "Insufficient power",
+    "Не хватает энергии"
+  ],
+  [
+    "Interconnection",
+    "Межмировая связь"
+  ],
+  [
+    "Interconnection + 12 industrial Circuits. Opens Cryosphere and cryogenic production.",
+    "Межмировая связь + 12 произведённых схем. Открывает Криосферу и криогенное производство."
+  ],
+  [
+    "Interconnection + 40 actual Portal deliveries. Opens Fracture and resonant production.",
+    "Межмировая связь + 40 доставок через порталы. Открывает Разлом и резонансное производство."
+  ],
+  [
+    "Interconnection discovered. Build and link a portal in each world.",
+    "Межмировая связь открыта. Постройте и соедините порталы в двух мирах."
+  ],
+  [
+    "Invalid blueprint version, dimensions or metadata",
+    "Неверная версия, размеры или метаданные чертежа"
+  ],
+  [
+    "Invalid blueprint: {e}",
+    "Неверный чертёж: {e}"
+  ],
+  [
+    "Invalid building data",
+    "Неверные данные постройки"
+  ],
+  [
+    "Invalid building settings",
+    "Неверные настройки постройки"
+  ],
+  [
+    "Invalid capture region",
+    "Неверная область захвата"
+  ],
+  [
+    "Invalid default machine for '{id}'",
+    "Неверная базовая машина для «{id}»"
+  ],
+  [
+    "Invalid definition for recipe '{}'",
+    "Неверное определение рецепта «{}»"
+  ],
+  [
+    "Invalid engineering checkpoint",
+    "Неверная контрольная точка испытания"
+  ],
+  [
+    "Invalid history or locked world state",
+    "Неверная история или состояние закрытого мира"
+  ],
+  [
+    "Invalid map dimensions",
+    "Неверные размеры карты"
+  ],
+  [
+    "Invalid or overlapping blueprint structures",
+    "Неверные или пересекающиеся постройки в чертеже"
+  ],
+  [
+    "Invalid portal address",
+    "Неверный адрес портала"
+  ],
+  [
+    "Invalid recipes: {e}",
+    "Неверные рецепты: {e}"
+  ],
+  [
+    "Invalid saved recipe index",
+    "Неверный индекс сохранённого рецепта"
+  ],
+  [
+    "Invalid shipment",
+    "Неверный груз в пути"
+  ],
+  [
+    "Invalid universe dimensions or limits",
+    "Неверные размеры или пределы вселенной"
+  ],
+  [
+    "Invalid world or coordinates",
+    "Неверный мир или координаты"
+  ],
+  [
+    "Isolated consumer input",
+    "Изолированный вход потребителя"
+  ],
+  [
+    "JUMP TO BOTTLENECK",
+    "К УЗКОМУ МЕСТУ"
+  ],
+  [
+    "KEEP RESULT A",
+    "СОХРАНИТЬ РЕЗУЛЬТАТ A"
+  ],
+  [
+    "KEEP RESULT B",
+    "СОХРАНИТЬ РЕЗУЛЬТАТ B"
+  ],
+  [
+    "LAB RESOURCES",
+    "РЕСУРСЫ ЛАБОРАТОРИИ"
+  ],
+  [
+    "LAST TICK: {}",
+    "ПОСЛЕДНИЙ ТАКТ: {}"
+  ],
+  [
+    "LATEST EXPERIMENT",
+    "ПОСЛЕДНИЙ ЭКСПЕРИМЕНТ"
+  ],
+  [
+    "LINK: NEXT PORTAL",
+    "СВЯЗАТЬ: СЛЕДУЮЩИЙ ПОРТАЛ"
+  ],
+  [
+    "LOAD FROM CARGO / UP TO 10",
+    "ЗАГРУЗИТЬ ИЗ ГРУЗА / ДО 10"
+  ],
+  [
+    "LOAD SELECTED SLOT [F9]",
+    "ЗАГРУЗИТЬ СЛОТ [F9]"
+  ],
+  [
+    "LOCAL / OFFLINE / NO BACKGROUND SIMULATION",
+    "ЛОКАЛЬНО / БЕЗ СЕТИ / БЕЗ ФОНОВОЙ СИМУЛЯЦИИ"
+  ],
+  [
+    "LOCAL GRIDS / RESTORE STARTER BUS",
+    "ЛОКАЛЬНЫЕ СЕТИ / ВЕРНУТЬ ОБЩУЮ ШИНУ"
+  ],
+  [
+    "Laboratory state cannot be written into campaign slots. Export blueprints instead.",
+    "Состояние лаборатории нельзя записать в слот кампании. Экспортируйте чертежи."
+  ],
+  [
+    "Laboratory state is temporary. Export a Blueprint to preserve a construction.",
+    "Лаборатория временная. Экспортируйте чертёж, чтобы сохранить конструкцию."
+  ],
+  [
+    "Last active tick: {status}",
+    "Последний активный такт: {status}"
+  ],
+  [
+    "Last hour",
+    "Последний час"
+  ],
+  [
+    "Last minute",
+    "Последняя минута"
+  ],
+  [
+    "Lean smelting",
+    "Бережливая плавка"
+  ],
+  [
+    "Leave to let it work",
+    "Уйдите, чтобы всё заработало"
+  ],
+  [
+    "Loaded {n} {}",
+    "Загружено: {n} ед. ресурса «{}»"
+  ],
+  [
+    "Local grids enabled. Connect sources and consumers to Power Poles.",
+    "Локальные сети включены. Соедините источники и потребителей опорами."
+  ],
+  [
+    "Logistics",
+    "Логистика"
+  ],
+  [
+    "Logistics Engineering",
+    "Логистика"
+  ],
+  [
+    "Low",
+    "Низкий"
+  ],
+  [
+    "MEASURED",
+    "ИЗМЕРЕНО"
+  ],
+  [
+    "MENU",
+    "МЕНЮ"
+  ],
+  [
+    "Maintain at least {per_minute} {}/min for {} active ticks. Every 100-tick window must qualify.",
+    "Поддерживайте не менее {per_minute} ед. ресурса «{}» в минуту на протяжении {} активных тактов. Требование действует в каждом окне по 100 тактов."
+  ],
+  [
+    "Make 4 Circuits. Discover portals.",
+    "Создайте 4 схемы. Откройте порталы."
+  ],
+  [
+    "Make room for your thinking.",
+    "Освободите место для мыслей."
+  ],
+  [
+    "Measured efficiency",
+    "Измеренная эффективность"
+  ],
+  [
+    "Members",
+    "Участники"
+  ],
+  [
+    "Missing handcraft ingredients",
+    "Не хватает ингредиентов для ручного создания"
+  ],
+  [
+    "Missing input",
+    "Нет сырья"
+  ],
+  [
+    "Module {}",
+    "Модуль {}"
+  ],
+  [
+    "NAME",
+    "НАЗВАНИЕ"
+  ],
+  [
+    "NATIVE LINUX / OFFLINE / EPOCH 01",
+    "LINUX / БЕЗ СЕТИ / ЭПОХА 01"
+  ],
+  [
+    "NEW SEED",
+    "НОВОЕ ЗЕРНО"
+  ],
+  [
+    "NEW UNIVERSE",
+    "НОВАЯ ВСЕЛЕННАЯ"
+  ],
+  [
+    "NEXT",
+    "ДАЛЕЕ"
+  ],
+  [
+    "NO DIRECT OBSERVATION",
+    "БЕЗ ПРЯМОГО НАБЛЮДЕНИЯ"
+  ],
+  [
+    "NORTH",
+    "СЕВЕР"
+  ],
+  [
+    "Net",
+    "Итого"
+  ],
+  [
+    "New tools. Different answers.",
+    "Новые инструменты. Другие ответы."
+  ],
+  [
+    "Next survey begun",
+    "Началась новая экспедиция"
+  ],
+  [
+    "No cargo stock available or this ingredient input is full",
+    "В грузе нет запаса или вход для ингредиента заполнен"
+  ],
+  [
+    "No destination",
+    "Нет назначения"
+  ],
+  [
+    "No industrial output yet",
+    "Промышленного выпуска пока нет"
+  ],
+  [
+    "No recorded machine bottleneck in this world",
+    "В этом мире пока нет зарегистрированных узких мест"
+  ],
+  [
+    "Normal",
+    "Обычный"
+  ],
+  [
+    "Not enough construction materials",
+    "Не хватает материалов для строительства"
+  ],
+  [
+    "Not enough replacement materials",
+    "Не хватает материалов для замены"
+  ],
+  [
+    "Nothing to collect or cargo full",
+    "Нечего собирать или груз заполнен"
+  ],
+  [
+    "Nothing to undo",
+    "Нечего отменять"
+  ],
+  [
+    "OBSERVATION ARRESTS LOCAL TIME.",
+    "НАБЛЮДЕНИЕ ОСТАНАВЛИВАЕТ ВРЕМЯ."
+  ],
+  [
+    "OBSERVATION FIELD / {}",
+    "ПОЛЕ НАБЛЮДЕНИЯ / {}"
+  ],
+  [
+    "OBSERVE / FREEZE",
+    "НАБЛЮДАТЬ / ОСТАНОВИТЬ"
+  ],
+  [
+    "OBSERVER / CARGO & RECOVERY",
+    "НАБЛЮДАТЕЛЬ / ГРУЗ И ВОССТАНОВЛЕНИЕ"
+  ],
+  [
+    "Observation freeze",
+    "Остановка наблюдением"
+  ],
+  [
+    "Observe a world to capture a blueprint",
+    "Начните наблюдение за миром, чтобы создать чертёж"
+  ],
+  [
+    "Observe this world before editing",
+    "Сначала начните наблюдение за этим миром"
+  ],
+  [
+    "Observer cargo full. Empty it before demolition.",
+    "Груз наблюдателя заполнен. Освободите место перед разборкой."
+  ],
+  [
+    "Observing {}. Local time is frozen.",
+    "Наблюдение: {}. Местное время остановлено."
+  ],
+  [
+    "Open Research. Fabricate Circuits.",
+    "Откройте исследования. Произведите схемы."
+  ],
+  [
+    "Origin",
+    "Исток"
+  ],
+  [
+    "Output full",
+    "Выход заполнен"
+  ],
+  [
+    "Output rotated",
+    "Выход повёрнут"
+  ],
+  [
+    "P/min",
+    "Э/мин"
+  ],
+  [
+    "PAPER UNIVERSE",
+    "БУМАЖНАЯ ВСЕЛЕННАЯ"
+  ],
+  [
+    "PLACE / PREVIEW",
+    "РАЗМЕСТИТЬ / ПРЕДПРОСМОТР"
+  ],
+  [
+    "POWER NETWORKS / LAST ACTIVE TICK",
+    "ЭНЕРГОСЕТИ / ПОСЛЕДНИЙ АКТИВНЫЙ ТАКТ"
+  ],
+  [
+    "POWER NETWORKS [N]",
+    "ЭНЕРГОСЕТИ [N]"
+  ],
+  [
+    "POWER PRIORITY / HIGH FIRST",
+    "ПРИОРИТЕТ ЭНЕРГИИ / ВЫСОКИЙ ПЕРВЫМ"
+  ],
+  [
+    "POWER [K]",
+    "ЭНЕРГИЯ [K]"
+  ],
+  [
+    "POWER {}/{}    WARNINGS {}",
+    "ЭНЕРГИЯ {}/{}    ПРЕДУПРЕЖДЕНИЯ {}"
+  ],
+  [
+    "PREVIOUS",
+    "НАЗАД"
+  ],
+  [
+    "PRODUCED  {} Alloy / {} Circuits",
+    "ПРОИЗВЕДЕНО  {} сплава / {} схем"
+  ],
+  [
+    "PRODUCTION STATISTICS / MEASURED SIMULATION FLOWS",
+    "СТАТИСТИКА ПРОИЗВОДСТВА / РЕАЛЬНЫЕ ПОТОКИ"
+  ],
+  [
+    "Personal",
+    "Личное"
+  ],
+  [
+    "Placed {} structures atomically",
+    "Построено {} объектов одной операцией"
+  ],
+  [
+    "Portal",
+    "Портал"
+  ],
+  [
+    "Portal Logistics Hub",
+    "Портальный узел"
+  ],
+  [
+    "Portal destination linked",
+    "Портал связан с назначением"
+  ],
+  [
+    "Portal sent",
+    "Отправлено порталом"
+  ],
+  [
+    "Portals unlocked",
+    "Порталы открыты"
+  ],
+  [
+    "Power",
+    "Энергия"
+  ],
+  [
+    "Power Engineering",
+    "Энергетика"
+  ],
+  [
+    "Power Pole",
+    "Опора ЛЭП"
+  ],
+  [
+    "Power demand",
+    "Потребление энергии"
+  ],
+  [
+    "Precision Industry",
+    "Точная промышленность"
+  ],
+  [
+    "Preview: R rotate, H/V mirror, click to place, right click to cancel",
+    "Предпросмотр: R — поворот, H/V — отражение, щелчок — разместить, ПКМ — отмена"
+  ],
+  [
+    "Produce 5 Alloy in furnaces to discover Electronics",
+    "Произведите 5 сплава в печах, чтобы открыть электронику"
+  ],
+  [
+    "Produce 5 Alloy while absent.",
+    "Произведите 5 сплава в своё отсутствие."
+  ],
+  [
+    "Produce {alloy}/5 Alloy. Cost: 2 Alloy + 4 Conductors. Opens Solar and alternate recipes.",
+    "Произведите {alloy}/5 сплава. Цена: 2 сплава + 4 проводника. Открывает солнечные панели и альтернативные рецепты."
+  ],
+  [
+    "Produce {} each 100-tick window for {} active ticks without power or output failures.",
+    "Производите {} в каждом окне по 100 тактов на протяжении {} активных тактов без нехватки энергии и переполнения выхода."
+  ],
+  [
+    "Produce {} {} using at most {max_energy} manufacturing energy. Over-budget attempts restart.",
+    "Произведите {} ед. ресурса «{}», затратив не более {max_energy} энергии производства. При превышении попытка начинается заново."
+  ],
+  [
+    "Produce {} {} while all real structures in this world fit within {max_tiles} bounding tiles.",
+    "Произведите {} ед. ресурса «{}», уместив все реальные постройки этого мира в прямоугольник площадью {max_tiles} клеток."
+  ],
+  [
+    "Produced",
+    "Выпуск"
+  ],
+  [
+    "Production",
+    "Производство"
+  ],
+  [
+    "Quick replacement supports Conveyors, Splitters and Storage",
+    "Быстрая замена доступна для конвейеров, разделителей и складов"
+  ],
+  [
+    "Quiet orbit",
+    "Тихая орбита"
+  ],
+  [
+    "RECIPE: {}",
+    "РЕЦЕПТ: {}"
+  ],
+  [
+    "RECIPES / WORLD REQUIREMENTS APPLY",
+    "РЕЦЕПТЫ / С УЧЁТОМ УСЛОВИЙ МИРА"
+  ],
+  [
+    "RESEARCH REQUIREMENTS",
+    "ТРЕБОВАНИЯ ИССЛЕДОВАНИЯ"
+  ],
+  [
+    "RESEARCH [T]",
+    "ИССЛЕДОВАНИЯ [T]"
+  ],
+  [
+    "RESOURCE FILTER",
+    "ФИЛЬТР РЕСУРСА"
+  ],
+  [
+    "RETURN TO CAMPAIGN / KEEP BLUEPRINTS",
+    "В КАМПАНИЮ / СОХРАНИТЬ ЧЕРТЕЖИ"
+  ],
+  [
+    "ROTATE [R]",
+    "ПОВЕРНУТЬ [R]"
+  ],
+  [
+    "RUN UNTIL BLOCKED / MAX 10,000 TICKS",
+    "ДО БЛОКИРОВКИ / НЕ БОЛЕЕ 10 000 ТАКТОВ"
+  ],
+  [
+    "RUNNING / {} TICKS REMAIN",
+    "ЭКСПЕРИМЕНТ / ОСТАЛОСЬ {} ТАКТОВ"
+  ],
+  [
+    "Rates use active LOCAL ticks; observation contributes no idle time.",
+    "Скорости рассчитаны по активным МЕСТНЫМ тактам; наблюдение не добавляет простой."
+  ],
+  [
+    "Recipe is incompatible, undiscovered or requires another world",
+    "Рецепт несовместим, не открыт или требует другого мира"
+  ],
+  [
+    "Recipe set: {name}",
+    "Выбран рецепт: {name}"
+  ],
+  [
+    "Recovered backup save",
+    "Восстановлена резервная копия"
+  ],
+  [
+    "Red giant",
+    "Красный гигант"
+  ],
+  [
+    "Refine the raw world",
+    "Переработайте сырой мир"
+  ],
+  [
+    "Relay network",
+    "Релейная сеть"
+  ],
+  [
+    "Reliable industry",
+    "Надёжная промышленность"
+  ],
+  [
+    "Replacement cannot hold the existing stock",
+    "Новая постройка не вмещает имеющийся запас"
+  ],
+  [
+    "Required starting recipes are missing",
+    "Необходимые начальные рецепты отсутствуют"
+  ],
+  [
+    "Research needs 2 Alloy and 4 Conductors in cargo",
+    "Для исследования нужно 2 сплава и 4 проводника в грузе"
+  ],
+  [
+    "Reserve estimate assumes the displayed source capacity and demand remain constant.",
+    "Оценка запаса предполагает неизменность показанной мощности и потребления."
+  ],
+  [
+    "Reserve ticks",
+    "Запас в тактах"
+  ],
+  [
+    "Resource",
+    "Ресурс"
+  ],
+  [
+    "Resume the universe before advancing ticks",
+    "Возобновите вселенную перед продвижением тактов"
+  ],
+  [
+    "Returned to campaign. Only blueprint library changes were retained.",
+    "Возврат в кампанию. Сохранены только изменения библиотеки чертежей."
+  ],
+  [
+    "Routing filter updated",
+    "Фильтр маршрута обновлён"
+  ],
+  [
+    "SAVE & QUIT",
+    "СОХРАНИТЬ И ВЫЙТИ"
+  ],
+  [
+    "SAVE METADATA",
+    "СОХРАНИТЬ ОПИСАНИЕ"
+  ],
+  [
+    "SAVE SLOT",
+    "СЛОТ СОХРАНЕНИЯ"
+  ],
+  [
+    "SAVE UNIVERSE [F5]",
+    "СОХРАНИТЬ ВСЕЛЕННУЮ [F5]"
+  ],
+  [
+    "SAVE [F5]",
+    "СОХРАНИТЬ [F5]"
+  ],
+  [
+    "SEARCH NAME OR CATEGORY",
+    "ПОИСК ПО НАЗВАНИЮ ИЛИ КАТЕГОРИИ"
+  ],
+  [
+    "SEARCH STRUCTURES",
+    "ПОИСК ПОСТРОЕК"
+  ],
+  [
+    "SELECT",
+    "ВЫБРАТЬ"
+  ],
+  [
+    "SETTINGS / SAVED ON THIS COMPUTER",
+    "НАСТРОЙКИ / ХРАНЯТСЯ НА КОМПЬЮТЕРЕ"
+  ],
+  [
+    "SETTINGS / LANGUAGE & GRAPHICS",
+    "НАСТРОЙКИ / ЯЗЫК И ГРАФИКА"
+  ],
+  [
+    "SHOW WIRING [K]",
+    "ПОКАЗАТЬ ПРОВОДКУ [K]"
+  ],
+  [
+    "SIGNAL ESTABLISHED.",
+    "СИГНАЛ УСТАНОВЛЕН."
+  ],
+  [
+    "SIGNAL FOUNDRY",
+    "СИГНАЛЬНАЯ ЛИТЕЙНАЯ"
+  ],
+  [
+    "SLOT {slot}",
+    "СЛОТ {slot}"
+  ],
+  [
+    "SMELTING PROGRESS: {}x",
+    "ПРОГРЕСС ПЛАВКИ: {}x"
+  ],
+  [
+    "SOURCE MATERIAL",
+    "МАТЕРИАЛ ИСТОЧНИКА"
+  ],
+  [
+    "SOUTH",
+    "ЮГ"
+  ],
+  [
+    "SPACES / {} OPEN",
+    "МИРЫ / ОТКРЫТО {}"
+  ],
+  [
+    "SPLITTER OUTPUT POLICY",
+    "ПОЛИТИКА ВЫХОДОВ РАЗДЕЛИТЕЛЯ"
+  ],
+  [
+    "STARLIGHT OUTPUT: {} POWER",
+    "СВЕТОВАЯ МОЩНОСТЬ: {}"
+  ],
+  [
+    "STARLIGHT: {} POWER / ARRAY",
+    "СВЕТ: {} ЭНЕРГИИ / ПАНЕЛЬ"
+  ],
+  [
+    "STARTER BUS / CONVERT TO LOCAL",
+    "ОБЩАЯ ШИНА / СОЗДАТЬ ЛОКАЛЬНУЮ СЕТЬ"
+  ],
+  [
+    "STATISTICS [P]",
+    "СТАТИСТИКА [P]"
+  ],
+  [
+    "STATS",
+    "ПОКАЗАТЕЛИ"
+  ],
+  [
+    "STEP MODE",
+    "ПОШАГОВО"
+  ],
+  [
+    "STOP / OBSERVE SNAPSHOT",
+    "СТОП / НАБЛЮДАТЬ РЕЗУЛЬТАТ"
+  ],
+  [
+    "STORED ENERGY {} / 1000",
+    "ЭНЕРГИЯ В ЗАПАСЕ {} / 1000"
+  ],
+  [
+    "STRUCTURE / FLOW & PRIORITIES",
+    "ПОСТРОЙКА / ПОТОК И ПРИОРИТЕТЫ"
+  ],
+  [
+    "SUPPLY",
+    "СНАБЖЕНИЕ"
+  ],
+  [
+    "SURVEY REQUESTS",
+    "ЗАКАЗЫ ЭКСПЕДИЦИИ"
+  ],
+  [
+    "Save checksum mismatch",
+    "Контрольная сумма сохранения не совпадает"
+  ],
+  [
+    "Save data is damaged: {e}",
+    "Данные сохранения повреждены: {e}"
+  ],
+  [
+    "Save directory: {}",
+    "Папка сохранений: {}"
+  ],
+  [
+    "Save envelope is damaged: {e}",
+    "Оболочка сохранения повреждена: {e}"
+  ],
+  [
+    "Save exceeds 16 MiB. Export and remove unused Blueprints before saving; the previous save has been preserved.",
+    "Сохранение больше 16 МиБ. Экспортируйте и удалите ненужные чертежи. Предыдущее сохранение не изменено."
+  ],
+  [
+    "Save exceeds the 16 MiB safety limit",
+    "Сохранение превышает предел 16 МиБ"
+  ],
+  [
+    "Save failed: {e}",
+    "Не удалось сохранить: {e}"
+  ],
+  [
+    "Save is too large",
+    "Сохранение слишком большое"
+  ],
+  [
+    "Select 1 to 256 structures",
+    "Выделите от 1 до 256 построек"
+  ],
+  [
+    "Select a Portal or Splitter",
+    "Выберите портал или разделитель"
+  ],
+  [
+    "Select a Storage or Portal in the requested world first",
+    "Сначала выберите склад или портал в нужном мире"
+  ],
+  [
+    "Select a Storage or Portal with the requested goods",
+    "Выберите склад или портал с нужными товарами"
+  ],
+  [
+    "Select a building",
+    "Выберите постройку"
+  ],
+  [
+    "Select a logistics structure",
+    "Выберите логистическую постройку"
+  ],
+  [
+    "Select a machine",
+    "Выберите машину"
+  ],
+  [
+    "Select a portal",
+    "Выберите портал"
+  ],
+  [
+    "Select a resource deposit",
+    "Выберите месторождение"
+  ],
+  [
+    "Select a structure",
+    "Выберите постройку"
+  ],
+  [
+    "Select a structure first",
+    "Сначала выберите постройку"
+  ],
+  [
+    "Selecting a node reads telemetry. Only Observe opens and freezes its map.",
+    "Выбор узла показывает телеметрию. Только наблюдение открывает и останавливает карту."
+  ],
+  [
+    "Selection outputs rotated",
+    "Выходы выделенных построек повёрнуты"
+  ],
+  [
+    "Separate risk. Preserve energy.",
+    "Разделите риски. Сохраните энергию."
+  ],
+  [
+    "Session",
+    "Сеанс"
+  ],
+  [
+    "Settings could not be saved: {e}",
+    "Не удалось сохранить настройки: {e}"
+  ],
+  [
+    "Seven separated patches fit on a 64x64 starter map",
+    "Семь отдельных месторождений на начальной карте 64x64"
+  ],
+  [
+    "Shelter lattice",
+    "Защитная решётка"
+  ],
+  [
+    "Side first",
+    "Сначала в сторону"
+  ],
+  [
+    "Signal acquired. Observation arrests local time.",
+    "Сигнал получен. Наблюдение останавливает местное время."
+  ],
+  [
+    "Signals across the silence.",
+    "Сигналы сквозь тишину."
+  ],
+  [
+    "Silicate",
+    "Силикат"
+  ],
+  [
+    "Silicate deposit",
+    "Месторождение силиката"
+  ],
+  [
+    "Small footprint",
+    "Малая площадь"
+  ],
+  [
+    "Solar Power Block",
+    "Солнечный энергоблок"
+  ],
+  [
+    "Solar array",
+    "Солнечная панель"
+  ],
+  [
+    "Spatial rift",
+    "Пространственный разлом"
+  ],
+  [
+    "Spatial rifts, rare minerals and faster Portals. Open Fracture Research.",
+    "Пространственные разломы, редкие минералы и быстрые порталы. Откройте исследование Разлома."
+  ],
+  [
+    "Splitter",
+    "Разделитель"
+  ],
+  [
+    "Stable orbit",
+    "Стабильная орбита"
+  ],
+  [
+    "Starter bus restored",
+    "Общая шина восстановлена"
+  ],
+  [
+    "Steady signal",
+    "Устойчивый сигнал"
+  ],
+  [
+    "Step mode enabled",
+    "Включён пошаговый режим"
+  ],
+  [
+    "Stock",
+    "Запас"
+  ],
+  [
+    "Storage",
+    "Склад"
+  ],
+  [
+    "Stored",
+    "Накоплено"
+  ],
+  [
+    "Supply",
+    "Снабжение"
+  ],
+  [
+    "Survey archive is complete. The sandbox remains open.",
+    "Архив экспедиций завершён. Песочница остаётся открытой."
+  ],
+  [
+    "Survey {} commissioned. New industrial requests received.",
+    "Началась экспедиция {}. Получены новые промышленные заказы."
+  ],
+  [
+    "Sustained conductors",
+    "Стабильные проводники"
+  ],
+  [
+    "Switch to Step mode to advance a fixed number of ticks",
+    "Переключитесь в пошаговый режим для фиксированного числа тактов"
+  ],
+  [
+    "T {:05}  POWER {}/{}",
+    "Т {:05}  ЭНЕРГИЯ {}/{}"
+  ],
+  [
+    "T+{:07} / 10 TPS",
+    "Т+{:07} / 10 ТАКТОВ/С"
+  ],
+  [
+    "TEST WORLD: {}",
+    "ТЕСТОВЫЙ МИР: {}"
+  ],
+  [
+    "THE FIRST SIGNAL",
+    "ПЕРВЫЙ СИГНАЛ"
+  ],
+  [
+    "THE UNOBSERVED",
+    "НЕНАБЛЮДАЕМОЕ"
+  ],
+  [
+    "TILE {:02} : {:02}",
+    "КЛЕТКА {:02} : {:02}"
+  ],
+  [
+    "TIME IS STILL HERE.",
+    "ЗДЕСЬ ВРЕМЯ СТОИТ."
+  ],
+  [
+    "Telemetry only. All open worlds are unobserved.",
+    "Только телеметрия. Все открытые миры вне наблюдения."
+  ],
+  [
+    "Test Sink",
+    "Тестовый приёмник"
+  ],
+  [
+    "Test Source",
+    "Тестовый источник"
+  ],
+  [
+    "Test devices are restricted to Engineering Lab",
+    "Тестовые устройства доступны только в лаборатории"
+  ],
+  [
+    "The first connection",
+    "Первое соединение"
+  ],
+  [
+    "The selected buffer has none of the requested resource",
+    "В выбранном буфере нет нужного ресурса"
+  ],
+  [
+    "This commission is already fulfilled",
+    "Этот заказ уже выполнен"
+  ],
+  [
+    "This engineering objective is verified automatically by simulation",
+    "Эта инженерная задача проверяется симуляцией автоматически"
+  ],
+  [
+    "This machine does not accept that resource",
+    "Эта машина не принимает этот ресурс"
+  ],
+  [
+    "This research is already discovered",
+    "Это исследование уже открыто"
+  ],
+  [
+    "This resource requires industrial production",
+    "Этот ресурс требует промышленного производства"
+  ],
+  [
+    "This structure has no manufacturing recipe",
+    "У этой постройки нет производственного рецепта"
+  ],
+  [
+    "Three-world relay",
+    "Реле трёх миров"
+  ],
+  [
+    "Tile is occupied",
+    "Клетка занята"
+  ],
+  [
+    "Topology changes are pending the next active tick. Coverage diamonds show current pole reach.",
+    "Топология обновится на следующем активном такте. Ромбы показывают текущую зону действия опор."
+  ],
+  [
+    "Tunnel entry",
+    "Вход тоннеля"
+  ],
+  [
+    "Tunnel exit",
+    "Выход тоннеля"
+  ],
+  [
+    "Tutorial",
+    "Обучение"
+  ],
+  [
+    "UNIVERSE HELD / MENU OPEN",
+    "ВСЕЛЕННАЯ ОСТАНОВЛЕНА / МЕНЮ"
+  ],
+  [
+    "UNIVERSE OVERVIEW / PASSIVE TELEMETRY",
+    "ОБЗОР ВСЕЛЕННОЙ / ПАССИВНАЯ ТЕЛЕМЕТРИЯ"
+  ],
+  [
+    "UNIVERSE OVERVIEW [U]",
+    "ОБЗОР ВСЕЛЕННОЙ [U]"
+  ],
+  [
+    "UNIVERSE SEED / TYPE A NUMBER",
+    "ЗЕРНО ВСЕЛЕННОЙ / ВВЕДИТЕ ЧИСЛО"
+  ],
+  [
+    "UNIVERSE {:05}",
+    "ВСЕЛЕННАЯ {:05}"
+  ],
+  [
+    "UNOBSERVED",
+    "ВНЕ НАБЛЮДЕНИЯ"
+  ],
+  [
+    "UNOBSERVED  /  T {:06}",
+    "ВНЕ НАБЛЮДЕНИЯ  /  Т {:06}"
+  ],
+  [
+    "Unbroken signal",
+    "Непрерывный сигнал"
+  ],
+  [
+    "Universe",
+    "Вселенная"
+  ],
+  [
+    "Universe created. Open the Field Guide [F1] to begin.",
+    "Вселенная создана. Откройте справочник [F1] или обучение в меню."
+  ],
+  [
+    "Universe loaded",
+    "Вселенная загружена"
+  ],
+  [
+    "Universe paused",
+    "Вселенная на паузе"
+  ],
+  [
+    "Universe rates use GLOBAL ticks; stock includes observer cargo. Transit is separate.",
+    "Скорости вселенной рассчитаны по ГЛОБАЛЬНЫМ тактам; запасы включают груз наблюдателя. Грузы в пути учитываются отдельно."
+  ],
+  [
+    "Universe resumed",
+    "Вселенная продолжает работу"
+  ],
+  [
+    "Universe saved to slot {}",
+    "Вселенная сохранена в слот {}"
+  ],
+  [
+    "Unknown blueprint",
+    "Неизвестный чертёж"
+  ],
+  [
+    "Unknown commission",
+    "Неизвестный заказ"
+  ],
+  [
+    "Unknown recipe",
+    "Неизвестный рецепт"
+  ],
+  [
+    "Unknown world",
+    "Неизвестный мир"
+  ],
+  [
+    "Unsupported save version {} (expected {VERSION})",
+    "Неподдерживаемая версия сохранения {} (ожидается {VERSION})"
+  ],
+  [
+    "Used",
+    "Использовано"
+  ],
+  [
+    "VERIFIED / SURVEY MARK",
+    "ПРОВЕРЕНО / ОТМЕТКА ЭКСПЕДИЦИИ"
+  ],
+  [
+    "WASD pan   Scroll zoom   Tab switch   F1 guide",
+    "WASD — камера   Колесо — масштаб   Tab — мир   F1 — справочник"
+  ],
+  [
+    "WEST",
+    "ЗАПАД"
+  ],
+  [
+    "WORK {} / BLOCKED {} TICKS",
+    "РАБОТА {} / ПРОСТОЙ {} ТАКТОВ"
+  ],
+  [
+    "Waiting for transport",
+    "Ожидание транспорта"
+  ],
+  [
+    "Working",
+    "Работает"
+  ],
+  [
+    "X DEMOLISH",
+    "X РАЗОБРАТЬ"
+  ],
+  [
+    "Your absence makes it possible.",
+    "Ваше отсутствие даёт возможность."
+  ],
+  [
+    "active ticks",
+    "активных тактов"
+  ],
+  [
+    "when you look away.",
+    "когда вы не смотрите."
+  ],
+  [
+    "{links} links / {load} queued",
+    "Связей: {links} / В очереди: {load}"
+  ],
+  [
+    "{ticks} ticks",
+    "{ticks} тактов"
+  ],
+  [
+    "{}  {:02} in / {:02} out",
+    "{}  {:02} вход / {:02} выход"
+  ],
+  [
+    "{} / {} structures / {}",
+    "{} / {} построек / {}"
+  ],
+  [
+    "{} / {} ticks / {} power{}",
+    "{} / {} тактов / {} энергии{}"
+  ],
+  [
+    "{} ACTIVE TICKS / {} ENERGY",
+    "{} АКТИВНЫХ ТАКТОВ / {} ЭНЕРГИИ"
+  ],
+  [
+    "{} built",
+    "Построено: {}"
+  ],
+  [
+    "{} copy",
+    "{} — копия"
+  ],
+  [
+    "{} discovered",
+    "Открыто: {}"
+  ],
+  [
+    "{} units remaining",
+    "Осталось единиц: {}"
+  ],
+  [
+    "{} x {} / {} STRUCTURES",
+    "{} x {} / {} ПОСТРОЕК"
+  ],
+  [
+    "{} | R rotate / H,V reflect / Escape cancel",
+    "{} | R — поворот / H,V — отражение / Escape — отмена"
+  ],
+  [
+    "{}: {} produced / {} consumed",
+    "{}: {} произведено / {} израсходовано"
+  ],
+  [
+    "{}: {} ticks | {} products | {} energy | {} tiles",
+    "{}: {} тактов | {} изделий | {} энергии | {} клеток"
+  ],
+  [
+    "|> RUNNING",
+    "|> РАБОТАЕТ"
+  ],
+  [
+    "A 100-item buffer. Receives from any side and outputs in the arrow direction.",
+    "Буфер на 100 предметов. Принимает с любой стороны, выдаёт в направлении стрелки."
+  ],
+  [
+    "After First Signal, C offers optional throughput, energy, reliability, compactness and multi-source logistics trials. They measure real active ticks. There are no deadlines or daily tasks.",
+    "После первого сигнала клавиша C открывает необязательные испытания скорости, энергии, надёжности, компактности и логистики из нескольких миров. Считаются только реальные активные такты. Сроков и ежедневных заданий нет."
+  ],
+  [
+    "An enabled bridge joins nearby Power Poles. Disable it to split a grid. It uses the same link and coverage distances.",
+    "Включённый мост соединяет соседние опоры ЛЭП. Выключите его, чтобы разделить сеть. Дальность соединения и покрытия совпадает с опорами."
+  ],
+  [
+    "An engineering sandbox about attention, time and the quiet machinery between worlds.",
+    "Инженерная песочница о внимании, времени и тихих механизмах между мирами."
+  ],
+  [
+    "An instructional starting point. Adapt its supply, power and output to local conditions.",
+    "Учебная отправная точка. Приспособьте снабжение, энергию и выход к местным условиям."
+  ],
+  [
+    "An ivory engineering notebook: ink contours, survey hatching and precise diagrams.",
+    "Инженерный блокнот цвета слоновой кости: чернильные контуры, штриховка и точные схемы."
+  ],
+  [
+    "An undo structure no longer exists",
+    "Постройка из истории отмены больше не существует"
+  ],
+  [
+    "Autosave writes to the selected slot once per minute during active play. F5 saves immediately. A valid previous save is kept as a backup.",
+    "Автосохранение записывает выбранный слот раз в минуту активной игры. F5 сохраняет сразу. Предыдущее корректное сохранение остаётся резервной копией."
+  ],
+  [
+    "Balances items between the forward and right outputs. A filter sends only that material forward; others turn right.",
+    "Делит предметы между прямым и правым выходами. Фильтр пропускает прямо только выбранный материал; остальные уходят вправо."
+  ],
+  [
+    "Batteries store 1,000 energy and transfer at most 10 per tick. Default charging uses spare Solar power. Configure fuel charging if needed; disable a Switch to split grids.",
+    "Аккумуляторы хранят 1000 энергии и передают до 10 за такт. По умолчанию заряжаются избытком солнечной энергии. Разрешите топливную зарядку при необходимости; выключателем можно разделить сети."
+  ],
+  [
+    "Build a Generator and load Carbon. Each Carbon supplies 2,000 energy, at up to 20 power per tick on the starter bus. Solar offers a fuel-free alternative after Electronics.",
+    "Постройте генератор и загрузите углерод. Единица углерода даёт 2000 энергии при мощности до 20 за такт на общей шине. После электроники солнечные панели дают энергию без топлива."
+  ],
+  [
+    "Build a Portal in each world. Select the sender, Link, then feed its input. Received goods leave through the destination arrow. Delivery waits while the destination is observed.",
+    "Постройте по порталу в двух мирах. Выберите отправитель, свяжите порталы и подайте сырьё на вход. Полученные товары выходят по стрелке назначения. Пока мир назначения наблюдается, доставка ждёт."
+  ],
+  [
+    "Build an Extractor here, or collect a small batch by hand. Automated extraction requires power.",
+    "Поставьте здесь добытчик или соберите небольшую партию вручную. Автоматическая добыча требует энергии."
+  ],
+  [
+    "Burns Carbon to supply up to 20 power across this world's starter grid.",
+    "Сжигает углерод, обеспечивая мощность до 20 на общей шине этого мира."
+  ],
+  [
+    "Charge and discharge are each limited to 10 energy per active tick. A Battery cannot charge during the same tick it discharges. Stored energy is never copied into a Blueprint.",
+    "Зарядка и разрядка ограничены 10 энергии за активный такт. Аккумулятор не может заряжаться и разряжаться одновременно. Запас энергии никогда не копируется в чертёж."
+  ],
+  [
+    "Configure filters, limits and dispatch intervals. Splitters can balance or prefer an output with fallback. Filtered balance keeps materials separated. L shows actual routes and buffer fill.",
+    "Настраивайте фильтры, лимиты и интервалы отправки. Разделители умеют делить поровну или предпочитать выход с запасным маршрутом. Баланс с фильтром разделяет материалы. L показывает маршруты и заполнение буферов."
+  ],
+  [
+    "Converts local starlight to power without Carbon. Output depends on this world. Requires Electronics.",
+    "Превращает местный свет в энергию без углерода. Мощность зависит от мира. Требует электроники."
+  ],
+  [
+    "Cost: {} Alloy, {} Conductors, {} Circuits. Footprint: {} tiles. Test Sources and Sinks are excluded from construction cost and footprint.",
+    "Цена: {} сплава, {} проводников, {} схем. Площадь: {} клеток. Тестовые источники и приёмники не входят в цену и площадь."
+  ],
+  [
+    "Ctrl +/- changes scale; Ctrl+0 fits. Drag the edge scrollbars or middle-drag to pan enlarged UI.",
+    "Ctrl +/- меняет масштаб; Ctrl+0 возвращает исходный. Полосы прокрутки по краям или средняя кнопка мыши перемещают увеличенный интерфейс."
+  ],
+  [
+    "Establish the First Signal to start verification. You may plan these optional trials now. World requirements are shown on the Research screen.",
+    "Установите первый сигнал, чтобы начать проверку. Эти необязательные испытания можно планировать заранее. Требования миров указаны на экране исследований."
+  ],
+  [
+    "Event History [F4] retains discoveries and verified commissions when notifications are off. Action confirmations and errors remain visible. Favorite buildings are kept in the F2 catalog across sessions.",
+    "История [F4] хранит открытия и выполненные заказы даже без уведомлений. Подтверждения действий и ошибки остаются видимыми. Избранные постройки сохраняются в каталоге F2 между запусками."
+  ],
+  [
+    "F2 catalog / favorites | B Blueprints | P statistics | N power | C commissions | F4 events | F6 Lab | T research | F5 save | F9 load | Escape menu",
+    "F2 каталог | B чертежи | P статистика | N энергия | C заказы | F4 события | F6 лаборатория | T исследования | F5 сохранить | F9 загрузить | Escape меню"
+  ],
+  [
+    "F6 opens the isolated Lab. Use test Sources and Sinks, run 10/100/1,000 ticks or until blocked, and compare A/B results. Only Blueprint library changes return to the campaign.",
+    "F6 открывает отдельную лабораторию. Используйте тестовые источники и приёмники, запускайте 10/100/1000 тактов или до блокировки, сравнивайте результаты A/B. В кампанию возвращаются только изменения библиотеки чертежей."
+  ],
+  [
+    "Foundry favors smelting. Precision opens Cryosphere's crystal-efficient Circuits. Fracture Research opens fast Portals and an energy-intensive Circuit recipe. Compare local conditions before building.",
+    "Литейный мир ускоряет плавку. Точная промышленность открывает экономные кристальные схемы Криосферы. Исследование Разлома даёт быстрые порталы и энергоёмкий рецепт схем. Сравните местные условия перед строительством."
+  ],
+  [
+    "Fullscreen: F11. Camera: WASD or arrow keys. Map zoom: mouse wheel. These preferences affect presentation; observation and simulation rules stay the same.",
+    "Полный экран: F11. Камера: WASD или стрелки. Масштаб карты: колесо мыши. Эти настройки меняют оформление; правила наблюдения и симуляции остаются прежними."
+  ],
+  [
+    "LAB ONLY. Consumes one test item every five active ticks. Not captured in blueprints.",
+    "ТОЛЬКО ЛАБОРАТОРИЯ. Поглощает один тестовый предмет каждые пять активных тактов. Не входит в чертежи."
+  ],
+  [
+    "LAB ONLY. Supplies one selected item every ten active ticks from an external test reservoir. Not captured in blueprints.",
+    "ТОЛЬКО ЛАБОРАТОРИЯ. Даёт один выбранный предмет каждые десять активных тактов из внешнего тестового запаса. Не входит в чертежи."
+  ],
+  [
+    "Links other poles within six Manhattan tiles and powers structures within three. Local grids must be enabled for spatial wiring.",
+    "Соединяет опоры в пределах шести клеток по Манхэттену и питает постройки в пределах трёх. Для пространственной проводки включите локальные сети."
+  ],
+  [
+    "Machine inspector: load and collect up to 10 items at a time. Cargo is shared across spaces. Portals automate transport with power, capacity and transit time.",
+    "В инспекторе машины можно загружать и собирать до 10 предметов за раз. Груз общий для всех миров. Порталы автоматизируют перевозку с учётом энергии, вместимости и времени пути."
+  ],
+  [
+    "Makes Conductors or Circuits. Set the recipe in the machine inspector.",
+    "Производит проводники или схемы. Выберите рецепт в инспекторе машины."
+  ],
+  [
+    "Moves 2 items per second in the arrow direction. Drag to draw a line.",
+    "Перемещает 2 предмета в секунду по стрелке. Тяните мышью, чтобы построить линию."
+  ],
+  [
+    "Name, describe and categorize modules in B. Search, duplicate and delete there. Import/export accepts validated JSON. Five examples are available in every new library.",
+    "В B можно назвать, описать и сгруппировать модули, искать, дублировать и удалять их. Импорт и экспорт используют проверяемый JSON. В новой библиотеке есть пять примеров."
+  ],
+  [
+    "No real-time deadlines. Automatic trials count only active local ticks and real production. Completing a trial records one survey mark; it grants no stock.",
+    "Сроков по реальному времени нет. Автоматические испытания считают только активные местные такты и реальное производство. Завершение даёт отметку экспедиции, но не ресурсы."
+  ],
+  [
+    "Observation is released during the experiment. The map behind this panel is passive telemetry. The run is bounded and can be interrupted.",
+    "Во время эксперимента наблюдение снято. Карта за панелью показывает пассивную телеметрию. Длительность ограничена, запуск можно прервать."
+  ],
+  [
+    "Open B, choose a module and Place. Move the preview; R rotates, H/V reflect. A click pays the full cost and builds the whole module, or changes nothing. Escape cancels.",
+    "Откройте B, выберите модуль и размещение. Двигайте предпросмотр; R поворачивает, H/V отражают. Щелчок оплачивает и строит весь модуль либо ничего не меняет. Escape отменяет."
+  ],
+  [
+    "Open P for resource flows and bounded history. Select a machine for input deficits, output stock, power and utilization. J jumps to a bottleneck. Observed means frozen, not broken.",
+    "Откройте P для потоков ресурсов и истории. Выберите машину для просмотра дефицита сырья, выхода, энергии и загрузки. J переносит к узкому месту. Наблюдаемая машина остановлена, а не сломана."
+  ],
+  [
+    "Pixel machinery, mineral mosaics and warm copper. Each world has its own geology.",
+    "Пиксельные машины, минеральные мозаики и тёплая медь. У каждого мира своя геология."
+  ],
+  [
+    "Place an Extractor on Ferrite, facing a Conveyor, Furnace and Storage. Inputs accept adjacent deliveries. Outputs follow the white dot. Hand extraction and Alloy crafting can repair an early mistake.",
+    "Поставьте добытчик на феррит, направив его на конвейер, печь и склад. Входы принимают соседние поставки. Выходы отмечены белой точкой. Ручная добыча и создание сплава помогут исправить раннюю ошибку."
+  ],
+  [
+    "Place on a deposit. Extracts 1 raw material every 10 ticks. Requires 2 power.",
+    "Ставится на месторождение. Добывает 1 сырьё каждые 10 тактов. Требует 2 энергии."
+  ],
+  [
+    "Place test Sources, real production structures and a Sink from F2. Choose source materials in Configure. Then run a bounded experiment and compare the measured results.",
+    "Разместите тестовые источники, реальные производственные машины и приёмник из F2. Выберите материалы источника в настройках. Запустите ограниченный эксперимент и сравните измеренные результаты."
+  ],
+  [
+    "Pole link: 6 Manhattan tiles. Coverage: 3 tiles. Priorities allocate High before Normal before Low.",
+    "Связь опор: 6 клеток по Манхэттену. Покрытие: 3 клетки. Энергия выделяется сначала высокому, затем обычному, затем низкому приоритету."
+  ],
+  [
+    "Produce 5 Alloy in Furnaces. Research Electronics with cargo materials. Configure an Assembler for Circuits, load Conductors and Silicate, then produce 4 Circuits for Interconnection.",
+    "Произведите 5 сплава в печах. Исследуйте электронику за материалы из груза. Настройте сборщик на схемы, загрузите проводники и силикат, произведите 4 схемы для межмировой связи."
+  ],
+  [
+    "Produce 5 Alloy in each starting world and deliver 20 items by Portal. Then explore independent research paths and optional engineering goals. Seed conditions and factory designs change the route.",
+    "Произведите по 5 сплава в двух начальных мирах и доставьте 20 предметов порталом. Затем изучайте независимые ветви исследований и необязательные инженерные задачи. Зерно мира и проект фабрик меняют путь."
+  ],
+  [
+    "R rotates selected outputs. Q copies type and settings. Alt-click replaces compatible belts, Splitters and Storage. Delete removes a selection only if all refunds fit cargo.",
+    "R поворачивает выбранные выходы. Q копирует тип и настройки. Alt-щелчок заменяет совместимые конвейеры, разделители и склады. Delete удаляет выделенное, только если весь возврат поместится в груз."
+  ],
+  [
+    "Receives an aligned Tunnel entry and outputs forward. Buffers remain bounded through saves and dismantling.",
+    "Принимает от сонаправленного входа тоннеля и выдаёт вперёд. Буферы сохраняют ограничения при сохранении и разборке."
+  ],
+  [
+    "Research Logistics. Align a Tunnel entry and exit in the same direction within six tiles. Their finite buffers retain items through saves and demolition. Surface routes can cross.",
+    "Исследуйте логистику. Поставьте вход и выход тоннеля сонаправленно в пределах шести клеток. Ограниченные буферы сохраняют предметы при сохранении и разборке. Наземные маршруты могут пересекаться."
+  ],
+  [
+    "Research Power. Place Poles within six Manhattan tiles of each other, with sources and consumers within three. Open N and enable local grids for the observed world. K shows wiring.",
+    "Исследуйте энергетику. Ставьте опоры в пределах шести клеток по Манхэттену, источники и потребителей — в пределах трёх. Откройте N и включите локальные сети наблюдаемого мира. K показывает проводку."
+  ],
+  [
+    "Select a deposit and use Hand Extract to gather raw materials without power. Handcrafting is deliberately slower than industry.",
+    "Выберите месторождение и ручную добычу, чтобы получить сырьё без энергии. Ручное создание намеренно медленнее промышленности."
+  ],
+  [
+    "Sends one filtered item per second to a linked portal. Requires 3 power.",
+    "Отправляет один отфильтрованный предмет в секунду в связанный портал. Требует 3 энергии."
+  ],
+  [
+    "Sends to the nearest aligned Tunnel exit within six tiles. Eight shared buffer slots; two items per second.",
+    "Отправляет к ближайшему сонаправленному выходу тоннеля в пределах шести клеток. Общий буфер на 8 предметов; 2 предмета в секунду."
+  ],
+  [
+    "Shift-drag a rectangle around structures. Ctrl+C captures their layout and settings. Stock, energy and live Portal destinations never enter a Blueprint.",
+    "Зажмите Shift и обведите постройки. Ctrl+C сохраняет расположение и настройки. Запасы, энергия и текущие адреса порталов никогда не входят в чертёж."
+  ],
+  [
+    "Smelts 2 Ferrite into 1 Alloy. Supply raw material and 4 power.",
+    "Плавит 2 феррита в 1 сплав. Требует сырья и 4 энергии."
+  ],
+  [
+    "Stores up to 1,000 energy. Charges or discharges at most 10 per tick. Solar-only charging by default; fuel charging is optional.",
+    "Хранит до 1000 энергии. Заряжается или разряжается не более чем на 10 за такт. По умолчанию заряжается только от солнца; топливную зарядку можно включить."
+  ],
+  [
+    "The campaign is held while you experiment. All technologies and test resources are available here. Sources and Sinks are test boundaries. Stocks, technology, energy, statistics and elapsed time cannot return to the campaign; the blueprint library can.",
+    "Кампания приостановлена на время экспериментов. Здесь доступны все технологии и тестовые ресурсы. Источники и приёмники задают границы теста. Запасы, технологии, энергия, статистика и прошедшее время не возвращаются в кампанию; библиотека чертежей возвращается."
+  ],
+  [
+    "The original quiet observatory. Fine vectors, dark glass and a mint signal.",
+    "Изначальная тихая обсерватория. Тонкие линии, тёмное стекло и мятный сигнал."
+  ],
+  [
+    "The seed determines geography, world conditions and commissions. All production follows deterministic rules.",
+    "Зерно определяет географию, условия миров и заказы. Всё производство следует детерминированным правилам."
+  ],
+  [
+    "The world you observe is frozen. Switch cards or Tab to let it work. U releases observation and shows passive telemetry. Menus, pause and quitting stop the universe.",
+    "Наблюдаемый мир заморожен. Смените карточку или нажмите Tab, чтобы он заработал. U снимает наблюдение и показывает телеметрию. Меню, пауза и выход останавливают вселенную."
+  ],
+  [
+    "Time does not pass while this menu is open. Closing the game also stops the universe.",
+    "Пока меню открыто, время не идёт. Закрытие игры тоже останавливает вселенную."
+  ],
+  [
+    "With a filter, matching items use the preferred route and can overflow to the side in a priority mode. Other materials only use the side output. Balanced filter mode preserves strict separation.",
+    "С фильтром нужные предметы идут по предпочтительному пути и могут уходить вбок при переполнении в приоритетном режиме. Остальные материалы идут только вбок. Баланс с фильтром строго разделяет материалы."
+  ],
+  [
+    "Your current universe will be saved to the selected slot before the new one is created. Choose another slot in the menu to preserve separate universes.",
+    "Перед созданием новой вселенной текущая сохранится в выбранный слот. Выберите другой слот в меню, чтобы сохранить вселенные раздельно."
+  ],
+  [
+    "Make this universe yours.",
+    "Ваша вселенная. Ваш стиль."
+  ],
+  [
+    "LANGUAGE / ЯЗЫК",
+    "ЯЗЫК / LANGUAGE"
+  ],
+  [
+    "VISUAL THEME / LIVE PREVIEW",
+    "ГРАФИЧЕСКАЯ ТЕМА / ПРЕДПРОСМОТР"
+  ],
+  [
+    "NOTIFICATIONS: ON",
+    "УВЕДОМЛЕНИЯ: ВКЛ"
+  ],
+  [
+    "NOTIFICATIONS: OFF",
+    "УВЕДОМЛЕНИЯ: ВЫКЛ"
+  ],
+  [
+    "SETTINGS",
+    "НАСТРОЙКИ"
+  ],
+  [
+    "LEARN TO PLAY",
+    "НАУЧИТЬСЯ ИГРАТЬ"
+  ],
+  [
+    "F11: fullscreen. Ctrl +/-: UI scale. Ctrl+0: fit. Middle-drag pans enlarged UI. Themes and language never change simulation rules.",
+    "F11: полный экран. Ctrl +/-: масштаб интерфейса. Ctrl+0: исходный. Средняя кнопка: перемещение. Темы и язык не меняют правила игры."
+  ],
+  [
+    "Practice is temporary. Leave the tutorial to return to your campaign.",
+    "Учебная вселенная временная. Выйдите из обучения, чтобы вернуться в кампанию."
+  ],
+  [
+    "Leave practice before entering the Engineering Lab.",
+    "Выйдите из обучения перед входом в лабораторию."
+  ],
+  [
+    "Practice finished. Your campaign is unchanged.",
+    "Обучение завершено. Ваша кампания не изменилась."
+  ],
+  [
+    "PRACTICE / {} OF {}",
+    "ОБУЧЕНИЕ / {} ИЗ {}"
+  ],
+  [
+    "ALLOY PRODUCED: {} / 5",
+    "ПРОИЗВЕДЕНО СПЛАВА: {} / 5"
+  ],
+  [
+    "FUEL LOADED",
+    "ТОПЛИВО ЗАГРУЖЕНО"
+  ],
+  [
+    "SELECT GENERATOR, THEN LOAD CARBON",
+    "ВЫБЕРИТЕ ГЕНЕРАТОР И ЗАГРУЗИТЕ УГЛЕРОД"
+  ],
+  [
+    "[2] CONVEYOR  >  [3] FURNACE  >  [5] STORAGE",
+    "[2] КОНВЕЙЕР  >  [3] ПЕЧЬ  >  [5] СКЛАД"
+  ],
+  [
+    "LEAVE TUTORIAL",
+    "ВЫЙТИ ИЗ ОБУЧЕНИЯ"
+  ],
+  [
+    "RETURN",
+    "ВЕРНУТЬСЯ"
+  ],
+  [
+    "NEXT >",
+    "ДАЛЕЕ >"
+  ],
+  [
+    "TASK IN PROGRESS",
+    "ВЫПОЛНИТЕ ЗАДАЧУ"
+  ],
+  [
+    "RESTART",
+    "СНАЧАЛА"
+  ],
+  [
+    "Attention is your first tool",
+    "Внимание — ваш первый инструмент"
+  ],
+  [
+    "Find the ore",
+    "Найдите руду"
+  ],
+  [
+    "Give materials a path",
+    "Проложите путь материалам"
+  ],
+  [
+    "Give the factory power",
+    "Дайте фабрике энергию"
+  ],
+  [
+    "Let go of this world",
+    "Отпустите этот мир"
+  ],
+  [
+    "Return and collect",
+    "Вернитесь и соберите результат"
+  ],
+  [
+    "Turn production into knowledge",
+    "Превратите производство в знания"
+  ],
+  [
+    "You made a first signal",
+    "Вы создали первый сигнал"
+  ],
+  [
+    "This is a separate practice universe. Your campaign is held safely. The world you observe is frozen; the others can work. Complete each task, then choose Next. WASD moves the camera; the wheel zooms.",
+    "Это отдельная учебная вселенная. Кампания сохранена в памяти. Мир под наблюдением заморожен, остальные могут работать. Выполните задание и нажмите «Далее». WASD двигает камеру; колесо меняет масштаб."
+  ],
+  [
+    "Choose Extractor [1], then click the marked Ferrite tile (26, 29). Its output must face right; R rotates. The machine is frozen while you look at this world. Escape puts the tool away.",
+    "Выберите добытчик [1] и щёлкните отмеченную клетку феррита (26, 29). Выход должен смотреть вправо; R поворачивает. Машина заморожена, пока вы смотрите на этот мир. Escape убирает инструмент."
+  ],
+  [
+    "Build right-facing Conveyor [2] at (27, 29), Furnace [3] at (28, 29), and Storage [5] at (29, 29). Follow the three marked tiles. Ferrite will travel right, become Alloy, then wait in Storage.",
+    "Поставьте выходом вправо конвейер [2] в (27, 29), печь [3] в (28, 29) и склад [5] в (29, 29). Следуйте трём отметкам. Феррит пойдёт вправо, станет сплавом и будет ждать на складе."
+  ],
+  [
+    "Build Generator [4] on the marked tile (26, 30). Escape puts the tool away. Select the Generator and click LOAD CARBON in its inspector. Fuel in cargo alone does not power machines.",
+    "Поставьте генератор [4] на отметку (26, 30). Escape убирает инструмент. Выберите генератор и загрузите углерод в его инспекторе. Топливо в грузе само по себе не питает машины."
+  ],
+  [
+    "Click Foundry in the left world list, or press Tab. Leave Origin unobserved until its furnace has produced 5 Alloy. This takes about 12 seconds. You can watch the count here; switching worlds adds no free ticks.",
+    "Нажмите «Литейный мир» слева или Tab. Оставьте Исток вне наблюдения, пока печь не произведёт 5 сплава. Это займёт около 12 секунд. Счётчик показан здесь; смена мира не добавляет бесплатных тактов."
+  ],
+  [
+    "Click Origin, or press Ctrl+1. Time there stops immediately. Escape puts any tool away. Select Storage on the marked tile (29, 29), then click COLLECT UP TO 10 in the inspector. Your Alloy moves into cargo.",
+    "Нажмите «Исток» или Ctrl+1. Время там сразу остановится. Escape убирает инструмент. Выберите склад на отметке (29, 29) и нажмите «Собрать до 10» в инспекторе. Сплав попадёт в груз."
+  ],
+  [
+    "Press T to open Research. Discover Electronics, using 2 Alloy and 4 Conductors from cargo. Your furnace has already met the 5-Alloy production requirement. Close the panel with Escape to continue.",
+    "Нажмите T для исследований. Откройте электронику за 2 сплава и 4 проводника из груза. Печь уже выполнила требование по выпуску 5 сплава. Закройте панель клавишей Escape, чтобы продолжить."
+  ],
+  [
+    "You can now extract, transport, smelt, power a factory and use observation deliberately. In a campaign, make Circuits, research Interconnection and link two Portals. F1 explains the next systems. Replay practice whenever you want.",
+    "Теперь вы умеете добывать, перевозить, плавить, питать фабрику и управлять наблюдением. В кампании создайте схемы, исследуйте межмировую связь и соедините два портала. F1 объяснит следующие системы. Обучение можно повторить в любой момент."
+  ],
+  [
+    "T H E   U N O B S E R V E D",
+    "Н Е Н А Б Л Ю Д А Е М О Е"
+  ],
+  [
+    "LOAD CARBON ({})",
+    "ЗАГРУЗИТЬ УГЛЕРОД ({})"
+  ],
+  [
+    "+ {} ({})",
+    "+ {} ({})"
+  ],
+  [
+    "Alloy smelting",
+    "Выплавка сплава"
+  ],
+  [
+    "Conductor extrusion",
+    "Протяжка проводников"
+  ],
+  [
+    "Circuit fabrication",
+    "Изготовление схем"
+  ],
+  [
+    "Carbothermal smelting",
+    "Карбонная плавка"
+  ],
+  [
+    "Crystal imprinting",
+    "Кристальная печать"
+  ],
+  [
+    "Cryogenic fabrication",
+    "Криогенное производство"
+  ],
+  [
+    "Resonant assembly",
+    "Резонансная сборка"
+  ],
+  [
+    "SMELT {} / SOLAR {}",
+    "ПЛАВКА {} / СОЛНЦЕ {}"
+  ],
+  [
+    "PRACTICE / ISOLATED UNIVERSE",
+    "ОБУЧЕНИЕ / ОТДЕЛЬНАЯ ВСЕЛЕННАЯ"
+  ],
+  [
+    "PRACTICE CONTROLS",
+    "УПРАВЛЕНИЕ В ОБУЧЕНИИ"
+  ],
+  [
+    "BUILD AND INSPECT",
+    "СТРОЙТЕ И ИЗУЧАЙТЕ"
+  ],
+  [
+    "1-5: choose a building. R: turn its output. Click a marked tile to build. Escape: put the tool away. Click a machine to inspect its buffers and load fuel.",
+    "1-5: выбрать постройку. R: повернуть выход. Щёлкните отмеченную клетку для строительства. Escape убирает инструмент. Щёлкните машину, чтобы увидеть буферы и загрузить топливо."
+  ],
+  [
+    "TIME IS A TOOL",
+    "ВРЕМЯ — ИНСТРУМЕНТ"
+  ],
+  [
+    "The selected world is frozen. Tab switches worlds; Ctrl+1 returns to Origin. Machines in Origin work only while you look elsewhere. Menus pause every world.",
+    "Выбранный мир заморожен. Tab меняет миры; Ctrl+1 возвращает в Исток. Машины Истока работают, только пока вы смотрите в другое место. Меню останавливает все миры."
+  ],
+  [
+    "SAFE TO EXPERIMENT",
+    "МОЖНО ЭКСПЕРИМЕНТИРОВАТЬ"
+  ],
+  [
+    "Restart resets practice. Leave Tutorial returns to your previous screen and campaign. Practice never overwrites a save slot. F1 opens the reference guide.",
+    "«Сначала» сбрасывает обучение. «Выйти из обучения» возвращает предыдущий экран и кампанию. Обучение не перезаписывает слоты сохранений. F1 открывает справочник."
+  ],
+  [
+    "Choose 1 to 1,000 ticks per bounded experiment",
+    "Выберите от 1 до 1000 тактов для ограниченного эксперимента"
+  ],
+  [
+    "Engineering Lab: fixtures are temporary. Only blueprints can leave.",
+    "Лаборатория: тестовые объекты временные. Выносить можно только чертежи."
+  ],
+  [
+    "Experiments are restricted to Engineering Lab",
+    "Эксперименты доступны только в лаборатории"
+  ],
+  [
+    "Laboratory conditions updated",
+    "Условия лаборатории обновлены"
+  ],
+  [
+    "Resume the laboratory before stepping",
+    "Возобновите лабораторию перед пошаговым запуском"
+  ],
+  [
+    "Solar must be 2–6 and smelting 1–3",
+    "Солнечная мощность должна быть 2–6, плавка — 1–3"
+  ],
+  [
+    "Unknown laboratory world",
+    "Неизвестный мир лаборатории"
+  ],
+  [
+    "World-condition editing is restricted to Engineering Lab",
+    "Изменение условий миров доступно только в лаборатории"
+  ],
+  [
+    "stable",
+    "стабильно"
+  ]
+]

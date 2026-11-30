@@ -10,7 +10,7 @@ import time
 
 binary = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / 'target/release/absence'
 with tempfile.TemporaryDirectory(prefix='absence-profile-') as scratch:
-    process = subprocess.Popen([str(binary), '--play'], env=dict(os.environ, XDG_DATA_HOME=scratch))
+    process = subprocess.Popen([str(binary), *(sys.argv[2:] or ['--play'])], env=dict(os.environ, XDG_DATA_HOME=scratch, XDG_CONFIG_HOME=scratch))
     try:
         time.sleep(3)
         def cpu_ticks():

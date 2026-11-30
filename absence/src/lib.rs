@@ -1,5 +1,15 @@
+pub mod blueprint;
 pub mod campaign;
+pub mod construction;
 pub mod content;
+pub mod lab;
+pub mod localization;
+pub mod logistics;
+pub mod power;
+pub mod presentation;
 pub mod save;
 pub mod sim;
+pub mod statistics;
+pub mod technology;
+pub mod tutorial;
 pub mod worldgen;

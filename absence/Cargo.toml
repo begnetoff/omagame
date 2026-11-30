@@ -1,6 +1,6 @@
 [package]
 name = "absence"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 description = "A deterministic factory sandbox where observation stops time"
 license = "MIT"
@@ -23,3 +23,6 @@ path = "src/lib.rs"
 [[bin]]
 name = "absence"
 path = "src/main.rs"
+
+[patch.crates-io]
+miniquad = { path = "vendor/miniquad" }

@@ -24,3 +24,5 @@ jobs:
         run: cargo +stable build --release --locked
       - name: Engineering scenario
         run: ./target/release/absence --verify-scenario
+      - name: Engineering Freedom strategies
+        run: ./target/release/absence --verify-engineering

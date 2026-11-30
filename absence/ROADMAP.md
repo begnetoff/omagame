@@ -1,63 +1,44 @@
 # Roadmap
 
-## Phase 0 — Complete for this iteration
+## Delivered foundation: 0.1–0.2
 
-- [x] Inspect empty workspace, installed Linux libraries and Hyprland version.
-- [x] Project-local Rust toolchain; no global or compositor configuration changes.
-- [x] Native Rust renderer and independently runnable simulation library.
-- [x] Format, strict Clippy and automated rule tests.
-- [x] Architecture, design, balance, performance and contributor documentation.
+- Native offline Rust application, independently runnable deterministic library and project-local toolchain.
+- Two starting worlds, observation freeze, passive telemetry, pause, Step/Continuous modes and speed selection.
+- Finite mining/manufacturing, bounded buffers, fuel/Solar, filtered routing, Portals and reservations.
+- Seeded geography/conditions, alternate recipes, stock-consuming surveys and First Signal.
+- Atomic/checksummed saves with recovery, version 1 migration, CI, renderer checks and profiling.
 
-## Phase 1 — Playable first-epoch iteration
+## 0.3.0: implemented locally
 
-- [x] Two deterministic 64×64 worlds with different smelting behavior.
-- [x] Observation freeze, passive telemetry, Continuous/Step modes, pause and speed.
-- [x] Finite mining, construction, demolition, bounded inventory and safe construction undo.
-- [x] Fuel-based power, Conveyors, Storage, Furnaces and Assemblers.
-- [x] Recipe selection and machine diagnostics.
-- [x] Filtered linked portals, finite transit, backpressure and frozen-destination handling.
-- [x] Engineering discovery and a complete two-factory goal.
-- [x] English menus, Field Guide, contextual help, seed selection and three save slots.
-- [x] Atomic/checksummed saves, valid backup preservation and load fallback.
-- [x] Headless end-to-end scenario and deterministic save/load continuation.
-- [ ] Human playtest with two distinct layouts; tune the intended 20–40 minute session.
-- [ ] Full control remapping and accessibility settings.
-- [ ] Broader hardware and long-session reliability testing.
+- [x] P0: Configuration-only Blueprint capture, library, search/metadata, transforms, JSON import/export and five example modules.
+- [x] P0: Atomic batch placement/demolition, grouped undo, copied settings and compatible logistics replacement.
+- [x] P0: Finite underground transport, priority routing, filters/limits/intervals and flow overlay.
+- [x] P0: Bounded resource/energy history, local/universe flows and diagnostics.
+- [x] P0: Four worlds, independent gradual discovery and world-specific recipes.
+- [x] P0: Version 1/2 migration into version 3, preserved factory/transit state and working ordinary-start progression.
+- [x] P1: Cached spatial grids, Batteries, Switches and power priorities; starter-bus compatibility.
+- [x] P1: Supply, throughput, efficiency, reliability, compactness and multi-source logistics goals.
+- [x] P1: Isolated Lab, test Sources/Sinks, bounded runs and measured A/B comparisons.
+- [x] P1: Catalog favorites/search, events, configurable notifications and three guide pages.
+- [x] Experience follow-up: three native visual themes, persisted English/Russian language choice and a separate eight-step interactive tutorial.
+- [x] HiDPI follow-up: native fractional Wayland buffers, physical font rasterization, resizing/mode/DPI handling and 75–200% interface zoom with scrolling.
+- [x] Automated A/B/C strategies, conservation/save tests, native visual checks and measured performance comparison.
+- [ ] Human playtests of independent designs, pacing and replayability.
+- [ ] Push/release approval. Current experience work is on `codex/visual-themes-tutorial-localization`; no release has been published.
 
-This is a stable first playable iteration, not the complete multi-epoch game described in the original brief.
+## Deliberately deferred P2
 
-## Version 0.2 — Delivered
+- [ ] Thermal simulation, diffusion, heat overlay, radiators and active cooling.
+- [ ] Local temporal regulators, boundary accounting, entropy and temporal commissions.
+- [ ] Temporal Factory scenario D; no success claim or inactive control is provided.
+- [ ] Additional atmospheric simulation beyond discovery events, world motifs and fixed conditions.
 
-- [x] Seed-dependent resource geography and four world-condition combinations.
-- [x] Solar arrays with world-dependent output and no idle fuel burn.
-- [x] Buffered Splitters, fair routing, filters and backpressure.
-- [x] Carbon-based smelting and Crystal-based Circuit alternatives.
-- [x] Seeded commissions, partial stock consumption and successive surveys.
-- [x] Version 1 save migration preserving factories and existing map state.
-- [x] Smaller font asset, lower native memory, reusable simulation buffers and tile culling.
-- [x] Public repository, CI, source-aware launcher and documented profiling.
-- [ ] Human feedback on recipe tradeoffs and commission pacing.
+## Next iteration
 
-## Phase 2 — Industrial expansion
+1. Observe human construction sessions first; tune ingredient costs, surveys and the route from First Signal to new worlds using actual feedback.
+2. Playtest the new guided first-factory tutorial with beginners; add a guided Lab comparison and better per-warehouse/transport charts if players cannot diagnose their own designs.
+3. Validate UI at text sizes/resolutions beyond the checked layouts; add responsive panel reflow, remapping and further accessibility.
+4. Profile large mixed campaign saves for hours, including topology edits, history/save memory and rendering on other drivers.
+5. Introduce one conserved thermal prototype in the Lab before connecting it to campaign recipes; temporal boundaries follow only after heat and energy accounting are proven.
 
-Independent power networks and priorities; underground belts; multiple factory layouts; blueprint capture and placement without stock copying; charts, event history, replay; heat diffusion, radiators; active-entity/chunk optimization after profiling.
-
-## Phase 3 — Artificial life
-
-Bounded organisms, recycling, ecology and compact inherited traits. No external AI service.
-
-## Phase 4 — Automation
-
-Signals, sensors, logic and sandboxed controllers with instruction/memory limits and no operating-system access.
-
-## Phase 5 — Temporal engineering
-
-Local time devices, finite observation shields, anomalies and entropy.
-
-## Phase 6 — World creation
-
-Additional world types, spatial engineering and long-term goals.
-
-## Phase 7 — Polish and integration
-
-Campaign narrative, sound, accessibility, full content-pack support, packaging and opt-in Omarchy/Hyprland workspaces. Inspect the installed IPC/version before implementing; request explicit permission before modifying user configuration. Never inject code into the compositor.
+Longer-term ideas remain ecology/genetics, sandboxed controllers, additional world creation, sound/content packs, packaging and optional desktop integration. They are not implemented systems. Compositor integration requires explicit user authorization and must never inject code into the compositor or edit configuration implicitly.

@@ -7,9 +7,29 @@ pub(crate) fn noise(mut n: u64) -> u64 {
     n = (n ^ (n >> 27)).wrapping_mul(0x94d049bb133111eb);
     n ^ (n >> 31)
 }
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum WorldType {
+    #[default]
+    Origin,
+    Foundry,
+    Cryosphere,
+    Fracture,
+}
+impl WorldType {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Origin => "Origin",
+            Self::Foundry => "Foundry",
+            Self::Cryosphere => "Cryosphere",
+            Self::Fracture => "Fracture",
+        }
+    }
+}
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WorldProfile {
     pub name: String,
+    #[serde(default)]
+    pub kind: WorldType,
     pub smelting: u32,
     pub solar: u32,
     pub richness: u32,
@@ -23,6 +43,11 @@ impl Default for WorldProfile {
 impl WorldProfile {
     pub fn legacy(world: usize) -> Self {
         Self {
+            kind: if world == 0 {
+                WorldType::Origin
+            } else {
+                WorldType::Foundry
+            },
             name: if world == 0 {
                 "Stable orbit"
             } else {
@@ -36,6 +61,26 @@ impl WorldProfile {
         }
     }
     pub fn seeded(seed: u64, world: usize) -> Self {
+        if world == 2 {
+            return Self {
+                kind: WorldType::Cryosphere,
+                name: "Cryogenic shelf".into(),
+                smelting: 1,
+                solar: 2,
+                richness: 150,
+                transit_ticks: 12,
+            };
+        }
+        if world == 3 {
+            return Self {
+                kind: WorldType::Fracture,
+                name: "Spatial rift".into(),
+                smelting: 1,
+                solar: 3,
+                richness: 200,
+                transit_ticks: 5,
+            };
+        }
         if world == 0 {
             return Self {
                 solar: 3 + (noise(seed ^ 0x501a) % 3) as u32,
@@ -49,6 +94,7 @@ impl WorldProfile {
             _ => ("Quiet orbit", 2, 6, 85, 15),
         };
         Self {
+            kind: WorldType::Foundry,
             name: name.into(),
             smelting,
             solar,
