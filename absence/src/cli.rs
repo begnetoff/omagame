@@ -1,16 +1,10 @@
 mod engineering;
 use absence::{save, sim::*};
 pub fn handle(args: &[String]) -> bool {
-    if args.is_empty()
-        || (args == ["--play"] || args == ["--play-engineering"])
-        || (args.len() == 2 && args[0] == "--render-check")
-    {
-        return false;
-    }
     let result = match args[0].as_str() {
         "--help" | "-h" => {
             println!(
-                "ABSENCE: The Unobserved\n\n  absence                  Open the universe menu\n  absence --play           Start immediately with seed 7421\n  absence --play-engineering Open a verified four-world campaign fixture\n  absence --diagnostics    Report environment and save paths\n  absence --benchmark      Measure a 4,096-structure headless universe\n  absence --benchmark-engineering Measure four-world local-grid factories\n  absence --verify-scenario Run the first-epoch engineering scenario\n  absence --verify-engineering Run three v0.3 campaign strategies\n  absence --headless N     Run N deterministic ticks (no window)\n\nNo background service is installed. Close the window to stop simulation."
+                "ABSENCE: The Unobserved\n\n  absence                  Open the universe menu\n  absence --play           Start immediately with seed 7421\n  absence --play-engineering Open a verified four-world campaign fixture\n  absence --windowed       Open a resizable window\n  absence --ui-scale N     Set interface zoom (75-200%)\n  absence --display-check DIR Export live native framebuffer/coordinate diagnostics\n  absence --diagnostics    Report environment and save paths\n  absence --benchmark      Measure a 4,096-structure headless universe\n  absence --benchmark-engineering Measure four-world local-grid factories\n  absence --verify-scenario Run the first-epoch engineering scenario\n  absence --verify-engineering Run three v0.3 campaign strategies\n  absence --headless N     Run N deterministic ticks (no window)\n\nNo background service is installed. Close the window to stop simulation."
             );
             Ok(())
         }
@@ -266,4 +260,70 @@ fn scenario() -> Result<(), String> {
 
 pub fn engineering_fixture() -> Result<Game, String> {
     engineering::render_fixture()
+}
+
+#[derive(Default)]
+pub struct WindowOptions {
+    pub quick: bool,
+    pub engineering: bool,
+    pub capture: Option<String>,
+    pub probe: Option<String>,
+    pub windowed: bool,
+    pub ui_scale: Option<u16>,
+}
+pub fn window_options(args: &[String]) -> Result<Option<WindowOptions>, String> {
+    if args.first().is_some_and(|s| {
+        ![
+            "--play",
+            "--play-engineering",
+            "--render-check",
+            "--windowed",
+            "--ui-scale",
+            "--display-check",
+        ]
+        .contains(&s.as_str())
+    }) {
+        return Ok(None);
+    }
+    let mut options = WindowOptions::default();
+    let mut args = args.iter();
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "--play" => options.quick = true,
+            "--play-engineering" => {
+                options.quick = true;
+                options.engineering = true;
+            }
+            "--windowed" => options.windowed = true,
+            "--render-check" => {
+                options.capture = Some(
+                    args.next()
+                        .ok_or("Expected render output directory")?
+                        .clone(),
+                )
+            }
+            "--display-check" => {
+                options.probe = Some(
+                    args.next()
+                        .ok_or("Expected display diagnostics directory")?
+                        .clone(),
+                );
+                options.quick = true;
+                options.engineering = true;
+            }
+            "--ui-scale" => {
+                options.ui_scale = Some(
+                    args.next()
+                        .and_then(|s| s.parse::<u16>().ok())
+                        .filter(|s| (75..=200).contains(s))
+                        .ok_or("UI scale must be 75-200 percent")?,
+                )
+            }
+            _ => return Err(format!("Unknown window option '{arg}'")),
+        }
+    }
+    if options.capture.is_some() && options.probe.is_some() {
+        return Err("Choose renderer exports or live display diagnostics, not both".into());
+    }
+    Ok(Some(options))
 }

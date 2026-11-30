@@ -3,20 +3,25 @@ mod ui;
 use macroquad::prelude::*;
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    if cli::handle(&args) {
-        return;
-    }
-    let quick = args
-        .iter()
-        .any(|a| a == "--play" || a == "--play-engineering");
+    let options = match cli::window_options(&args) {
+        Ok(Some(options)) => options,
+        Ok(None) => {
+            cli::handle(&args);
+            return;
+        }
+        Err(error) => {
+            eprintln!("{error}");
+            std::process::exit(1);
+        }
+    };
     macroquad::Window::from_config(
         Conf {
             window_title: "ABSENCE: The Unobserved".into(),
             window_width: 1440,
             window_height: 900,
-            high_dpi: false,
+            high_dpi: true,
             window_resizable: true,
-            fullscreen: true,
+            fullscreen: !options.windowed,
             platform: macroquad::miniquad::conf::Platform {
                 linux_backend: macroquad::miniquad::conf::LinuxBackend::WaylandWithX11Fallback,
                 swap_interval: Some(1),
@@ -24,12 +29,6 @@ fn main() {
             },
             ..Default::default()
         },
-        ui::run(
-            quick,
-            args.iter().any(|a| a == "--play-engineering"),
-            args.windows(2)
-                .find(|pair| pair[0] == "--render-check")
-                .map(|pair| pair[1].clone()),
-        ),
+        ui::run(options),
     );
 }

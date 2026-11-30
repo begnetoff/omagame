@@ -3,14 +3,15 @@ use serde::{Deserialize, Serialize};
 #[derive(Serialize, Deserialize)]
 #[serde(default)]
 pub(super) struct Preferences {
-    pub text_scale: u16,
+    #[serde(alias = "text_scale")]
+    pub ui_scale: u16,
     pub notifications: bool,
     pub favorites: Vec<Kind>,
 }
 impl Default for Preferences {
     fn default() -> Self {
         Self {
-            text_scale: 100,
+            ui_scale: 100,
             notifications: true,
             favorites: vec![],
         }
@@ -34,7 +35,7 @@ impl Preferences {
             .filter(|b| b.len() <= 4096)
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
-        p.text_scale = p.text_scale.clamp(90, 110);
+        p.ui_scale = p.ui_scale.clamp(75, 200);
         p.favorites.truncate(KINDS.len());
         p
     }
@@ -69,19 +70,28 @@ impl App {
             28,
             INK,
         );
-        label(&self.font, "INTERFACE TEXT SIZE", 250., 276.);
-        for (i, scale) in [90, 100, 110].into_iter().enumerate() {
+        label(
+            &self.font,
+            "INTERFACE SCALE / NATIVE RESOLUTION IS PRESERVED",
+            250.,
+            276.,
+        );
+        for (i, scale) in [75, 100, 125, 150, 175, 200].into_iter().enumerate() {
             if button(
                 &self.font,
                 &format!("{scale}%"),
-                Rect::new(250. + i as f32 * 174., 301., 156., 42.),
-                self.preferences.text_scale == scale,
+                Rect::new(250. + i as f32 * 156., 301., 140., 42.),
+                self.preferences.ui_scale == scale,
             ) {
-                self.preferences.text_scale = scale;
-                TEXT_SCALE.store(scale as u32, std::sync::atomic::Ordering::Relaxed);
-                self.save_preferences();
+                self.set_ui_scale(scale);
             }
         }
+        label(
+            &self.font,
+            "Ctrl +/- changes scale; Ctrl+0 fits. Drag the edge scrollbars or middle-drag to pan enlarged UI.",
+            250.,
+            365.,
+        );
         if button(
             &self.font,
             if self.preferences.notifications {

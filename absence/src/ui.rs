@@ -1,4 +1,5 @@
 mod commissions;
+mod display;
 mod engineering;
 mod guide;
 mod laboratory;
@@ -6,6 +7,9 @@ mod metrics;
 mod preferences;
 mod universe;
 use absence::{save, sim::*};
+use display::{
+    draw_circle_lines, draw_ellipse_lines, draw_line, draw_rectangle, draw_rectangle_lines,
+};
 use engineering::DesignUi;
 use macroquad::prelude::*;
 const W: f32 = 1440.;
@@ -38,6 +42,8 @@ enum Overlay {
 }
 struct App {
     design: DesignUi,
+    ui_pan: Vec2,
+    ui_drag: Option<Vec2>,
     preferences: preferences::Preferences,
     last_event: String,
     ephemeral: bool,
@@ -70,16 +76,21 @@ fn mouse() -> Vec2 {
         return vec2(840., 410.);
     }
     let (x, y) = mouse_position();
-    vec2(x * W / screen_width(), y * H / screen_height())
+    let p = display::viewport().from_pixel([x * screen_dpi_scale(), y * screen_dpi_scale()]);
+    vec2(p[0], p[1])
 }
 fn text(font: &Font, s: &str, x: f32, y: f32, size: u16, color: Color) {
+    let view = display::viewport();
+    let anchor = view.snap([x, y]);
+    let (font_size, font_scale) = view.font(size);
     draw_text_ex(
         s,
-        x,
-        y,
+        anchor[0],
+        anchor[1],
         TextParams {
             font: Some(font),
-            font_size: scaled(size),
+            font_size,
+            font_scale,
             color,
             ..Default::default()
         },
@@ -102,9 +113,9 @@ fn wrapped(font: &Font, s: &str, x: f32, mut y: f32, width: f32, size: u16, colo
         } else {
             format!("{row} {word}")
         };
-        if measure_text(&candidate, Some(font), scaled(size), 1.).width > width && !row.is_empty() {
+        if display::measured(font, &candidate, size).width > width && !row.is_empty() {
             text(font, &row, x, y, size, color);
-            y += scaled(size) as f32 + 7.;
+            y += size as f32 + 7.;
             row = word.into();
         } else {
             row = candidate;
@@ -112,7 +123,7 @@ fn wrapped(font: &Font, s: &str, x: f32, mut y: f32, width: f32, size: u16, colo
     }
     if !row.is_empty() {
         text(font, &row, x, y, size, color);
-        y += scaled(size) as f32 + 7.;
+        y += size as f32 + 7.;
     }
     y
 }
@@ -143,12 +154,12 @@ fn button(font: &Font, s: &str, r: Rect, active: bool) -> bool {
     );
     let size = (9..=12)
         .rev()
-        .find(|n| measure_text(s, Some(font), scaled(*n), 1.).width <= r.w - 10.)
+        .find(|n| display::measured(font, s, *n).width <= r.w - 10.)
         .unwrap_or(9);
     text(
         font,
         s,
-        r.x + (r.w - measure_text(s, Some(font), scaled(size), 1.).width) / 2.,
+        r.x + (r.w - display::measured(font, s, size).width) / 2.,
         r.y + r.h / 2. + 4.,
         size,
         if active { TEAL } else { INK },
@@ -405,6 +416,20 @@ impl App {
         }
     }
     fn input(&mut self) {
+        let control = is_key_down(KeyCode::LeftControl)
+            || is_key_down(KeyCode::RightControl)
+            || is_key_pressed(KeyCode::LeftControl)
+            || is_key_pressed(KeyCode::RightControl);
+        if control && is_key_pressed(KeyCode::Key0) {
+            self.ui_pan = vec2(0.5, 0.5);
+            self.set_ui_scale(100);
+        }
+        if control && is_key_pressed(KeyCode::Minus) {
+            self.set_ui_scale(self.preferences.ui_scale.saturating_sub(25));
+        }
+        if control && is_key_pressed(KeyCode::Equal) {
+            self.set_ui_scale(self.preferences.ui_scale + 25);
+        }
         if is_key_pressed(KeyCode::F11) {
             self.fullscreen = !self.fullscreen;
             set_fullscreen(self.fullscreen);
@@ -483,7 +508,10 @@ impl App {
         if is_key_pressed(KeyCode::T) {
             self.overlay = Overlay::Research;
         }
-        let control = is_key_down(KeyCode::LeftControl) || is_key_down(KeyCode::RightControl);
+        let control = is_key_down(KeyCode::LeftControl)
+            || is_key_down(KeyCode::RightControl)
+            || is_key_pressed(KeyCode::LeftControl)
+            || is_key_pressed(KeyCode::RightControl);
         if is_key_pressed(KeyCode::B) {
             self.overlay = Overlay::Blueprints;
         }
@@ -555,7 +583,10 @@ impl App {
             self.tool = None;
         }
         if is_key_pressed(KeyCode::Z)
-            && (is_key_down(KeyCode::LeftControl) || is_key_down(KeyCode::RightControl))
+            && (is_key_down(KeyCode::LeftControl)
+                || is_key_down(KeyCode::RightControl)
+                || is_key_pressed(KeyCode::LeftControl)
+                || is_key_pressed(KeyCode::RightControl))
         {
             self.cmd(Command::Undo);
         }
@@ -620,6 +651,9 @@ impl App {
             self.design.selection = None;
             self.design.armed = false;
             self.demolish = false;
+        }
+        if display::navigation_hit() {
+            return;
         }
         let dt = get_frame_time().min(0.05);
         let pan = dt * 420. / self.zoom;
@@ -2095,20 +2129,29 @@ impl App {
         }
     }
 }
-pub async fn run(quick: bool, engineering: bool, capture: Option<String>) {
+pub async fn run(options: crate::cli::WindowOptions) {
+    let crate::cli::WindowOptions {
+        quick,
+        engineering,
+        capture,
+        probe,
+        windowed,
+        ui_scale,
+    } = options;
     CAPTURE_MODE.store(capture.is_some(), std::sync::atomic::Ordering::Relaxed);
     let font =
         load_ttf_font_from_bytes(include_bytes!("../assets/Mono.ttf")).expect("Bundled font");
-    let preferences = if capture.is_some() {
+    let mut preferences = if capture.is_some() || probe.is_some() {
         preferences::Preferences::default()
     } else {
         preferences::Preferences::load()
     };
-    TEXT_SCALE.store(
-        preferences.text_scale as u32,
-        std::sync::atomic::Ordering::Relaxed,
-    );
+    if let Some(scale) = ui_scale {
+        preferences.ui_scale = scale;
+    }
     let mut a = App {
+        ui_pan: vec2(0.5, 0.5),
+        ui_drag: None,
         last_event: String::new(),
         ephemeral: engineering,
         campaign: None,
@@ -2148,21 +2191,30 @@ pub async fn run(quick: bool, engineering: bool, capture: Option<String>) {
         last_drag: None,
         autosave: get_time(),
         confirm_new: false,
-        fullscreen: true,
+        fullscreen: !windowed,
     };
     let mut frame = 0;
     let mut last_pointer = mouse();
     let mut last_activity = get_time();
-    let capture_target = capture.as_ref().map(|_| render_target(W as u32, H as u32));
+    let mut capture_target: Option<RenderTarget> = None;
     loop {
         frame += 1;
-        let mut camera = Camera2D::from_display_rect(Rect::new(0., 0., W, H));
-        if let Some(ref target) = capture_target {
-            camera.render_target = Some(target.clone());
-        } else {
-            camera.zoom.y = -camera.zoom.y;
+        let (fw, fh) = macroquad::miniquad::window::screen_size();
+        if capture.is_some()
+            && capture_target
+                .as_ref()
+                .is_none_or(|t| t.texture.width() != fw || t.texture.height() != fh)
+        {
+            capture_target = Some(render_target(fw as u32, fh as u32));
         }
-        set_camera(&camera);
+        let view = absence::presentation::Viewport::new(
+            [fw, fh],
+            screen_dpi_scale(),
+            a.preferences.ui_scale,
+            [a.ui_pan.x, a.ui_pan.y],
+        );
+        display::set_viewport(view);
+        set_camera(&display::camera(view, capture_target.clone()));
         let now = get_time();
         let elapsed = (now - a.last).min(0.25);
         a.last = now;
@@ -2191,12 +2243,16 @@ pub async fn run(quick: bool, engineering: bool, capture: Option<String>) {
             }
             a.input();
         }
+        UI_BLOCKED.store(
+            display::navigation_hit(),
+            std::sync::atomic::Ordering::Relaxed,
+        );
         if a.title {
             a.title_screen();
         } else {
             clear_background(BG);
             UI_BLOCKED.store(
-                a.overlay != Overlay::None,
+                a.overlay != Overlay::None || display::navigation_hit(),
                 std::sync::atomic::Ordering::Relaxed,
             );
             a.top();
@@ -2205,7 +2261,10 @@ pub async fn run(quick: bool, engineering: bool, capture: Option<String>) {
             a.toolbar();
             a.inspector();
             a.footer();
-            UI_BLOCKED.store(false, std::sync::atomic::Ordering::Relaxed);
+            UI_BLOCKED.store(
+                display::navigation_hit(),
+                std::sync::atomic::Ordering::Relaxed,
+            );
             if a.modal() {
                 break;
             }
@@ -2218,6 +2277,13 @@ pub async fn run(quick: bool, engineering: bool, capture: Option<String>) {
                 a.autosave = now;
             }
         }
+        a.ui_navigation(capture_target.clone());
+        if let Some(ref path) = probe
+            && frame % 5 == 0
+        {
+            a.display_snapshot(path);
+        }
+
         if let Some(ref target) = capture_target {
             set_default_camera();
             clear_background(BG);
@@ -2401,11 +2467,8 @@ pub async fn run(quick: bool, engineering: bool, capture: Option<String>) {
                     22 => a.design.guide_page = 2,
                     23 => {
                         a.overlay = Overlay::Settings;
-                        a.preferences.text_scale = 110;
-                        TEXT_SCALE.store(110, std::sync::atomic::Ordering::Relaxed);
                     }
                     24 => {
-                        TEXT_SCALE.store(100, std::sync::atomic::Ordering::Relaxed);
                         a.enter_lab();
                     }
                     25 => {
@@ -2511,8 +2574,3 @@ pub async fn run(quick: bool, engineering: bool, capture: Option<String>) {
 static UI_BLOCKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 static CAPTURE_MODE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
-static TEXT_SCALE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(100);
-fn scaled(size: u16) -> u16 {
-    (size as u32 * TEXT_SCALE.load(std::sync::atomic::Ordering::Relaxed) / 100).max(8) as u16
-}

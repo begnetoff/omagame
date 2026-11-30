@@ -5,6 +5,7 @@ pub mod content;
 pub mod lab;
 pub mod logistics;
 pub mod power;
+pub mod presentation;
 pub mod save;
 pub mod sim;
 pub mod statistics;
