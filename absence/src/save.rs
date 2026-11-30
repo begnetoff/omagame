@@ -5,7 +5,7 @@ use std::{
     io::Write,
     path::{Path, PathBuf},
 };
-const VERSION: u32 = 2;
+const VERSION: u32 = 3;
 #[derive(Serialize, Deserialize)]
 struct Envelope {
     version: u32,
@@ -46,8 +46,24 @@ pub fn decode(bytes: &[u8]) -> Result<Game, String> {
     if checksum(e.payload.as_bytes()) != e.checksum {
         return Err("Save checksum mismatch".into());
     }
-    let mut g: Game =
+    let mut value: serde_json::Value =
         serde_json::from_str(&e.payload).map_err(|e| format!("Save data is damaged: {e}"))?;
+    if e.version < 3
+        && let Some(undo) = value.get_mut("undo").and_then(|u| u.as_array_mut())
+    {
+        for action in undo.iter_mut() {
+            if let Some(parts) = action.as_array()
+                && parts.len() == 3
+            {
+                *action = serde_json::json!({"world":parts[0],"placements":[[parts[1],parts[2]]]});
+            }
+        }
+        if undo.len() > 128 {
+            undo.drain(..undo.len() - 128);
+        }
+    }
+    let mut g: Game =
+        serde_json::from_value(value).map_err(|e| format!("Save data is damaged: {e}"))?;
     if e.version == 1 {
         for (index, world) in g.worlds.iter_mut().enumerate() {
             world.profile = crate::worldgen::WorldProfile::legacy(index);

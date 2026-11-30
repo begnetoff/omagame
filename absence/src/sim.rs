@@ -1,4 +1,8 @@
 use crate::{
+    blueprint::{Blueprint, Settings},
+    construction::UndoBatch,
+};
+use crate::{
     campaign::{self, Contract},
     content::{self, Recipe},
     worldgen::{self, Landmark, WorldProfile, noise},
@@ -218,6 +222,30 @@ pub struct Building {
     pub built_at: u64,
     #[serde(default)]
     pub route: u8,
+    #[serde(default = "normal_priority")]
+    pub priority: u8,
+    #[serde(default)]
+    pub routing: u8,
+    #[serde(default = "enabled_by_default")]
+    pub enabled: bool,
+    #[serde(default)]
+    pub mirrored: bool,
+    #[serde(default = "default_limit")]
+    pub limit: u32,
+    #[serde(default = "default_interval")]
+    pub interval: u32,
+}
+fn normal_priority() -> u8 {
+    1
+}
+fn enabled_by_default() -> bool {
+    true
+}
+fn default_limit() -> u32 {
+    100
+}
+fn default_interval() -> u32 {
+    5
 }
 impl Building {
     fn new(kind: Kind, dir: u8, id: u64, ticks: u64) -> Self {
@@ -235,6 +263,12 @@ impl Building {
             filter: None,
             built_at: ticks,
             route: 0,
+            priority: 1,
+            routing: 0,
+            enabled: true,
+            mirrored: false,
+            limit: 100,
+            interval: 5,
         }
     }
     pub fn input_room(&self) -> u32 {
@@ -377,7 +411,9 @@ pub struct Game {
     pub delivered: u32,
     pub next_id: u64,
     pub events: Vec<String>,
-    pub undo: Vec<(usize, usize, u64)>,
+    pub undo: Vec<UndoBatch>,
+    #[serde(default = "crate::blueprint::examples")]
+    pub blueprints: Vec<Blueprint>,
     #[serde(default)]
     pub contracts: Vec<Contract>,
     #[serde(default)]
@@ -388,6 +424,30 @@ pub struct Game {
 #[derive(Clone, Debug)]
 pub enum Command {
     Observe(Option<usize>),
+    Library(crate::blueprint::LibraryCommand),
+    PlaceBlueprint {
+        world: usize,
+        pos: usize,
+        blueprint: Blueprint,
+    },
+    DemolishArea {
+        world: usize,
+        positions: Vec<usize>,
+    },
+    RotateArea {
+        world: usize,
+        positions: Vec<usize>,
+    },
+    Configure {
+        world: usize,
+        pos: usize,
+        settings: Settings,
+    },
+    Replace {
+        world: usize,
+        pos: usize,
+        kind: Kind,
+    },
     Consign {
         world: usize,
         pos: usize,
@@ -470,6 +530,7 @@ impl Game {
             next_id: 1,
             events: vec!["Signal acquired. Observation arrests local time.".into()],
             undo: vec![],
+            blueprints: crate::blueprint::examples(),
             contracts: campaign::contracts(seed, 0),
             survey: 0,
             portal_positions: vec![],
@@ -481,7 +542,7 @@ impl Game {
             self.events.remove(0);
         }
     }
-    fn editable(&self, w: usize, p: usize) -> Result<(), String> {
+    pub(crate) fn editable(&self, w: usize, p: usize) -> Result<(), String> {
         if w >= self.worlds.len() || p >= SIZE * SIZE {
             Err("Invalid world or coordinates".into())
         } else if self.observed != Some(w) {
@@ -493,6 +554,20 @@ impl Game {
     pub fn command(&mut self, c: Command) -> Result<String, String> {
         use Command::*;
         match c {
+            Library(command) => self.edit_library(command),
+            PlaceBlueprint {
+                world,
+                pos,
+                blueprint,
+            } => self.place_blueprint(world, pos, &blueprint),
+            DemolishArea { world, positions } => self.demolish_area(world, &positions),
+            RotateArea { world, positions } => self.rotate_area(world, &positions),
+            Configure {
+                world,
+                pos,
+                settings,
+            } => self.configure(world, pos, settings),
+            Replace { world, pos, kind } => self.replace_logistics(world, pos, kind),
             Consign {
                 world: w,
                 pos: p,
@@ -626,8 +701,11 @@ impl Game {
                         .ok_or("Default recipe is missing")?;
                 }
                 self.worlds[w].buildings.insert(p, building);
-                self.undo.push((w, p, id));
-                if self.undo.len() > 256 {
+                self.undo.push(UndoBatch {
+                    world: w,
+                    placements: vec![(p, id)],
+                });
+                if self.undo.len() > 128 {
                     self.undo.remove(0);
                 }
                 Ok(format!("{} built", kind.name()))
@@ -844,26 +922,7 @@ impl Game {
                 self.cargo.add(r, n);
                 Ok(format!("Handcrafted {n} {}", r.name()))
             }
-            Undo => {
-                let &(w, p, id) = self.undo.last().ok_or("Nothing to undo")?;
-                self.editable(w, p)?;
-                let b = self.worlds[w]
-                    .buildings
-                    .get(&p)
-                    .ok_or("Building no longer exists")?;
-                if b.id != id
-                    || b.built_at != self.worlds[w].ticks
-                    || b.input.total() + b.output.total() > 0
-                    || b.fuel > 0
-                {
-                    return Err(
-                        "Cannot undo after simulation or loading. Dismantle instead.".into(),
-                    );
-                }
-                self.command(Demolish { world: w, pos: p })?;
-                self.undo.pop();
-                Ok("Construction undone".into())
-            }
+            Undo => self.undo_construction(),
         }
     }
     /// One deterministic global tick. Observation and global pause are authoritative.
@@ -909,9 +968,9 @@ impl Game {
                     'resource: for r in RESOURCES.into_iter().filter(|&r| b.output.get(r) > 0) {
                         let direction = if b.kind == Kind::Splitter {
                             if let Some(filter) = b.filter {
-                                (b.dir + u8::from(r != filter)) % 4
+                                (b.dir + u8::from(r != filter) * if b.mirrored { 3 } else { 1 }) % 4
                             } else {
-                                (b.dir + b.route) % 4
+                                (b.dir + b.route * if b.mirrored { 3 } else { 1 }) % 4
                             }
                         } else {
                             b.dir
@@ -919,7 +978,7 @@ impl Game {
                         let candidates = [
                             direction,
                             if b.kind == Kind::Splitter && b.filter.is_none() {
-                                (b.dir + 1 - b.route) % 4
+                                (b.dir + (1 - b.route) * if b.mirrored { 3 } else { 1 }) % 4
                             } else {
                                 direction
                             },
@@ -1166,7 +1225,9 @@ impl Game {
             || self.cargo.total() > CARGO_CAPACITY
             || self.shipments.len() > 64
             || self.events.len() > 50
-            || self.undo.len() > 256
+            || self.undo.len() > 128
+            || self.blueprints.len() > 128
+            || self.blueprints.iter().any(|b| b.validate().is_err())
             || self.survey > 1000
             || self.contracts.len() != 3
             || self.contracts.iter().any(|c| {
@@ -1194,6 +1255,12 @@ impl Game {
                 if p >= SIZE * SIZE
                     || b.dir > 3
                     || b.route > 1
+                    || b.priority > 2
+                    || b.routing > 2
+                    || b.limit == 0
+                    || b.limit > 100
+                    || b.interval == 0
+                    || b.interval > 100
                     || b.recipe >= self.recipes.len()
                     || (matches!(b.kind, Kind::Storage | Kind::Conveyor | Kind::Splitter)
                         && b.input.total().saturating_add(b.output.total()) > b.kind.capacity())

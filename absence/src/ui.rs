@@ -1,4 +1,6 @@
+mod engineering;
 use absence::{save, sim::*};
+use engineering::DesignUi;
 use macroquad::prelude::*;
 const W: f32 = 1440.;
 const H: f32 = 900.;
@@ -19,8 +21,11 @@ enum Overlay {
     Cargo,
     New,
     Contracts,
+    Blueprints,
+    Catalog,
 }
 struct App {
+    design: DesignUi,
     game: Game,
     font: Font,
     tool: Option<Kind>,
@@ -278,6 +283,8 @@ impl App {
     fn observe(&mut self, w: Option<usize>) {
         self.cmd(Command::Observe(w));
         self.selected = None;
+        self.design.selection = None;
+        self.design.drag = None;
         self.last_drag = None;
     }
     fn tile(&self) -> Option<usize> {
@@ -345,7 +352,38 @@ impl App {
         if is_key_pressed(KeyCode::T) {
             self.overlay = Overlay::Research;
         }
-        if is_key_pressed(KeyCode::C) {
+        let control = is_key_down(KeyCode::LeftControl) || is_key_down(KeyCode::RightControl);
+        if is_key_pressed(KeyCode::B) {
+            self.overlay = Overlay::Blueprints;
+        }
+        if is_key_pressed(KeyCode::F2) {
+            self.overlay = Overlay::Catalog;
+            self.design.search.clear();
+        }
+        if control && is_key_pressed(KeyCode::C) {
+            self.capture_selection();
+            return;
+        }
+        if control
+            && is_key_pressed(KeyCode::V)
+            && let Some(b) = self.game.blueprints.get(self.design.index).cloned()
+        {
+            self.design.preview = Some(b);
+            self.tool = None;
+            self.design.selection = None;
+        }
+        if is_key_pressed(KeyCode::H)
+            && let Some(ref mut b) = self.design.preview
+        {
+            b.mirror_x();
+        }
+        if is_key_pressed(KeyCode::V)
+            && !control
+            && let Some(ref mut b) = self.design.preview
+        {
+            b.mirror_y();
+        }
+        if is_key_pressed(KeyCode::C) && !control {
             self.overlay = Overlay::Contracts;
         }
         if is_key_pressed(KeyCode::E) {
@@ -353,6 +391,16 @@ impl App {
         }
         if is_key_pressed(KeyCode::G) {
             self.grid = !self.grid;
+        }
+        if is_key_pressed(KeyCode::Delete) && self.design.selection.is_some() {
+            if let Some(w) = self.game.observed {
+                self.cmd(Command::DemolishArea {
+                    world: w,
+                    positions: self.selection_positions(),
+                });
+                self.design.selection = None;
+            }
+            return;
         }
         if is_key_pressed(KeyCode::Delete) || is_key_pressed(KeyCode::X) {
             self.demolish = !self.demolish;
@@ -379,11 +427,22 @@ impl App {
         {
             if is_key_pressed(key) {
                 self.tool = Some(KINDS[i]);
+                self.design.copied = None;
+                self.design.preview = None;
                 self.demolish = false;
             }
         }
         if is_key_pressed(KeyCode::R) {
-            if self.tool.is_some() {
+            if let Some(ref mut b) = self.design.preview {
+                b.rotate();
+            } else if self.design.selection.is_some() {
+                if let Some(w) = self.game.observed {
+                    self.cmd(Command::RotateArea {
+                        world: w,
+                        positions: self.selection_positions(),
+                    });
+                }
+            } else if self.tool.is_some() {
                 self.dir = (self.dir + 1) % 4;
             } else if let (Some(w), Some(p)) = (self.game.observed, self.selected) {
                 self.cmd(Command::Rotate { world: w, pos: p });
@@ -395,9 +454,13 @@ impl App {
         {
             self.tool = Some(b.kind);
             self.dir = b.dir;
+            self.design.copied = Some(absence::blueprint::Settings::capture(b, &self.game));
         }
         if is_mouse_button_pressed(MouseButton::Right) {
             self.tool = None;
+            self.design.preview = None;
+            self.design.selection = None;
+            self.design.armed = false;
             self.demolish = false;
         }
         let dt = get_frame_time().min(0.05);
@@ -420,11 +483,73 @@ impl App {
         }
         self.camera = self.camera.clamp(vec2(5., 5.), vec2(59., 59.));
         if let (Some(w), Some(p)) = (self.game.observed, self.tile()) {
+            if is_mouse_button_pressed(MouseButton::Left)
+                && (self.design.armed
+                    || is_key_down(KeyCode::LeftShift)
+                    || is_key_down(KeyCode::RightShift))
+            {
+                self.design.drag = Some(p);
+                self.design.selection = Some((p, p));
+                self.design.preview = None;
+                self.tool = None;
+                return;
+            }
+            if let Some(start) = self.design.drag {
+                self.design.selection = Some((start, p));
+                if !is_mouse_button_down(MouseButton::Left) {
+                    self.design.drag = None;
+                    self.design.armed = false;
+                }
+                return;
+            }
+            if is_mouse_button_pressed(MouseButton::Left)
+                && let Some(b) = self.design.preview.clone()
+            {
+                self.cmd(Command::PlaceBlueprint {
+                    world: w,
+                    pos: p,
+                    blueprint: b,
+                });
+                return;
+            }
+        }
+        if let (Some(w), Some(p)) = (self.game.observed, self.tile()) {
             if is_mouse_button_pressed(MouseButton::Left) {
                 if self.demolish {
                     self.cmd(Command::Demolish { world: w, pos: p });
                     self.selected = None;
                 } else if let Some(k) = self.tool {
+                    if is_key_down(KeyCode::LeftAlt) || is_key_down(KeyCode::RightAlt) {
+                        self.cmd(Command::Replace {
+                            world: w,
+                            pos: p,
+                            kind: k,
+                        });
+                        return;
+                    }
+                    if let Some(settings) = self.design.copied.clone() {
+                        let b = absence::blueprint::Blueprint {
+                            version: 1,
+                            name: "Copied structure".into(),
+                            description: String::new(),
+                            category: "Clipboard".into(),
+                            width: 1,
+                            height: 1,
+                            entries: vec![absence::blueprint::Entry {
+                                x: 0,
+                                y: 0,
+                                kind: k,
+                                dir: self.dir,
+                                settings,
+                            }],
+                        };
+                        self.cmd(Command::PlaceBlueprint {
+                            world: w,
+                            pos: p,
+                            blueprint: b,
+                        });
+                        return;
+                    }
                     self.cmd(Command::Build {
                         world: w,
                         pos: p,
@@ -433,17 +558,21 @@ impl App {
                     });
                     self.last_drag = Some(p);
                 } else {
+                    self.design.selection = None;
                     self.selected = Some(p);
                 }
             } else if is_mouse_button_down(MouseButton::Left)
-                && self.tool == Some(Kind::Conveyor)
+                && self.tool.is_some()
                 && self.last_drag != Some(p)
             {
                 let start = self.last_drag.unwrap_or(p);
                 let (mut x, mut y) = (start % SIZE, start / SIZE);
                 let (tx, ty) = (p % SIZE, p / SIZE);
                 let mut attempts = 0;
-                while (x, y) != (tx, ty) && attempts < 64 {
+                let mut entries = vec![];
+                let ox = (start % SIZE).min(tx);
+                let oy = (start / SIZE).min(ty);
+                while (x, y) != (tx, ty) && attempts < 128 {
                     if x < tx {
                         x += 1;
                     } else if x > tx {
@@ -455,14 +584,40 @@ impl App {
                     }
                     let q = y * SIZE + x;
                     if !self.game.worlds[w].buildings.contains_key(&q) {
-                        self.cmd(Command::Build {
-                            world: w,
-                            pos: q,
-                            kind: Kind::Conveyor,
+                        entries.push(absence::blueprint::Entry {
+                            x: x - ox,
+                            y: y - oy,
+                            kind: self.tool.unwrap(),
                             dir: self.dir,
+                            settings: self.design.copied.clone().unwrap_or_else(|| {
+                                absence::blueprint::Settings {
+                                    recipe: match self.tool.unwrap() {
+                                        Kind::Furnace => Some("alloy".into()),
+                                        Kind::Assembler => Some("conductors".into()),
+                                        _ => None,
+                                    },
+                                    ..Default::default()
+                                }
+                            }),
                         });
                     }
                     attempts += 1;
+                }
+                if !entries.is_empty() {
+                    let blueprint = absence::blueprint::Blueprint {
+                        version: 1,
+                        name: "Construction segment".into(),
+                        description: String::new(),
+                        category: "Clipboard".into(),
+                        width: (start % SIZE).abs_diff(tx) + 1,
+                        height: (start / SIZE).abs_diff(ty) + 1,
+                        entries,
+                    };
+                    self.cmd(Command::PlaceBlueprint {
+                        world: w,
+                        pos: oy * SIZE + ox,
+                        blueprint,
+                    });
                 }
                 self.last_drag = Some(p);
             }
@@ -907,6 +1062,7 @@ impl App {
                 }
             }
         }
+        self.construction_overlay(origin);
         // Deposit names remain legible when zoomed out.
         for patch in &world.landmarks {
             let (x, y, r) = (patch.x as f32 + 0.5, patch.y as f32 - 3.8, patch.resource);
@@ -1580,6 +1736,8 @@ impl App {
         }
         match self.overlay {
             Overlay::Contracts => self.commission_board(),
+            Overlay::Blueprints => self.blueprint_panel(),
+            Overlay::Catalog => self.catalog_panel(),
             Overlay::Menu => {
                 label(&self.font, "UNIVERSE HELD / MENU OPEN", 250., 148.);
                 text(&self.font, "A moment of stillness.", 250., 199., 30, INK);
@@ -2142,6 +2300,15 @@ pub async fn run(quick: bool, capture: Option<String>) {
     let font =
         load_ttf_font_from_bytes(include_bytes!("../assets/Mono.ttf")).expect("Bundled font");
     let mut a = App {
+        design: DesignUi {
+            file: absence::save::data_dir()
+                .parent()
+                .unwrap()
+                .join("blueprints/module.json")
+                .display()
+                .to_string(),
+            ..Default::default()
+        },
         game: Game::new(7421),
         font,
         tool: None,
