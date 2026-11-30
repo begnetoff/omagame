@@ -18,3 +18,7 @@
 - Full genetics, controllers, thermal/temporal engineering and workspace integration belong to later phases; do not add decorative placeholder mechanics.
 - Never modify system/compositor config, install global dependencies, create background services, publish code or delete user data without explicit user authorization.
 - No sudo is needed to build or play. Use the local toolchain wrapper in this workspace.
+
+- HiDPI: `miniquad::window::screen_size()` is physical; `logical_size()` is exact surface geometry. Macroquad mouse coordinates are logical. Keep UI rendering/hit tests on one invertible `presentation::Viewport` transform.
+- Rasterize text at the final physical size; measurement must use the same raster/compensation. Never resize a low-resolution canvas to fix DPI. UI zoom must not alter framebuffer resolution.
+- Review `vendor/miniquad/PATCHES.md` before upgrading graphics dependencies. `play.sh` watches the vendor directory. Do not alter the user's display configuration for testing; use a disposable compositor as documented in `docs/HIDPI.md`.

@@ -20,7 +20,7 @@ cd omagame/absence
 
 Without Rust, run `./scripts/bootstrap-rust` first to download a project-local toolchain. Nothing is installed globally and no compositor settings are changed. Playing works offline.
 
-**F1** opens the Field Guide. **F2** opens the construction catalog, **B** Blueprints, **P** statistics and **F6** the Lab. **F11** toggles fullscreen.
+**F1** opens the Field Guide. **F2** opens the construction catalog, **B** Blueprints, **P** statistics and **F6** the Lab. **F11** toggles fullscreen. Native Wayland fractional HiDPI and independent 75–200% UI zoom are supported; see [display verification](absence/docs/HIDPI.md).
 
 ## What changes between runs
 

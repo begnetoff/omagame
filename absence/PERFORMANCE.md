@@ -1,5 +1,7 @@
 # Measured performance and validation
 
+Latest: [HiDPI correction measurements](docs/HIDPI.md#performance) supersede the original low-DPI native samples below. The historical baseline is retained for comparison.
+
 Measured on 2026-11-30, Intel Core i5-1335U (12 logical CPUs), Rust 1.100.1, Hyprland 0.56.2 / native Wayland, 1920×1200 physical / 1280×800 logical fullscreen. Values are local samples, not hardware guarantees. No dependencies, system settings or global packages were added for 0.3.0.
 
 ## Native memory, CPU and executable
@@ -71,3 +73,13 @@ GitHub's previous 0.2 `main` CI was green at the audit. The workflow now include
 ## Limits of the evidence
 
 Human enjoyment, optimal strategy, session duration, independently designed factories, hours-long memory/save behavior, maximum-size grids and other GPU/display drivers remain unverified. Per-warehouse history and a complete factory optimizer are not implemented. Resource/energy history is bounded to 361 samples per world; library 128, Blueprint 256 structures, events 50 and undo 128 groups. A 16 MiB save size guard refuses an oversized write before altering an existing save/backup.
+
+## Native HiDPI follow-up
+
+The corrected Wayland client submits 1920×1200 buffers for a 1280×800 logical fullscreen surface at 150%. Previously the application rendered low-DPI buffers which the compositor enlarged. The new app has no additional full-screen intermediate pass during ordinary play.
+
+Latest small-universe native RSS/peak: 93,972 KiB (91.8 MiB), idle CPU 6.2% of one core; four-world demo: 94,628 KiB (92.4 MiB), 6.2%. Executable: 2,297,120 bytes. Compared with the previous 0.3 samples, memory increases about 0.45 MiB, binary size about 3.4%; the higher idle CPU is disclosed while rendering 2.25× as many native pixels. Short samples do not establish sustained frame rate or statistical CPU differences.
+
+Current 4,096-Conveyor samples: 0.112/0.107/0.104 seconds, median 0.107 seconds = 0.0535 ms/tick. Mixed local-grid sample: 0.521 seconds = 0.2605 ms/tick, with zero topology rebuilds. Rules and item-conservation scenarios remain unchanged.
+
+77 tests, strict Clippy, formatting, release build and gameplay scenarios pass. An isolated compositor verified all eight windowed/fullscreen cases at 100/125/150/200% display scaling, exact odd-size rounding, live DPI changes, real mouse hitbox clicks and six independent UI zoom levels with unchanged framebuffer resolution. Thirty-one native-size renderer screens were exported and representative panels inspected. Detailed methodology, native screenshots, scope and reproduction commands are in [HIDPI.md](docs/HIDPI.md).

@@ -1,5 +1,7 @@
 # ABSENCE 0.3.0 — Engineering Freedom report
 
+Follow-up: [native Wayland HiDPI and full-interface zoom](HIDPI.md) supersedes this report's text-only scaling limitation and its earlier low-DPI native memory sample. Historical measurements below remain unchanged.
+
 Implementation and local verification: 2026-11-30. Baseline: clean `main` at `abfa6c1`, version 0.2.0. Work branch: `codex/engineering-freedom`. This is a local implementation, not a published release. No main push, release, user-save modification, system configuration change, global installation or external message was performed.
 
 ## 1. Implemented mechanics

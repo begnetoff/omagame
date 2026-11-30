@@ -14,7 +14,7 @@ A native, offline factory sandbox for Linux. Observation stops a world's time. B
 
 The launcher rebuilds a missing/outdated release. It uses project-local Rust when present, otherwise system Cargo. Without Rust, `./scripts/bootstrap-rust` downloads a project-local toolchain. Building requires network access on a fresh checkout; playing does not. No global installation, compositor changes or background service is needed.
 
-Create a seeded universe or continue one of three slots. **F1** opens the skippable Field Guide. **F11** toggles fullscreen. Menus hold the universe; quitting stops it without offline production. Settings in the menu offer 90/100/110% text size and discovery/commission notifications. Favorites persist in the building catalog.
+Create a seeded universe or continue one of three slots. **F1** opens the skippable Field Guide. **F11** toggles fullscreen; `./play.sh --windowed` starts a resizable window. Wayland fractional HiDPI renders directly at physical resolution; see [HiDPI verification](docs/HIDPI.md). Menus hold the universe; quitting stops it without offline production. Settings offer 75–200% interface zoom, independently of the native framebuffer, plus discovery/commission notifications. Ctrl +/- changes zoom and Ctrl+0 restores fit. At enlarged zoom, edge scrollbars or middle-drag pan the full interface. Favorites persist in the building catalog.
 
 ## Establish the First Signal
 
@@ -95,6 +95,6 @@ python3 scripts/profile-native.py target/release/absence --play-engineering
 
 Renderer checks export 31 actual game screens without writing player saves/settings. Profiling opens a native window for eight seconds with isolated XDG directories. `--play-engineering` opens the verified temporary four-world demonstration; it does not autosave or write a campaign slot. Create/load a campaign to return to ordinary persistence. `--diagnostics` reports paths/backend, `--headless N` runs without a window.
 
-The renderer uses Macroquad/Miniquad with native Wayland and X11 fallback. Existing OpenGL/EGL/display libraries are required; there is no audio dependency, online service or external AI API. See [PERFORMANCE.md](PERFORMANCE.md), [the engineering report](docs/ENGINEERING_FREEDOM_REPORT.md), [architecture](ARCHITECTURE.md), [design](GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md). Human enjoyment, full UI scaling, thermal/temporal systems and long-session hardware behavior remain unverified or deferred as described there.
+The renderer uses Macroquad/Miniquad with native Wayland and X11 fallback. Existing OpenGL/EGL/display libraries are required; there is no audio dependency, online service or external AI API. See [PERFORMANCE.md](PERFORMANCE.md), [the engineering report](docs/ENGINEERING_FREEDOM_REPORT.md), [architecture](ARCHITECTURE.md), [design](GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md). Human enjoyment, responsive layout reflow, thermal/temporal systems and long-session hardware behavior remain unverified or deferred as described there.
 
 Code is MIT licensed. [Absence Mono](assets/FONT.md) retains the [SIL Open Font License](assets/OFL.txt).

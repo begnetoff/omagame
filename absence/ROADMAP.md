@@ -19,7 +19,8 @@
 - [x] P1: Cached spatial grids, Batteries, Switches and power priorities; starter-bus compatibility.
 - [x] P1: Supply, throughput, efficiency, reliability, compactness and multi-source logistics goals.
 - [x] P1: Isolated Lab, test Sources/Sinks, bounded runs and measured A/B comparisons.
-- [x] P1: Catalog favorites/search, events, configurable notifications, three guide pages and text sizing.
+- [x] P1: Catalog favorites/search, events, configurable notifications and three guide pages.
+- [x] HiDPI follow-up: native fractional Wayland buffers, physical font rasterization, resizing/mode/DPI handling and 75–200% interface zoom with scrolling.
 - [x] Automated A/B/C strategies, conservation/save tests, native visual checks and measured performance comparison.
 - [ ] Human playtests of independent designs, pacing and replayability.
 - [ ] Push/release approval. Work remains on `codex/engineering-freedom`; no release has been published.
@@ -35,7 +36,7 @@
 
 1. Observe human construction sessions first; tune ingredient costs, surveys and the route from First Signal to new worlds using actual feedback.
 2. Add a guided Lab comparison and better per-warehouse/transport charts if players cannot diagnose their own designs.
-3. Validate UI at text sizes/resolutions beyond the checked layouts; expand text sizing into full UI scaling, remapping and accessibility.
+3. Validate UI at text sizes/resolutions beyond the checked layouts; add responsive panel reflow, remapping and further accessibility.
 4. Profile large mixed campaign saves for hours, including topology edits, history/save memory and rendering on other drivers.
 5. Introduce one conserved thermal prototype in the Lab before connecting it to campaign recipes; temporal boundaries follow only after heat and energy accounting are proven.
 

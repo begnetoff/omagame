@@ -53,4 +53,12 @@ Envelope version 3 reads versions 1–3. Migration preserves the first two maps,
 
 The App holds the campaign separately while Lab runs. Only the Blueprint library returns. Test Sources/Sinks are Lab-only and excluded from capture, footprint and construction cost. Lab cannot be saved as a campaign. Bounded experiments release observation, run at most 100 ticks per UI frame, allow interruption, then observe the resulting snapshot. A/B results are explicit copies of measured runs, not automatic predictions.
 
-Preferences are app-local JSON under `$XDG_CONFIG_HOME/absence/settings.json`. They contain text size, notifications and catalog favorites; they do not alter campaign economics. No system/compositor configuration, background service, external AI API or WebView is used.
+Preferences are app-local JSON under `$XDG_CONFIG_HOME/absence/settings.json`. They contain whole-interface zoom, notifications and catalog favorites; they do not alter campaign economics. No system/compositor configuration, background service, external AI API or WebView is used.
+
+## Physical framebuffer and UI coordinates
+
+Wayland negotiates a per-surface fractional scale; logical toplevel dimensions and rounded EGL buffer pixels are separate. The vendored Miniquad 0.4.11 patch binds fractional-scale/viewporter and emits DPI-only resizes, with entered-output integer fallback. Production draws directly into the native framebuffer. Renderer exports allocate their targets at that current framebuffer size, never at the 1440×900 design canvas size.
+
+`presentation::Viewport` maps the aspect-preserving design canvas to physical pixels, including independent 75–200% UI zoom and bounded panning. Mouse input converts from Macroquad logical coordinates through DPI and the exact inverse viewport. Text measurement/drawing share a camera-aware raster size and compensation, giving one atlas texel per physical pixel. Axis-aligned strokes and rectangle edges snap to framebuffer pixels. Circle/ellipse tessellation follows physical radius. No sharpening shader, compositor override or fixed-resolution upscaling is used.
+
+At enlarged zoom, native edge scrollbars keep all controls reachable; this is canvas scrolling, not automatic panel reflow. Ctrl+0 restores fit. The old `text_scale` preference migrates through a serde alias into `ui_scale`; simulation saves do not change. See `docs/HIDPI.md` for exact mode/DPI/input checks and resource measurements.

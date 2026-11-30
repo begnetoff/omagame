@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 HiDPI correction — 2026-11-30 (local, unpublished)
+
+- Native Wayland fractional-scale/viewporter negotiation, physical EGL buffers, exact logical dimensions and entered-output integer fallback.
+- Live DPI, resize and fullscreen restoration; cursor coordinates retain their surface-local position.
+- Camera-aware physical font rasterization/measurement, pixel-aligned grid/edges and adaptive geometric tessellation.
+- Independent 75–200% full interface zoom, edge scrollbars, middle-drag and Ctrl +/- / Ctrl+0 controls.
+- Native-size renderer exports, temporary display diagnostics, geometry tests and isolated Hyprland mode/scale/click checks.
+- A pinned source patch for Miniquad 0.4.11; no compositor configuration changes or sharpening filters.
+
 ## 0.3.0 — 2026-11-30 (local implementation; not published)
 
 - Configuration-only Blueprint library, validated JSON import/export, transforms and five tutorial modules.
