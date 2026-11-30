@@ -1,49 +1,56 @@
 # Architecture
 
-One small Rust package keeps the first iteration comprehensible. The library contains simulation, declarative recipe loading and save handling. The binary contains the native UI and headless CLI. This split lets the rules execute without opening a display.
+ABSENCE remains one native Rust package. The library owns deterministic simulation and persistence; the Macroquad binary owns input, presentation and fixed-timestep scheduling. No dependencies were added for 0.3.0.
 
-- `src/sim.rs`: integer inventories, layered world data, stable building IDs, command validation, deterministic ticks, discovery and shipment reservations.
-- `src/worldgen.rs`: seeded world conditions, separated resource patches and guaranteed starter deposits.
-- `src/campaign.rs`: deterministic requests, partial consignment progress and survey progression.
-- `src/content.rs`: bundled JSON recipes and structural validation.
-- `src/save.rs`: XDG paths, versioned/checksummed envelopes, validation, atomic writes, backup recovery.
-- `src/ui.rs`: Macroquad geometry, input, interface state, fixed-timestep scheduling and render checks.
-- `src/cli.rs`: headless operation, end-to-end scenario, environment diagnostics and benchmark.
+| Module | Responsibility |
+| --- | --- |
+| `sim` | Typed resources/buildings, validated commands, integer ticks, ordered transfers, identity-based Portal reservations |
+| `worldgen` | Four seeded maps, saved environmental profiles, guaranteed deposits and Fracture rifts |
+| `blueprint` | Configuration-only capture, strict JSON schema, transforms, bounded library and tutorial modules |
+| `construction` | Atomic draft/commit batches, safe refunds, compatible replacement, configuration and grouped undo |
+| `logistics` | Finite Underground Conveyor pairing, filters, mirrored and priority Splitter destinations |
+| `power` | Cached pole components/coverage, deterministic priority dispatch, finite fuel and battery accounting |
+| `statistics` | Cumulative resource/energy ledgers, bounded history and local/global-clock reports |
+| `technology` / `campaign` | Independent discovery branches, consignment and measured engineering verification |
+| `lab` | Isolated free construction and bounded experiments; campaign saves refuse Lab state |
+| `content` / `save` | Validated declarative recipes; versioned checksum, migration, atomic write and backup recovery |
+| `ui/*` | Library/catalog/configuration, universe, metrics, commissions, laboratory, guide and preferences panels |
+| `cli/engineering` | Reproducible campaign strategies, temporary native demonstration and local-grid stress workload |
 
-## Deterministic tick order
+## Tick and observation boundary
 
-1. Return immediately if globally paused.
-2. Increment global time; identify unobserved worlds.
-3. Deliver ready shipments only into active receiving worlds with reserved buffer room.
-4. For each active world in index order, increment local time.
-5. Stage passive buffers, then resolve directional transfers every 5 local ticks in tile order. Each source moves at most one item per interval.
-6. Determine feasible machine work and power demand from input/output capacity.
-7. Allocate integer power in tile order; advance paid extraction and manufacturing work.
-8. Charge Generator fuel reserves for actual allocated power. Solar power is used first. No uncovered demand means no fuel use.
-9. Every 10 active local ticks, reserve and send portal shipments in stable world/tile order.
+Pause returns before any tick. Global time advances once; only unlocked, unobserved worlds are active. Ready shipments enter active destinations with reserved capacity. An active world then records its initial history baseline, increments local time, refreshes dirty layout metrics, stages bounded buffers, resolves snapshot transfers, determines feasible demands and dispatches power. Paid extraction and recipe work follows. Portals send every ten local ticks (five in Fracture). Actual commissions are verified, then every hundred active local ticks a history sample is recorded.
 
-Maps use separate terrain, deposit and structure layers. Buildings live in ordered maps; no simulation rule depends on HashMap order, rendering, wall clock or floating-point arithmetic. The renderer reads model state and issues commands for edits.
+Buildings use `BTreeMap` tile order. All economic quantities and time are integers. Rendering, floating point and wall clock never determine simulation outcomes. Commands may edit the observed world; `tick` may not. Passive overview/statistics never switch observation. Modal panels hold the global scheduler, discard accumulated time and identify held/frozen states.
 
-## Portal safety
+## Atomic construction and conservation
 
-A shipment contains its target world's index, tile and stable building ID. Sending reserves the target's output capacity, including existing in-flight items. Observed worlds receive no mutation. Demolition refuses a target with reserved shipments, preventing orphaned cargo. Both input/output buffers and all reservations are saved.
+Batch placement validates a cloned draft through the same Build/Configure commands as individual placement. The game commits the draft only after every entry succeeds. This costs a bounded copy per editing action (256 entries maximum), never per simulation tick. Demolition and selected-output rotation use the same all-or-none approach. Undo records at most 128 groups and refuses once a placed building has simulated or received stock/fuel/energy. Replacement supports Conveyor/Splitter/Storage and preserves stock if the destination buffer can hold it.
 
-## Persistence and content
+Blueprints contain relative positions, kind, direction, stable recipe ID, filter, routing, priority, enable state, input limit, dispatch interval and reflection. They contain no items, fuel, energy, production progress, statistics or live Portal target. Reflections transform both geometry and Splitter secondary direction. The library holds at most 128 entries; imports are limited to 256 KiB, 256 unique in-bounds entries and known typed enum values. Actual placement also validates technology, world compatibility, terrain, costs and ingredient capacity.
 
-The save includes recipe definitions, so a save does not silently change economics when the bundled content changes. Recipe references are indices into this saved definition list. The format is version 2. Version 1 migrates without changing existing maps or factory stock; legacy world speeds remain intact. Missing new recipe definitions are appended while keeping old recipe indices. Unknown future versions are rejected clearly.
+Recipe changes refund incompatible/excess inputs before committing; insufficient cargo room rejects the whole change. Manufacturing input admission reserves recipe-proportional batch quotas. Stored mixed output chooses a resource its destination can accept. Physical shared buffers include both stages for Storage, Conveyors, Splitters and tunnel endpoints.
 
-The JSON loader permits adding valid recipes, but resources and building kinds are typed enums in this iteration. Full content packs and mod dependency management are deferred. No arbitrary scripts or native mod code execute.
+## Power and runtime caches
 
-## Platform boundary
+Every existing world retains its starter bus. Power Engineering exposes an explicit per-world conversion to spatial grids, which can also be reverted. Enabled Poles and Switches connect within Manhattan distance six; sources/consumers attach to the nearest enabled pole within three (distance, then tile breaks ties). Switch disable splits components. Consumers receive High, Normal, Low priority, with tile order for ties.
 
-The application chooses native Wayland with X11 fallback. It never reads ordinary application windows as game entities, alters Hyprland configuration, starts at login or installs a daemon. Workspace integration is a later opt-in adapter. Existing Hyprland 0.56.2 and system graphics libraries were inspected without changes.
+Topology rebuilds only after relevant construction/removal, switch/pole enable changes or grid-mode changes. Runtime component membership, coverage, edges, reusable work lists and footprint caches are excluded from saves. Loading reconstructs them on the next active tick. Rendering reports the last active tick instead of mutating a frozen world's cache.
 
-## Allocation and rendering costs
+Solar supplies work first, then finite Generator reserves, then Batteries. Surplus Solar charges at most 10 energy per Battery per tick, capacity 1,000. Optional fuel charging draws actual Generator energy. A discharging Battery cannot charge in the same tick. Sources, charging and consumer work have distinct accounting; discharge is not newly generated energy. Blueprint capture and undo cannot duplicate stored energy.
 
-World work lists and the universe portal list reuse Vec allocations. Active-world flags use a fixed array; arrivals retain their existing storage. Demands retain tile order without rebuilding a BTreeMap each tick. Runtime buffers are excluded from saves and reconstructed naturally. Power sources are counted during the machine-status pass. The renderer iterates visible tile ranges rather than scanning the entire map.
+## Statistics and commissions
 
-The bundled English/Latin font subset removes thousands of unused icon glyphs. Font rasterization remains native. Original OFL notices are preserved and the derivative font has its own name.
+Resource production, recipe/fuel/consignment consumption and Portal imports/exports are counted at the event that changes stock. Shipments record their source when known; pre-v3 transit has unknown source and is never retroactively attributed. Manufacturing cycle energy is retained until completion, then credited to its outputs, preventing a partial-cycle reset from evading efficiency budgets.
 
-## Input admission and mixed buffers
+Each open world retains at most 361 ten-second samples (one hour). World rates use active local ticks; universe rates use global ticks. Totals remain cumulative after old samples expire. Migrated historical production is not presented as recent flow when no history exists. Stock is a current snapshot; universe stock includes cargo, while transit remains separate.
 
-Production inputs reserve whole recipe batches across the 24-item input buffer, in ingredient proportions. Manual loading and automatic transport share the same admission rule. Stored output selects a material the next structure can actually accept, so a blocked surplus ingredient does not hide another required ingredient. Previously saved surplus stock is preserved and can be collected normally.
+Automatic trials record serialized checkpoints and verify real future production, energy, footprint, uninterrupted windows or distinct import senders. Observation never advances them. Supply requests consume submitted stock once. Completed goals emit one event, grant no materials and have no real-time deadline.
+
+## Saves and laboratory isolation
+
+Envelope version 3 reads versions 1–3. Migration preserves the first two maps, factories, stable recipe indices, inventory, local time and in-flight stock. Missing recipes append by stable ID; the two new worlds append locked; legacy undo triples convert to bounded groups. New fields have conservative defaults. Unknown future versions, malformed indices and invalid bounds are rejected before simulation. Successful save keeps the previous valid bytes as `.bak`.
+
+The App holds the campaign separately while Lab runs. Only the Blueprint library returns. Test Sources/Sinks are Lab-only and excluded from capture, footprint and construction cost. Lab cannot be saved as a campaign. Bounded experiments release observation, run at most 100 ticks per UI frame, allow interruption, then observe the resulting snapshot. A/B results are explicit copies of measured runs, not automatic predictions.
+
+Preferences are app-local JSON under `$XDG_CONFIG_HOME/absence/settings.json`. They contain text size, notifications and catalog favorites; they do not alter campaign economics. No system/compositor configuration, background service, external AI API or WebView is used.

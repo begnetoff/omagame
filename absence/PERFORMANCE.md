@@ -1,38 +1,49 @@
 # Measured performance and validation
 
-Measured on 2026-11-30 on an Intel Core i5-1335U (12 logical CPUs), Rust 1.100.1, Hyprland 0.56.2 / Wayland, 1920×1200 physical / 1280×800 logical fullscreen. These are local samples, not hardware guarantees.
+Measured on 2026-11-30, Intel Core i5-1335U (12 logical CPUs), Rust 1.100.1, Hyprland 0.56.2 / native Wayland, 1920×1200 physical / 1280×800 logical fullscreen. Values are local samples, not hardware guarantees. No dependencies, system settings or global packages were added for 0.3.0.
 
-## Native memory and executable size
+## Native memory, CPU and executable
 
-| Measurement | First playable 0.1 | Updated 0.2 |
-| --- | --- | --- |
-| Fullscreen small-universe RSS | 148,520–148,744 KiB | 92,676 KiB |
-| RSS in MiB | 145.0–145.3 | 90.5 |
-| Sampled peak RSS | 148,744 KiB | 92,676 KiB |
-| Idle CPU, percent of one core | 5.4% | 5.6% |
-| Stripped executable | 4,162,448 bytes | 1,712,800 bytes |
-| Bundled font | 2,571,596 bytes | 77,748 bytes |
+| Measurement | 0.1 baseline | 0.2.0 | 0.3.0 |
+| --- | --- | --- | --- |
+| Small-universe RSS | 148,520–148,744 KiB | 92,676 KiB | 93,508 KiB |
+| RSS in MiB | 145.0–145.3 | 90.5 | 91.3 |
+| Sampled peak RSS | 148,744 KiB | 92,676 KiB | 93,508 KiB |
+| Idle CPU, % of one logical core | 5.4% | 5.6% | 4.6% |
+| Stripped release executable | 4,162,448 bytes | 1,712,800 bytes | 2,220,864 bytes |
+| Bundled font | 2,571,596 bytes | 77,748 bytes | 77,748 bytes |
 
-RSS fell approximately **38%**, and executable size fell approximately **59%**. The largest demonstrated memory improvement came from removing thousands of unused font glyphs. Private anonymous memory in an isolated font-only comparison fell from 78,444 to 25,044 KiB. The derivative font is named Absence Mono and preserves original copyright/OFL notices.
+The 0.3 small-universe sample is approximately 0.9% larger in RSS than 0.2. Executable growth is approximately 30%; it remains about 2.12 MiB. These are regressions in footprint as functionality expands, not optimization wins. The short idle CPU samples do not establish a meaningful speed change. The project still uses the reduced native font and visible tile culling.
 
-This small-universe sample now meets the desired <100 MiB RSS and <20 MiB executable goals. It does not guarantee those limits for all drivers, long sessions or large factories. The CPU samples do **not** demonstrate a reduction in idle CPU. Sustained 60 FPS across typical laptops is still unverified.
+A separate four-world campaign demonstration (the actual distributed-production scenario, not the stress fixture) measured **94,536 KiB / 92.3 MiB RSS and peak**, **6.0% of one core idle CPU**. It includes unlocked maps, factories, completed discovery, transit history and passive overview. It does not represent a maximum-size or hours-long campaign. No sustained 60 FPS or all-driver compatibility claim has been measured.
 
-Both versions were sampled after startup; the current profiling script settles for 3 seconds and measures idle CPU over 5 more seconds. Its process uses a temporary XDG save directory. Idle rendering sleeps 75 ms per frame after two seconds without input; simulation retains its separate 10 TPS accumulator.
+`profile-native.py` waits three seconds, samples CPU for five seconds, reads `/proc` RSS/HWM, then terminates only its child. Save/settings XDG directories are temporary. Native windows were sampled separately from renderer exports; an earlier overlapping-window CPU sample was discarded as a controlled-comparison result. The idle renderer still sleeps 75 ms after two seconds without input while a separate accumulator maintains 10 TPS. Hybrid idle throttling is retained; fully event-driven rendering is not implemented.
 
-## Deterministic simulation workload
+## Original deterministic workload
 
-4,096 Conveyor structures, two worlds, 2,000 global ticks, identical item-conservation assertion:
+4,096 Conveyors, two open worlds, 2,000 global ticks, same item-conservation assertion:
 
 | Release | Three elapsed samples | Median | Mean tick from median |
 | --- | --- | --- | --- |
-| Baseline simulation | 0.107 / 0.094 / 0.098 seconds | 0.098 s | 0.049 ms |
-| Updated simulation | 0.104 / 0.108 / 0.108 seconds | 0.108 s | 0.054 ms |
+| 0.2.0 recorded baseline | 0.104 / 0.108 / 0.108 s | 0.108 s | 0.054 ms |
+| 0.3.0 first measured set | 0.110 / 0.109 / 0.111 s | 0.110 s | 0.055 ms |
+| 0.3.0 repeat set | 0.113 / 0.109 / 0.109 s | 0.109 s | 0.0545 ms |
 
-The ranges overlap. This short workload does **not** establish a simulation speedup; the median is slightly higher after adding routing/profile and input-admission checks. A tick remains well below the 100 ms budget for 10 TPS on this machine. Item conservation passed in every run.
+Conservation passed in every run. The first set is about 1.9% slower at the median; the repeat is about 0.9% slower. These short measurements have overlapping ranges and do not demonstrate an improvement. The tick remains far below the 100 ms budget on this machine.
 
-The update reuses movement/demand/portal work lists, removes the per-tick active-world allocation, retains arrival storage, counts power sources during the status pass and skips fuel scans when Solar covers demand. These reduce allocation churn but do not warrant an unmeasured speed claim. Tile iteration now culls the map range before drawing.
+Conveyors are excluded from energy-network membership. Runtime movement/demand lists remain reusable; history records stock every 100 local ticks rather than scanning every structure for every graph frame. Footprint is cached by layout revision. Locked/observed worlds do no simulation or history work.
 
-## Verification
+## New-system workload
+
+`--benchmark-engineering` creates an explicitly artificial Lab fixture: **1,519 structures, four active worlds, 217 independent grids**, live Sources/Sinks, Furnaces, Solar, Batteries, statistics and backpressure. Fracture cells intersecting rifts are skipped. After 100 warm-up ticks, it measures 2,000 ticks:
+
+| Samples | Median | Mean tick | Topology rebuilds during measurement |
+| --- | --- | --- | --- |
+| 0.543 / 0.538 / 0.541 s | 0.541 s | 0.2705 ms | 0 |
+
+This verifies the cache on a mixed workload. It has no equivalent 0.2 local-grid baseline, so comparing it directly to the conveyor benchmark would be misleading. Initial topology edits/rebuilds and native rendering are outside this timing. Rebuild uses a simple deterministic component search; optimize it only if real editing profiles justify the complexity.
+
+## Reproduce
 
 ```bash
 ./scripts/cargo fmt --check
@@ -40,27 +51,23 @@ The update reuses movement/demand/portal work lists, removes the per-tick active
 ./scripts/cargo test --locked
 ./scripts/cargo build --release --locked
 ./target/release/absence --verify-scenario
+./target/release/absence --verify-engineering
 ./target/release/absence --benchmark
+./target/release/absence --benchmark-engineering
 ./target/release/absence --headless 1000
-./target/release/absence --render-check "$PWD/artifacts/ui-v2"
-python scripts/profile-native.py
+./target/release/absence --render-check "$PWD/artifacts/ui-v3"
+python3 scripts/profile-native.py
+python3 scripts/profile-native.py target/release/absence --play-engineering
 ```
 
-**36 tests pass**: the original 20 rule/save tests plus 16 replayability/migration checks. These cover observation freeze, switching without resource generation, backpressure, finite power, conservation, bounded transfers, portal reservations/transit, safe undo/demolition, backup recovery, deterministic execution, fair and filtered Splitters, proportional ingredient admission, mixed-buffer throughput under oversupply, Solar fuel substitution, alternate recipes, real consignment consumption, partial batches, survey progression and version 1 migration.
+**75 automated tests pass**, versus 36 in 0.2: 20 original simulation/save tests, 16 original replayability tests and 39 construction/logistics/power/world/history/Lab/commission/migration checks. A 200-seed baseline property sweep remains; an additional 64-seed sweep checks all four maps, required deposits, clear starter terrain and extra Crystal. No property-testing dependency was added.
 
-A 200-seed check verifies deterministic maps, all required starting resources, separated patches, varied geography, all four conditions and varied commissions. A deterministic exhaustive placement fallback protects required resource availability beyond random attempts.
+The original First Signal scenario remains unchanged: **93 Origin Alloy, 78 Foundry Alloy, five industrial Circuits, 82 deliveries**, with identical saved/uninterrupted continuation. A/B/C engineering strategies pass from starting cargo through ordinary commands. Scenario D is not implemented/run because thermal and local temporal systems are deferred. Details are in [the report](docs/ENGINEERING_FREEDOM_REPORT.md).
 
-The first-epoch scenario uses validated player commands from ordinary starting cargo. Origin has a horizontal chain and Foundry a vertical one. The current seed 7421 result after a save/load roundtrip and another 200 ticks:
+The actual renderer exports 31 frames. Representative title, original/new panels, Blueprint preview, four-world overview, statistics, guide, power grids, Lab and A/B comparison were visually inspected. Text sizing at 110% was checked on the settings screen; a complete resolution/text-size matrix and manual pointer/drag playtest remain undone. Published screenshots are real exports in [docs/images](docs/images).
 
-- Origin Alloy: 93.
-- Foundry Alloy: 78.
-- Circuits fabricated: 5.
-- Portal deliveries: 82.
-- First Signal: passed.
-- Saved and uninterrupted continuations: byte-identical serialized state.
+GitHub's previous 0.2 `main` CI was green at the audit. The workflow now includes the new engineering strategies, and its equivalent checks pass locally. This branch has not been pushed, so a hosted 0.3 CI run has not occurred.
 
-The native renderer exported 14 screens, including new commissions, Solar and Splitter inspectors. Representative screens were visually checked for layout and text. Its Solar/Splitter fixture builds with recovered production stock and player commands, rather than injecting free structures. Rendering and native profiling are isolated from player save slots. GitHub CI runs format, lint, tests, release compilation and the engineering scenario.
+## Limits of the evidence
 
-## Remaining work
-
-Human enjoyment, session duration, independently designed layouts, commission pacing, sustained frame rate, long-session memory and other graphics drivers remain unverified. The benchmark stresses Conveyors, not every future system. Profile real late-game factories before adding parallelism or more architectural complexity.
+Human enjoyment, optimal strategy, session duration, independently designed factories, hours-long memory/save behavior, maximum-size grids and other GPU/display drivers remain unverified. Per-warehouse history and a complete factory optimizer are not implemented. Resource/energy history is bounded to 361 samples per world; library 128, Blueprint 256 structures, events 50 and undo 128 groups. A 16 MiB save size guard refuses an oversized write before altering an existing save/backup.

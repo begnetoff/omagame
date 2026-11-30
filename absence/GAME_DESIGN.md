@@ -1,37 +1,48 @@
-# Game design
+# Game design: Engineering Freedom
 
-## The core rule
+Direct observation arrests a world's time. Building happens in stillness; production requires looking away. Switching attention alone creates no time, items or energy. Passive telemetry shows aggregate history while all open worlds can run. Menus and quitting stop simulation without catch-up rewards.
 
-Direct observation arrests local time. An observed world accepts validated planning and construction commands, but its machines, deposits, inventories and local clock do not change from simulation. Switching attention alone never creates ticks or resources. Passive telemetry reports aggregate values without directly observing the map.
+## A gradual industrial universe
 
-## First epoch
+Origin and a seed-dependent Foundry start open. Establish extraction, power and a bounded material chain, produce Alloy, discover Electronics, make Circuits and discover Interconnection. Producing five Alloy in each starting world and delivering twenty items by Portal establishes First Signal. This goal remains valid after opening more worlds.
 
-Two seeded 64×64 worlds are available from the beginning. Origin has ordinary smelting. Foundry receives a seeded condition that changes Furnace progress, Solar output, resource richness and portal latency. Its heat is narrative context in this iteration; there is no heat simulation yet.
+Logistics and Power are independent branches after Electronics. Precision Industry opens Cryosphere after twelve industrial Circuits. Fracture Research opens Fracture after forty real deliveries; it does not require Precision. The player chooses the order and may keep using the starter bus instead of spatial grids.
 
-The player builds extraction, power and material flow, leaves to activate it, discovers Electronics through industrial production, fabricates Circuits and discovers Interconnection. The first engineering goal requires 5 industrial Alloy in each world and 20 actual portal deliveries. It is not a game-over condition; the universe remains a sandbox afterward.
+| World | Engineering reason to use it |
+| --- | --- |
+| Origin | Predictable ordinary smelting and 3–5 Solar power; planning/recovery base |
+| Foundry | One of four saved conditions, trading smelting, richness, starlight and Portal delay |
+| Cryosphere | Extra Crystal, 150% richness, weak Solar, half-speed Furnace work; crystal-efficient specialized Circuits |
+| Fracture | Extra Crystal, 200% richness, impassable rifts, five-tick sending cadence/transit and a fast, power-hungry Circuit alternative |
 
-## Economy and logistics
+Cryosphere's cold is a fixed environment rule. There is no heat field, cooling device or local temporal regulator in 0.3.0. Foundry can draw ore from other worlds, but active cooling support is deferred.
 
-Ferrite, Silicate, Carbon and Crystal have finite deterministic deposits. The first three support the first-epoch economy. Crystal can replace part of the Conductor demand in the alternative Circuit recipe.
+## Think in modules
 
-Alloy, Conductors and Circuits form the manufacturing chain. The shared observer cargo holds 160 items. Manual loading and collection move at most 10 items per command. Manual extraction and crafting are recovery tools with real material costs. Automated portals use local power, a filter, a specific target identity, limited buffers, shipment reservations and a transit delay.
+Shift-drag selects a region. Capturing a Blueprint copies structure configuration only. Rotation/reflection let modules adapt to geography; cost/occupied tiles are visible before an atomic placement. Portal destinations must be deliberately linked after placement. Five editable tutorial modules provide starting points rather than automatically solving a factory.
 
-Every machine has separate input and output buffers. Outputs travel through an adjacent tile in the configured direction. Storage and Conveyors stage input into output; Furnace and Assembler outputs only contain recipe products. Portal arrivals enter the receiving output buffer to avoid automatic send-back loops.
+Selected demolition, output rotation, copied settings, compatible replacement and grouped undo reduce repetitive editing. Batch editing is finite and checked. A failed placement does not partially build or charge. Live rigid rotation of an existing factory is not provided; transform a captured Blueprint and place it instead.
 
-The starter power grid is world-wide. Deterministic tile order gives earlier coordinates power first during shortages. Independent networks and configurable power priorities are deferred.
+## Choices that interact
 
-## Player feedback
+Finite underground endpoints cross surface routes without hidden unlimited storage. Splitters can balance, filter or prefer a route with fallback. Limits and dispatch intervals turn existing buffers into deliberate loaders; separate redundant Loader/Unloader buildings are unnecessary.
 
-The map communicates geometry and direction. The inspector shows current buffers and the reason the machine stopped during its last active tick. Aggregate power, production and transit remain visible for unobserved worlds. English is mandatory for UI, resource and machine names, recipes, tutorials, goals, warnings and diagnostics.
+Independent grids localize failure. Batteries shift actual surplus energy across time; priorities choose which machines keep working during shortages. Switches isolate a section. Sources and consumers outside coverage remain unpowered, with an explicit starter-bus fallback for existing saves and simpler designs.
 
-A dark geometric interface, distinct building silhouettes, resource abbreviations and text statuses keep information readable without relying only on color. No heavy textures, 3D, external AI APIs, FOMO or online dependency are used.
+Carbothermal smelting trades Carbon and higher instantaneous demand for ore efficiency. Crystal imprinting saves Conductors. Cryogenic fabrication saves Crystal/energy per Circuit but requires its destination world and branch. Resonant assembly uses local Crystal/Silicate with high power rather than imported Conductors. These alternatives create supply and location decisions without inventing extra raw resources.
 
-## Version 0.2: reasons to build differently
+## Understand and verify
 
-Seeded deposit placement changes transport geometry while retaining a guaranteed starter Ferrite patch. The second world's condition combines smelting progress, Solar output, richness and transit delay. These are independent tradeoffs: a faster Furnace is less useful when ore or logistics cannot keep up.
+The inspector reports the last active status, input deficits, output occupancy, progress, power and utilization. Statistics show real resource flows, energy, bounded history and local/global-rate denominators. J finds a currently constrained machine; it is a deterministic heuristic, not a whole-factory optimization solver. Flow and wiring overlays expose actual connections. Frozen status is shown independently of the last machine failure.
 
-Solar arrays create a renewable alternative after Electronics. Splitters balance parallel consumers or separate a chosen material through explicit filters. Alternate Furnace and Assembler recipes turn Carbon and Crystal into industrial choices rather than decorative deposits.
+First Signal opens optional engineering trials: sustained output, manufacturing-energy budget, reliable windows, compact footprint and imports from multiple worlds. Survey consignments still consume stock; later surveys mix measured goals with supply requests. Verification grants a survey mark once, with no material windfall, deadline, daily task or retention loop. Deposits remain finite; surveys are not a promise of infinite ore.
 
-The First Signal opens survey commissions. These request real manufactured goods in specified worlds, accept partial consignments from observed Storage or Portal buffers, and permanently consume the submitted stock. No artificial material reward is granted. Completing a survey opens another seeded set of requests, encouraging further capacity, routing and specialization. Deposits remain finite; a new seed offers another geography and condition combination.
+## Experiment, then transfer knowledge
 
-The first epoch still needs human playtests. Automated reachability and conservation checks cannot prove that its pacing is enjoyable for a 20–40 minute session.
+The isolated Lab provides all branches, free construction and explicit external Sources/Sinks. Bounded runs release observation and return to a frozen snapshot. Compare measured A/B output, consumption, energy, construction cost and footprint. Only Blueprint designs return to the campaign. Lab stocks, elapsed time, technology and energy cannot be smuggled back.
+
+The English Field Guide has three short pages. Catalog search/categories/favorites, contextual building descriptions, event history, notification settings and 90–110% text sizing support discovery without a forced tutorial or long dialogues. A dark geometric renderer uses shape, text and resource color together.
+
+## Evidence and remaining design work
+
+Command scenarios establish reachable technologies, ordinary-start economy, Blueprint recovery, distributed Circuit production and renewable grid isolation. They are deterministic checks, not proof of enjoyment. Human experiments with independently designed layouts, commission pacing, finite-ore longevity and long sessions remain necessary. No 20–40 minute duration or maximum replayability claim has been validated.

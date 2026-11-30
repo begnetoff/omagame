@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0 — 2026-11-30 (local implementation; not published)
+
+- Configuration-only Blueprint library, validated JSON import/export, transforms and five tutorial modules.
+- Atomic batch construction/demolition, grouped undo, settings copy and compatible logistics replacement.
+- Finite Underground Conveyors, reflected/priority routing, filters, limits and dispatch intervals.
+- Cryosphere/Fracture discovery, extra Crystal deposits, rifts and world-specific Circuit recipes.
+- Bounded production/consumption/energy/transport history, local/global rates, overlays and machine diagnostics.
+- Cached independent grids, Batteries, Switches and deterministic consumer priorities; legacy starter buses preserved.
+- Six commission types with real serialized verification and no material reward loop.
+- Isolated Engineering Lab with test boundaries, bounded/interruption-safe runs and measured A/B comparison.
+- English catalog/search/favorites, event history, notification preferences, text sizing and expanded Field Guide.
+- Format 3 migration from versions 1/2, preserving factories, transit, original recipe indices and previous valid backups.
+- Three ordinary-start strategy scenarios, mixed-grid benchmark, 31 renderer frames and updated profiling/CI.
+- Thermal simulation, active cooling and local temporal regulators are deferred; no placeholder controls are provided.
+
 ## 0.2.0 — 2026-11-30
 
 - Seeded resource locations and four second-world conditions with distinct smelting, Solar, richness and transit tradeoffs.
