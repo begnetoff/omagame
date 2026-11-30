@@ -43,3 +43,7 @@ The application chooses native Wayland with X11 fallback. It never reads ordinar
 World work lists and the universe portal list reuse Vec allocations. Active-world flags use a fixed array; arrivals retain their existing storage. Demands retain tile order without rebuilding a BTreeMap each tick. Runtime buffers are excluded from saves and reconstructed naturally. Power sources are counted during the machine-status pass. The renderer iterates visible tile ranges rather than scanning the entire map.
 
 The bundled English/Latin font subset removes thousands of unused icon glyphs. Font rasterization remains native. Original OFL notices are preserved and the derivative font has its own name.
+
+## Input admission and mixed buffers
+
+Production inputs reserve whole recipe batches across the 24-item input buffer, in ingredient proportions. Manual loading and automatic transport share the same admission rule. Stored output selects a material the next structure can actually accept, so a blocked surplus ingredient does not hide another required ingredient. Previously saved surplus stock is preserved and can be collected normally.

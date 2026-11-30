@@ -424,3 +424,64 @@ fn portal_latency_follows_sending_world_conditions() {
     g.tick();
     assert_eq!(g.delivered, 1);
 }
+#[test]
+fn input_reservations_leave_room_for_every_recipe_ingredient() {
+    let mut g = Game::new(3);
+    build(&mut g, 0, 100, Kind::Assembler, 0);
+    g.cargo.add(Resource::Silicate, 20);
+    g.command(Command::Load {
+        world: 0,
+        pos: 100,
+        resource: Resource::Silicate,
+    })
+    .unwrap();
+    g.command(Command::Load {
+        world: 0,
+        pos: 100,
+        resource: Resource::Silicate,
+    })
+    .unwrap();
+    let b = &g.worlds[0].buildings[&100];
+    assert_eq!(b.input.get(Resource::Silicate), 12);
+    assert_eq!(b.input_room_for(Resource::Alloy, &g.recipes), 12);
+    assert!(
+        g.command(Command::Load {
+            world: 0,
+            pos: 100,
+            resource: Resource::Silicate
+        })
+        .is_err()
+    );
+    g.command(Command::Load {
+        world: 0,
+        pos: 100,
+        resource: Resource::Alloy,
+    })
+    .unwrap();
+    assert_eq!(g.worlds[0].buildings[&100].input.get(Resource::Alloy), 10);
+}
+#[test]
+fn mixed_buffers_keep_producing_despite_oversupplied_ingredient() {
+    let mut g = Game::new(9);
+    build(&mut g, 0, 100, Kind::Generator, 0);
+    g.command(Command::Load {
+        world: 0,
+        pos: 100,
+        resource: Resource::Carbon,
+    })
+    .unwrap();
+    build(&mut g, 0, 101, Kind::Assembler, 1);
+    build(&mut g, 0, 102, Kind::Storage, 2);
+    build(&mut g, 0, 165, Kind::Storage, 1);
+    let source = g.worlds[0].buildings.get_mut(&102).unwrap();
+    source.input.add(Resource::Silicate, 50);
+    source.input.add(Resource::Alloy, 30);
+    g.observed = Some(1);
+    g.advance(1000);
+    assert_eq!(g.worlds[0].produced.get(Resource::Conductor), 60);
+    let target = &g.worlds[0].buildings[&165];
+    assert_eq!(
+        target.input.get(Resource::Conductor) + target.output.get(Resource::Conductor),
+        60
+    );
+}

@@ -247,6 +247,25 @@ impl Building {
             .capacity()
             .saturating_sub(self.input.total().saturating_add(shared))
     }
+    pub fn input_room_for(&self, r: Resource, recipes: &[Recipe]) -> u32 {
+        if !self.accepts(r, recipes) {
+            return 0;
+        }
+        let room = self.input_room();
+        if matches!(self.kind, Kind::Furnace | Kind::Assembler) {
+            let recipe = &recipes[self.recipe];
+            let batch: u32 = recipe.inputs.iter().map(|(_, n)| *n).sum();
+            let amount = recipe
+                .inputs
+                .iter()
+                .find(|(resource, _)| *resource == r)
+                .map_or(0, |(_, n)| *n);
+            let quota = self.kind.capacity() / batch * amount;
+            room.min(quota.saturating_sub(self.input.get(r)))
+        } else {
+            room
+        }
+    }
     pub fn accepts(&self, r: Resource, recipes: &[Recipe]) -> bool {
         match self.kind {
             Kind::Generator => r == Resource::Carbon,
@@ -674,9 +693,11 @@ impl Game {
                 if !b.accepts(r, &self.recipes) {
                     return Err("This machine does not accept that resource".into());
                 }
-                let n = 10.min(self.cargo.get(r)).min(b.input_room());
+                let n = 10
+                    .min(self.cargo.get(r))
+                    .min(b.input_room_for(r, &self.recipes));
                 if n == 0 {
-                    return Err("No material available or input full".into());
+                    return Err("No cargo stock available or this ingredient input is full".into());
                 }
                 self.cargo.take(r, n);
                 b.input.add(r, n);
@@ -885,39 +906,42 @@ impl Game {
             if w.ticks.is_multiple_of(5) {
                 w.runtime.moves.clear();
                 for (&p, b) in &w.buildings {
-                    let Some(r) = b.output.first() else {
-                        continue;
-                    };
-                    let direction = if b.kind == Kind::Splitter {
-                        if let Some(filter) = b.filter {
-                            (b.dir + u8::from(r != filter)) % 4
+                    'resource: for r in RESOURCES.into_iter().filter(|&r| b.output.get(r) > 0) {
+                        let direction = if b.kind == Kind::Splitter {
+                            if let Some(filter) = b.filter {
+                                (b.dir + u8::from(r != filter)) % 4
+                            } else {
+                                (b.dir + b.route) % 4
+                            }
                         } else {
-                            (b.dir + b.route) % 4
-                        }
-                    } else {
-                        b.dir
-                    };
-                    let candidates = [
-                        direction,
-                        if b.kind == Kind::Splitter && b.filter.is_none() {
-                            (b.dir + 1 - b.route) % 4
-                        } else {
-                            direction
-                        },
-                    ];
-                    for dir in candidates {
-                        if let Some(q) = neighbor(p, dir)
-                            && let Some(t) = w.buildings.get(&q)
-                            && t.accepts(r, &self.recipes)
-                            && t.input_room() > 0
-                        {
-                            w.runtime.moves.push((p, q, r));
-                            break;
+                            b.dir
+                        };
+                        let candidates = [
+                            direction,
+                            if b.kind == Kind::Splitter && b.filter.is_none() {
+                                (b.dir + 1 - b.route) % 4
+                            } else {
+                                direction
+                            },
+                        ];
+                        for dir in candidates {
+                            if let Some(q) = neighbor(p, dir)
+                                && let Some(t) = w.buildings.get(&q)
+                                && t.input_room_for(r, &self.recipes) > 0
+                            {
+                                w.runtime.moves.push((p, q, r));
+                                break 'resource;
+                            }
                         }
                     }
                 }
                 for &(p, q, r) in &w.runtime.moves {
-                    if w.buildings.get(&q).unwrap().input_room() > 0 {
+                    if w.buildings
+                        .get(&q)
+                        .unwrap()
+                        .input_room_for(r, &self.recipes)
+                        > 0
+                    {
                         let source = w.buildings.get_mut(&p).unwrap();
                         source.output.take(r, 1);
                         if source.kind == Kind::Splitter && source.filter.is_none() {

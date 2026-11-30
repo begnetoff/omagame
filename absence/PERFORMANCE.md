@@ -10,7 +10,7 @@ Measured on 2026-11-30 on an Intel Core i5-1335U (12 logical CPUs), Rust 1.100.1
 | RSS in MiB | 145.0–145.3 | 90.5 |
 | Sampled peak RSS | 148,744 KiB | 92,676 KiB |
 | Idle CPU, percent of one core | 5.4% | 5.6% |
-| Stripped executable | 4,162,448 bytes | 1,713,312 bytes |
+| Stripped executable | 4,162,448 bytes | 1,712,800 bytes |
 | Bundled font | 2,571,596 bytes | 77,748 bytes |
 
 RSS fell approximately **38%**, and executable size fell approximately **59%**. The largest demonstrated memory improvement came from removing thousands of unused font glyphs. Private anonymous memory in an isolated font-only comparison fell from 78,444 to 25,044 KiB. The derivative font is named Absence Mono and preserves original copyright/OFL notices.
@@ -26,9 +26,9 @@ Both versions were sampled after startup; the current profiling script settles f
 | Release | Three elapsed samples | Median | Mean tick from median |
 | --- | --- | --- | --- |
 | Baseline simulation | 0.107 / 0.094 / 0.098 seconds | 0.098 s | 0.049 ms |
-| Updated simulation | 0.103 / 0.120 / 0.096 seconds | 0.103 s | 0.052 ms |
+| Updated simulation | 0.104 / 0.108 / 0.108 seconds | 0.108 s | 0.054 ms |
 
-The ranges overlap. This short workload does **not** establish a simulation speedup; the median is slightly higher after adding routing/profile checks. A tick remains well below the 100 ms budget for 10 TPS on this machine. Item conservation passed in every run.
+The ranges overlap. This short workload does **not** establish a simulation speedup; the median is slightly higher after adding routing/profile and input-admission checks. A tick remains well below the 100 ms budget for 10 TPS on this machine. Item conservation passed in every run.
 
 The update reuses movement/demand/portal work lists, removes the per-tick active-world allocation, retains arrival storage, counts power sources during the status pass and skips fuel scans when Solar covers demand. These reduce allocation churn but do not warrant an unmeasured speed claim. Tile iteration now culls the map range before drawing.
 
@@ -46,7 +46,7 @@ The update reuses movement/demand/portal work lists, removes the per-tick active
 python scripts/profile-native.py
 ```
 
-**34 tests pass**: the original 20 rule/save tests plus 14 replayability/migration checks. These cover observation freeze, switching without resource generation, backpressure, finite power, conservation, bounded transfers, portal reservations/transit, safe undo/demolition, backup recovery, deterministic execution, fair and filtered Splitters, Solar fuel substitution, alternate recipes, real consignment consumption, partial batches, survey progression and version 1 migration.
+**36 tests pass**: the original 20 rule/save tests plus 16 replayability/migration checks. These cover observation freeze, switching without resource generation, backpressure, finite power, conservation, bounded transfers, portal reservations/transit, safe undo/demolition, backup recovery, deterministic execution, fair and filtered Splitters, proportional ingredient admission, mixed-buffer throughput under oversupply, Solar fuel substitution, alternate recipes, real consignment consumption, partial batches, survey progression and version 1 migration.
 
 A 200-seed check verifies deterministic maps, all required starting resources, separated patches, varied geography, all four conditions and varied commissions. A deterministic exhaustive placement fallback protects required resource availability beyond random attempts.
 

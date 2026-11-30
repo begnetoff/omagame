@@ -16,7 +16,7 @@ Create a universe from a seed or use **New Seed**. Continue one of three save sl
 
 ## Your first connection
 
-1. Place an **Extractor** on Ferrite, then a **Conveyor**, **Furnace** and **Storage** in a line following the output arrows. Inputs accept from any adjacent side.
+1. Place an **Extractor** on Ferrite, then a **Conveyor**, **Furnace** and **Storage** in a line following the output arrows. Inputs accept from any adjacent side. Machines reserve space in recipe proportions so one ingredient cannot crowd out the others.
 2. Build a **Generator** and load Carbon using its inspector. The starter grid covers the whole world; one Generator supplies up to 20 power.
 3. Observe the other world. The one you leave starts running at 10 TPS. Its aggregate power and production remain visible as passive telemetry.
 4. Produce **5 Alloy** in Furnaces. Open Research and discover Electronics using 2 Alloy and 4 Conductors from cargo.
