@@ -1,12 +1,16 @@
+mod engineering;
 use absence::{save, sim::*};
 pub fn handle(args: &[String]) -> bool {
-    if args.is_empty() || args == ["--play"] || (args.len() == 2 && args[0] == "--render-check") {
+    if args.is_empty()
+        || (args == ["--play"] || args == ["--play-engineering"])
+        || (args.len() == 2 && args[0] == "--render-check")
+    {
         return false;
     }
     let result = match args[0].as_str() {
         "--help" | "-h" => {
             println!(
-                "ABSENCE: The Unobserved\n\n  absence                  Open the universe menu\n  absence --play           Start immediately with seed 7421\n  absence --diagnostics    Report environment and save paths\n  absence --benchmark      Measure a 4,096-structure headless universe\n  absence --verify-scenario Run the first-epoch engineering scenario\n  absence --headless N     Run N deterministic ticks (no window)\n\nNo background service is installed. Close the window to stop simulation."
+                "ABSENCE: The Unobserved\n\n  absence                  Open the universe menu\n  absence --play           Start immediately with seed 7421\n  absence --play-engineering Open a verified four-world campaign fixture\n  absence --diagnostics    Report environment and save paths\n  absence --benchmark      Measure a 4,096-structure headless universe\n  absence --benchmark-engineering Measure four-world local-grid factories\n  absence --verify-scenario Run the first-epoch engineering scenario\n  absence --verify-engineering Run three v0.3 campaign strategies\n  absence --headless N     Run N deterministic ticks (no window)\n\nNo background service is installed. Close the window to stop simulation."
             );
             Ok(())
         }
@@ -76,6 +80,8 @@ pub fn handle(args: &[String]) -> bool {
             Ok(())
         }
         "--verify-scenario" => scenario(),
+        "--verify-engineering" => engineering::verify(),
+        "--benchmark-engineering" => engineering::benchmark(),
         _ => Err(format!("Unknown argument '{}'. Use --help.", args[0])),
     };
     if let Err(e) = result {
@@ -256,4 +262,8 @@ fn scenario() -> Result<(), String> {
         g.delivered
     );
     Ok(())
+}
+
+pub fn engineering_fixture() -> Result<Game, String> {
+    engineering::render_fixture()
 }

@@ -6,7 +6,9 @@ fn main() {
     if cli::handle(&args) {
         return;
     }
-    let quick = args.iter().any(|a| a == "--play");
+    let quick = args
+        .iter()
+        .any(|a| a == "--play" || a == "--play-engineering");
     macroquad::Window::from_config(
         Conf {
             window_title: "ABSENCE: The Unobserved".into(),
@@ -24,6 +26,7 @@ fn main() {
         },
         ui::run(
             quick,
+            args.iter().any(|a| a == "--play-engineering"),
             args.windows(2)
                 .find(|pair| pair[0] == "--render-check")
                 .map(|pair| pair[1].clone()),

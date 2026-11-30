@@ -173,3 +173,42 @@ fn batteries_store_surplus_and_only_release_real_energy() {
         Status::NoPower
     );
 }
+#[test]
+fn fuel_charging_and_save_resume_cannot_create_energy() {
+    let mut g = base();
+    build(&mut g, 10, 10, Kind::Generator);
+    build(&mut g, 11, 10, Kind::Battery);
+    g.command(Command::Load {
+        world: 0,
+        pos: 10 * SIZE + 10,
+        resource: Resource::Carbon,
+    })
+    .unwrap();
+    g.command(Command::Configure {
+        world: 0,
+        pos: 10 * SIZE + 11,
+        settings: Settings {
+            routing: 1,
+            ..Default::default()
+        },
+    })
+    .unwrap();
+    g.observed = Some(1);
+    g.advance(50);
+    assert_eq!(g.worlds[0].buildings[&(10 * SIZE + 11)].energy, 500);
+    assert_eq!(g.worlds[0].stats.energy_generated, 500);
+    assert_eq!(g.worlds[0].buildings[&(10 * SIZE + 10)].fuel, 1500);
+    let path = std::env::temp_dir().join(format!("absence-battery-{}.json", std::process::id()));
+    absence::save::save(&g, &path).unwrap();
+    let (mut loaded, _) = absence::save::load(&path).unwrap();
+    std::fs::remove_file(path).unwrap();
+    g.advance(100);
+    loaded.advance(100);
+    assert_eq!(
+        serde_json::to_string(&g).unwrap(),
+        serde_json::to_string(&loaded).unwrap()
+    );
+    assert_eq!(g.worlds[0].buildings[&(10 * SIZE + 11)].energy, 1000);
+    assert_eq!(g.worlds[0].stats.energy_generated, 1000);
+    assert_eq!(g.worlds[0].buildings[&(10 * SIZE + 10)].fuel, 1000);
+}

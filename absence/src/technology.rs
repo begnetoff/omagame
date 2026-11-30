@@ -42,7 +42,12 @@ impl Game {
         if self.research.has(branch) {
             return Err("This research is already discovered".into());
         }
-        let total = |r| self.worlds.iter().map(|w| w.produced.get(r)).sum::<u32>();
+        let total = |r| {
+            self.worlds
+                .iter()
+                .map(|w| w.produced.get(r))
+                .fold(0, u32::saturating_add)
+        };
         let ready = match branch {
             Branch::Logistics => self.electronics && total(Resource::Conductor) >= 10,
             Branch::Power => self.electronics && total(Resource::Circuit) >= 4,

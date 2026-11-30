@@ -77,6 +77,15 @@ impl App {
         }
         label(
             &self.font,
+            &format!(
+                "ENERGY: {} USED / {} GENERATED | INDUSTRIAL FLOWS; HANDCRAFT AND CONSTRUCTION EXCLUDED",
+                report.used, report.generated
+            ),
+            250.,
+            538.,
+        );
+        label(
+            &self.font,
             if self.design.stats_world.is_some() {
                 "Rates use active LOCAL ticks; observation contributes no idle time."
             } else {

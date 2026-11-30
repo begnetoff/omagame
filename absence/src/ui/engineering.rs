@@ -465,16 +465,21 @@ impl App {
             settings.enabled = !b.enabled;
             changed = true;
         }
-        label(&self.font, "POWER PRIORITY / HIGH FIRST", 250., 325.);
-        for (i, name) in ["Low", "Normal", "High"].into_iter().enumerate() {
-            if button(
-                &self.font,
-                name,
-                Rect::new(250. + i as f32 * 145., 345., 132., 34.),
-                b.priority == i as u8,
-            ) {
-                settings.priority = i as u8;
-                changed = true;
+        if matches!(
+            b.kind,
+            Kind::Extractor | Kind::Furnace | Kind::Assembler | Kind::Portal
+        ) {
+            label(&self.font, "POWER PRIORITY / HIGH FIRST", 250., 325.);
+            for (i, name) in ["Low", "Normal", "High"].into_iter().enumerate() {
+                if button(
+                    &self.font,
+                    name,
+                    Rect::new(250. + i as f32 * 145., 345., 132., 34.),
+                    b.priority == i as u8,
+                ) {
+                    settings.priority = i as u8;
+                    changed = true;
+                }
             }
         }
         if matches!(
@@ -490,21 +495,34 @@ impl App {
         ) {
             if button(
                 &self.font,
-                &format!("RESOURCE FILTER: {}", b.filter.map_or("ALL", |r| r.name())),
+                &format!(
+                    "{}: {}",
+                    if b.kind == Kind::LabSource {
+                        "SOURCE MATERIAL"
+                    } else {
+                        "RESOURCE FILTER"
+                    },
+                    b.filter.map_or("ALL", |r| r.name())
+                ),
                 Rect::new(250., 420., 430., 38.),
                 false,
             ) {
                 settings.filter = b.filter.map_or(Some(RESOURCES[0]), |r| {
                     RESOURCES.get(r as usize + 1).copied()
                 });
+                if b.kind == Kind::LabSource && settings.filter.is_none() {
+                    settings.filter = Some(Resource::Ferrite);
+                }
                 changed = true;
             }
-            if button(
-                &self.font,
-                &format!("INPUT LIMIT: {}", b.limit),
-                Rect::new(250., 474., 430., 38.),
-                false,
-            ) {
+            if b.kind != Kind::LabSource
+                && button(
+                    &self.font,
+                    &format!("INPUT LIMIT: {}", b.limit),
+                    Rect::new(250., 474., 430., 38.),
+                    false,
+                )
+            {
                 settings.limit = match b.limit {
                     5 => 10,
                     10 => 25,
@@ -523,7 +541,13 @@ impl App {
                     5 => 10,
                     10 => 20,
                     20 => 50,
-                    _ => 5,
+                    _ => {
+                        if b.kind == Kind::LabSource {
+                            10
+                        } else {
+                            5
+                        }
+                    }
                 };
                 changed = true;
             }

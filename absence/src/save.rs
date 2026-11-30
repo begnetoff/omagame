@@ -6,6 +6,7 @@ use std::{
     path::{Path, PathBuf},
 };
 const VERSION: u32 = 3;
+const MAX_SAVE_BYTES: usize = 16 * 1024 * 1024;
 #[derive(Serialize, Deserialize)]
 struct Envelope {
     version: u32,
@@ -32,7 +33,7 @@ pub fn slot_path(slot: u8) -> PathBuf {
     data_dir().join(format!("universe-{}.json", slot.clamp(1, 3)))
 }
 pub fn decode(bytes: &[u8]) -> Result<Game, String> {
-    if bytes.len() > 16 * 1024 * 1024 {
+    if bytes.len() > MAX_SAVE_BYTES {
         return Err("Save exceeds the 16 MiB safety limit".into());
     }
     let e: Envelope =
@@ -140,7 +141,7 @@ pub fn decode(bytes: &[u8]) -> Result<Game, String> {
 }
 fn read(path: &Path) -> Result<Game, String> {
     let meta = fs::metadata(path).map_err(|e| e.to_string())?;
-    if meta.len() > 16 * 1024 * 1024 {
+    if meta.len() > MAX_SAVE_BYTES as u64 {
         return Err("Save is too large".into());
     }
     decode(&fs::read(path).map_err(|e| e.to_string())?)
@@ -190,6 +191,9 @@ pub fn save(game: &Game, path: &Path) -> Result<(), String> {
         payload,
     })
     .map_err(|e| e.to_string())?;
+    if bytes.len() > MAX_SAVE_BYTES {
+        return Err("Save exceeds 16 MiB. Export and remove unused Blueprints before saving; the previous save has been preserved.".into());
+    }
     if read(path).is_ok() {
         atomic(
             &path.with_extension("bak"),

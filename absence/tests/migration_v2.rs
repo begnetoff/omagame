@@ -144,3 +144,18 @@ fn v2_factories_transit_and_technology_migrate_without_stock_loss() {
     let _ = std::fs::remove_file(&path);
     let _ = std::fs::remove_file(path.with_extension("bak"));
 }
+#[test]
+fn oversized_save_cannot_replace_a_valid_slot_or_backup() {
+    let dir = std::env::temp_dir().join(format!("absence-save-bound-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("slot.json");
+    let mut g = Game::new(7421);
+    save::save(&g, &path).unwrap();
+    let previous = std::fs::read(&path).unwrap();
+    g.events.push("x".repeat(16 * 1024 * 1024));
+    assert!(save::save(&g, &path).is_err());
+    assert_eq!(std::fs::read(&path).unwrap(), previous);
+    assert!(!path.with_extension("bak").exists());
+    save::load(&path).unwrap();
+    std::fs::remove_dir_all(dir).unwrap();
+}

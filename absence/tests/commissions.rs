@@ -127,3 +127,127 @@ fn automatic_goals_cannot_be_completed_by_consigning_stock() {
     );
     assert_eq!(before, serde_json::to_string(&g).unwrap());
 }
+#[test]
+fn compact_attempt_resets_after_expansion_and_survives_save() {
+    let mut g = base(Resource::Alloy, 3, Goal::Compact { max_tiles: 4 });
+    build(&mut g, 100, Kind::Generator);
+    g.command(Command::Load {
+        world: 0,
+        pos: 100,
+        resource: Resource::Carbon,
+    })
+    .unwrap();
+    build(&mut g, 101, Kind::Furnace);
+    g.worlds[0]
+        .buildings
+        .get_mut(&101)
+        .unwrap()
+        .input
+        .add(Resource::Ferrite, 20);
+    g.observed = Some(1);
+    g.advance(40);
+    assert_eq!(g.engineering_tasks[0].supplied, 2);
+    g.observed = Some(0);
+    build(&mut g, 110, Kind::Conveyor);
+    g.observed = Some(1);
+    g.advance(1);
+    assert_eq!(g.engineering_tasks[0].supplied, 0);
+    g.observed = Some(0);
+    g.command(Command::Demolish { world: 0, pos: 110 }).unwrap();
+    g.observed = Some(1);
+    let path = std::env::temp_dir().join(format!("absence-compact-{}.json", std::process::id()));
+    absence::save::save(&g, &path).unwrap();
+    let (mut loaded, _) = absence::save::load(&path).unwrap();
+    std::fs::remove_file(path).unwrap();
+    loaded.advance(60);
+    assert!(loaded.engineering_tasks[0].complete());
+}
+#[test]
+fn logistics_trial_counts_distinct_actual_senders_and_resets_on_gaps() {
+    let mut g = base(Resource::Alloy, 300, Goal::Logistics { sources: 2 });
+    g.cargo.0 = [80; 7];
+    g.worlds[2].unlocked = true;
+    for w in 0..3 {
+        g.observed = Some(w);
+        g.command(Command::Build {
+            world: w,
+            pos: 100,
+            kind: Kind::Portal,
+            dir: 0,
+        })
+        .unwrap();
+        g.command(Command::Build {
+            world: w,
+            pos: 101,
+            kind: Kind::Generator,
+            dir: 0,
+        })
+        .unwrap();
+        g.command(Command::Load {
+            world: w,
+            pos: 101,
+            resource: Resource::Carbon,
+        })
+        .unwrap();
+        if w > 0 {
+            g.command(Command::Link {
+                world: w,
+                pos: 100,
+                target_world: 0,
+                target_pos: 100,
+            })
+            .unwrap();
+            g.worlds[w]
+                .buildings
+                .get_mut(&100)
+                .unwrap()
+                .input
+                .add(Resource::Alloy, 12);
+        }
+    }
+    g.observed = None;
+    g.advance(101);
+    assert_eq!(g.engineering_tasks[0].supplied, 100);
+    assert!(g.worlds[0].stats.import_sources[1].get(Resource::Alloy) > 0);
+    assert!(g.worlds[0].stats.import_sources[2].get(Resource::Alloy) > 0);
+    // No outlet at the receiver: finite reservation/backpressure stops the flow.
+    g.advance(300);
+    assert_eq!(g.engineering_tasks[0].supplied, 0);
+    assert!(!g.engineering_tasks[0].complete());
+}
+#[test]
+fn reliability_requires_production_and_resets_when_power_is_interrupted() {
+    let mut g = base(Resource::Alloy, 300, Goal::Reliability);
+    build(&mut g, 100, Kind::Generator);
+    g.command(Command::Load {
+        world: 0,
+        pos: 100,
+        resource: Resource::Carbon,
+    })
+    .unwrap();
+    build(&mut g, 101, Kind::Furnace);
+    g.worlds[0]
+        .buildings
+        .get_mut(&101)
+        .unwrap()
+        .input
+        .add(Resource::Ferrite, 24);
+    g.observed = Some(1);
+    g.advance(101);
+    assert_eq!(g.engineering_tasks[0].supplied, 100);
+    g.observed = Some(0);
+    g.command(Command::Configure {
+        world: 0,
+        pos: 100,
+        settings: absence::blueprint::Settings {
+            enabled: false,
+            ..Default::default()
+        },
+    })
+    .unwrap();
+    g.observed = Some(1);
+    g.advance(100);
+    assert_eq!(g.engineering_tasks[0].supplied, 0);
+    g.advance(500);
+    assert!(!g.engineering_tasks[0].complete());
+}

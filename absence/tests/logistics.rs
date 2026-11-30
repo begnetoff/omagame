@@ -143,3 +143,31 @@ fn reflected_splitter_preserves_reflected_secondary_connection() {
         4
     );
 }
+#[test]
+fn loaded_tunnel_survives_save_and_dismantling_without_loss() {
+    let mut g = Game::new(7);
+    build(&mut g, 100, Kind::UndergroundIn, 0);
+    build(&mut g, 105, Kind::UndergroundOut, 0);
+    g.command(Command::Load {
+        world: 0,
+        pos: 100,
+        resource: Resource::Carbon,
+    })
+    .unwrap();
+    g.observed = Some(1);
+    g.advance(15);
+    let path = std::env::temp_dir().join(format!("absence-tunnel-{}.json", std::process::id()));
+    absence::save::save(&g, &path).unwrap();
+    let (mut loaded, _) = absence::save::load(&path).unwrap();
+    std::fs::remove_file(path).unwrap();
+    assert_eq!(g.total_items(), loaded.total_items());
+    loaded.observed = Some(0);
+    let n = loaded.cargo.get(Resource::Carbon) + loaded.worlds[0].stock().get(Resource::Carbon);
+    loaded
+        .command(Command::DemolishArea {
+            world: 0,
+            positions: vec![100, 105],
+        })
+        .unwrap();
+    assert_eq!(loaded.cargo.get(Resource::Carbon), n);
+}

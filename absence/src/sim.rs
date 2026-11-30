@@ -332,7 +332,7 @@ impl Building {
             enabled: true,
             mirrored: false,
             limit: 100,
-            interval: 5,
+            interval: if kind == Kind::LabSource { 10 } else { 5 },
             worked: 0,
             idle: 0,
             transferred: 0,
@@ -383,7 +383,11 @@ impl Building {
         }
         if matches!(
             self.kind,
-            Kind::Conveyor | Kind::Storage | Kind::UndergroundIn | Kind::UndergroundOut
+            Kind::Conveyor
+                | Kind::Storage
+                | Kind::UndergroundIn
+                | Kind::UndergroundOut
+                | Kind::LabSink
         ) && self.filter.is_some_and(|f| f != r)
         {
             return false;
@@ -819,7 +823,7 @@ impl Game {
                 Ok(if let Some(i) = w {
                     format!("Observing {}. Local time is frozen.", self.worlds[i].name)
                 } else {
-                    "Telemetry only. Both worlds are unobserved.".into()
+                    "Telemetry only. All open worlds are unobserved.".into()
                 })
             }
             Pause => {
@@ -1071,7 +1075,7 @@ impl Game {
                         .worlds
                         .iter()
                         .map(|w| w.produced.get(Resource::Alloy))
-                        .sum();
+                        .fold(0, u32::saturating_add);
                     if n < 5 {
                         return Err("Produce 5 Alloy in furnaces to discover Electronics".into());
                     }
@@ -1091,7 +1095,7 @@ impl Game {
                         .worlds
                         .iter()
                         .map(|w| w.produced.get(Resource::Circuit))
-                        .sum();
+                        .fold(0, u32::saturating_add);
                     if n < 4 {
                         return Err("Fabricate 4 Circuits to discover Interconnection".into());
                     }
@@ -1142,6 +1146,9 @@ impl Game {
                     .stats
                     .imported
                     .add(s.resource, s.amount);
+                if let Some(source) = s.source {
+                    self.worlds[s.world].stats.import_sources[source].add(s.resource, s.amount);
+                }
                 self.delivered += s.amount;
                 false
             } else {
@@ -1323,7 +1330,9 @@ impl Game {
                     continue;
                 }
                 b.worked += 1;
-                b.process_energy += _d as u64;
+                if matches!(b.kind, Kind::Extractor | Kind::Furnace | Kind::Assembler) {
+                    b.process_energy += _d as u64;
+                }
                 match b.kind {
                     Kind::Extractor => {
                         b.progress += 1;

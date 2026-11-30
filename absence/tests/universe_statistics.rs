@@ -120,3 +120,132 @@ fn cryosphere_has_real_precision_advantage_and_smelting_penalty() {
         .is_err()
     );
 }
+#[test]
+fn migrated_totals_are_not_reported_as_recent_production_without_history() {
+    let mut g = Game::new(9);
+    g.ticks = 1000;
+    g.worlds[0].ticks = 900;
+    g.worlds[0].produced.add(Resource::Alloy, 40);
+    assert_eq!(g.flow_report(Some(0), 600).produced.get(Resource::Alloy), 0);
+    assert_eq!(g.flow_report(Some(0), 0).produced.get(Resource::Alloy), 40);
+    let frozen = g.worlds[0].clone();
+    g.advance(100);
+    assert_eq!(g.worlds[0], frozen);
+    assert_eq!(g.flow_report(Some(0), 600).produced.get(Resource::Alloy), 0);
+}
+#[test]
+fn expanded_maps_keep_required_deposits_and_clear_starter_land_across_seeds() {
+    for seed in 0..64 {
+        let g = Game::new(seed);
+        for w in &g.worlds {
+            assert!(
+                w.deposits[29 * SIZE + 26]
+                    .as_ref()
+                    .is_some_and(|d| d.resource == Resource::Ferrite && d.amount >= 400)
+            );
+            for r in [
+                Resource::Ferrite,
+                Resource::Silicate,
+                Resource::Carbon,
+                Resource::Crystal,
+            ] {
+                assert!(
+                    w.deposits
+                        .iter()
+                        .flatten()
+                        .any(|d| d.resource == r && d.amount > 0)
+                );
+            }
+            assert_eq!(w.landmarks.len(), 7);
+        }
+        assert!(
+            g.worlds[2]
+                .landmarks
+                .iter()
+                .filter(|p| p.resource == Resource::Crystal)
+                .count()
+                >= 2
+        );
+        assert!(
+            g.worlds[3]
+                .landmarks
+                .iter()
+                .filter(|p| p.resource == Resource::Crystal)
+                .count()
+                >= 2
+        );
+        assert_ne!(g.worlds[3].terrain[29 * SIZE + 26], 3);
+    }
+}
+#[test]
+fn fracture_cadence_reserves_finite_stock_and_recipe_pays_real_power() {
+    let mut g = Game::laboratory(7);
+    let tiles: Vec<usize> = (0..SIZE * SIZE)
+        .filter(|p| g.worlds[3].terrain[*p] != 3)
+        .take(3)
+        .collect();
+    let portal = tiles[0];
+    let generator = tiles[1];
+    let assembler = tiles[2];
+    build(&mut g, 0, 100, Kind::Portal);
+    build(&mut g, 3, portal, Kind::Portal);
+    build(&mut g, 3, generator, Kind::Generator);
+    g.command(Command::Load {
+        world: 3,
+        pos: generator,
+        resource: Resource::Carbon,
+    })
+    .unwrap();
+    g.command(Command::Load {
+        world: 3,
+        pos: portal,
+        resource: Resource::Ferrite,
+    })
+    .unwrap();
+    g.command(Command::Link {
+        world: 3,
+        pos: portal,
+        target_world: 0,
+        target_pos: 100,
+    })
+    .unwrap();
+    g.observed = Some(0);
+    g.advance(20);
+    assert_eq!(g.shipments.len(), 4);
+    assert_eq!(g.worlds[0].buildings[&100].output.total(), 0);
+    g.observed = Some(3);
+    let frozen = g.worlds[3].clone();
+    g.advance(20);
+    assert_eq!(g.worlds[3], frozen);
+    assert_eq!(
+        g.worlds[0].stats.import_sources[3].get(Resource::Ferrite),
+        4
+    );
+    build(&mut g, 3, assembler, Kind::Assembler);
+    let recipe = g
+        .recipes
+        .iter()
+        .position(|r| r.id == "resonant_circuits")
+        .unwrap();
+    g.command(Command::Recipe {
+        world: 3,
+        pos: assembler,
+        recipe,
+    })
+    .unwrap();
+    for resource in [Resource::Crystal, Resource::Silicate] {
+        g.command(Command::Load {
+            world: 3,
+            pos: assembler,
+            resource,
+        })
+        .unwrap();
+    }
+    g.observed = Some(0);
+    g.advance(30);
+    assert_eq!(g.worlds[3].produced.get(Resource::Circuit), 2);
+    assert_eq!(
+        g.worlds[3].stats.production_energy[Resource::Circuit as usize],
+        300
+    );
+}
