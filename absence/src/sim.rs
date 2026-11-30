@@ -74,7 +74,7 @@ impl Inventory {
         self.0.iter().fold(0u32, |a, &b| a.saturating_add(b))
     }
     pub fn add(&mut self, r: Resource, n: u32) {
-        self.0[r as usize] += n;
+        self.0[r as usize] = self.0[r as usize].saturating_add(n);
     }
     pub fn take(&mut self, r: Resource, n: u32) -> bool {
         if self.get(r) < n {
@@ -292,6 +292,8 @@ pub struct Building {
     pub transferred: u64,
     #[serde(default)]
     pub energy: u32,
+    #[serde(default)]
+    pub process_energy: u64,
 }
 fn normal_priority() -> u8 {
     1
@@ -335,6 +337,7 @@ impl Building {
             idle: 0,
             transferred: 0,
             energy: 0,
+            process_energy: 0,
         }
     }
     pub fn input_room(&self) -> u32 {
@@ -390,9 +393,12 @@ impl Building {
             Kind::Furnace | Kind::Assembler => {
                 recipes[self.recipe].inputs.iter().any(|(x, _)| *x == r)
             }
-            Kind::Extractor | Kind::Solar | Kind::PowerPole | Kind::Battery | Kind::PowerSwitch => {
-                false
-            }
+            Kind::Extractor
+            | Kind::Solar
+            | Kind::PowerPole
+            | Kind::Battery
+            | Kind::PowerSwitch
+            | Kind::LabSource => false,
             _ => true,
         }
     }
@@ -417,6 +423,8 @@ pub struct World {
     pub deposits: Vec<Option<Deposit>>,
     pub buildings: BTreeMap<usize, Building>,
     pub ticks: u64,
+    #[serde(default)]
+    pub layout_revision: u64,
     pub supply: u32,
     pub demand: u32,
     pub produced: Inventory,
@@ -431,8 +439,35 @@ pub struct World {
 struct WorldRuntime {
     moves: Vec<(usize, usize, Resource)>,
     demands: Vec<(usize, u32)>,
+    footprint_revision: Option<u64>,
+    footprint: usize,
 }
 impl World {
+    pub fn industrial_footprint(&self) -> usize {
+        self.runtime.footprint
+    }
+    pub(crate) fn refresh_layout_metrics(&mut self) {
+        if self.runtime.footprint_revision == Some(self.layout_revision) {
+            return;
+        }
+        let positions: Vec<_> = self
+            .buildings
+            .iter()
+            .filter(|(_, b)| !matches!(b.kind, Kind::LabSource | Kind::LabSink))
+            .map(|(&p, _)| p)
+            .collect();
+        self.runtime.footprint = if let (Some(x0), Some(x1), Some(y0), Some(y1)) = (
+            positions.iter().map(|p| p % SIZE).min(),
+            positions.iter().map(|p| p % SIZE).max(),
+            positions.iter().map(|p| p / SIZE).min(),
+            positions.iter().map(|p| p / SIZE).max(),
+        ) {
+            (x1 - x0 + 1) * (y1 - y0 + 1)
+        } else {
+            0
+        };
+        self.runtime.footprint_revision = Some(self.layout_revision);
+    }
     pub(crate) fn generate(seed: u64, index: usize) -> Self {
         let mut w = Self {
             name: ["Origin", "Foundry", "Cryosphere", "Fracture"][index].into(),
@@ -444,6 +479,7 @@ impl World {
             deposits: vec![None; SIZE * SIZE],
             buildings: BTreeMap::new(),
             ticks: 0,
+            layout_revision: 0,
             supply: 0,
             demand: 0,
             produced: Inventory::default(),
@@ -457,6 +493,12 @@ impl World {
                 let n = noise(seed ^ i as u64);
                 w.terrain[i] = ((n % 10 < 2) as u8) + 2 * (n.is_multiple_of(79) as u8);
             }
+        }
+        if index == 2 {
+            w.landmarks[4].resource = Resource::Crystal;
+        }
+        if index == 3 {
+            w.landmarks[5].resource = Resource::Crystal;
         }
         for patch in &w.landmarks {
             let (cx, cy, r) = (patch.x as i32, patch.y as i32, patch.resource);
@@ -503,6 +545,8 @@ pub struct Shipment {
     pub resource: Resource,
     pub amount: u32,
     pub ready: u64,
+    #[serde(default)]
+    pub source: Option<usize>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Game {
@@ -527,6 +571,8 @@ pub struct Game {
     pub blueprints: Vec<Blueprint>,
     #[serde(default)]
     pub contracts: Vec<Contract>,
+    #[serde(default)]
+    pub engineering_tasks: Vec<Contract>,
     #[serde(default)]
     pub survey: u32,
     #[serde(default)]
@@ -658,6 +704,7 @@ impl Game {
             undo: vec![],
             blueprints: crate::blueprint::examples(),
             contracts: campaign::contracts(seed, 0),
+            engineering_tasks: campaign::engineering_tasks(seed),
             survey: 0,
             research: Default::default(),
             portal_positions: vec![],
@@ -712,6 +759,11 @@ impl Game {
                     return Err("Establish the First Signal to accept commissions".into());
                 }
                 let contract = self.contracts.get_mut(index).ok_or("Unknown commission")?;
+                if contract.goal != crate::campaign::Goal::Supply {
+                    return Err(
+                        "This engineering objective is verified automatically by simulation".into(),
+                    );
+                }
                 if contract.world != w {
                     return Err("Deliver this commission in its requested world".into());
                 }
@@ -734,6 +786,7 @@ impl Game {
                 b.output.take(r, from_output);
                 b.input.take(r, n - from_output);
                 contract.supplied += n;
+                self.worlds[w].stats.consumed.add(r, n);
                 let message = format!("Consigned {n} {} to {}", r.name(), contract.title);
                 if contract.complete() {
                     let title = contract.title.clone();
@@ -858,6 +911,7 @@ impl Game {
                 }
                 self.worlds[w].buildings.insert(p, building);
                 self.worlds[w].power.dirty = true;
+                self.worlds[w].layout_revision += 1;
                 self.undo.push(UndoBatch {
                     world: w,
                     placements: vec![(p, id)],
@@ -886,6 +940,7 @@ impl Game {
                 }
                 let b = self.worlds[w].buildings.remove(&p).unwrap();
                 self.worlds[w].power.dirty = true;
+                self.worlds[w].layout_revision += 1;
                 if !self.lab {
                     for r in RESOURCES {
                         self.cargo.add(r, b.input.get(r) + b.output.get(r));
@@ -964,35 +1019,7 @@ impl Game {
                 }
                 Ok(format!("Collected {} items", initial - left))
             }
-            Recipe {
-                world: w,
-                pos: p,
-                recipe,
-            } => {
-                self.editable(w, p)?;
-                let r = self.recipes.get(recipe).ok_or("Unknown recipe")?;
-                if r.world
-                    .is_some_and(|kind| kind != self.worlds[w].profile.kind)
-                {
-                    return Err("This recipe requires its specialized world".into());
-                }
-                if r.branch.is_some_and(|branch| !self.research.has(branch)) {
-                    return Err("Discover the recipe's engineering branch first".into());
-                }
-                if r.research && !self.electronics {
-                    return Err("Discover Electronics first".into());
-                }
-                let b = self.worlds[w]
-                    .buildings
-                    .get_mut(&p)
-                    .ok_or("Select a building")?;
-                if r.machine != b.kind {
-                    return Err("Recipe is incompatible with this machine".into());
-                }
-                b.recipe = recipe;
-                b.progress = 0;
-                Ok(format!("Recipe set: {}", r.name))
-            }
+            Recipe { world, pos, recipe } => self.set_recipe(world, pos, recipe),
             Link {
                 world: w,
                 pos: p,
@@ -1130,6 +1157,8 @@ impl Game {
                 w.record_statistics(self.ticks - 1);
             }
             w.ticks += 1;
+            w.refresh_layout_metrics();
+            w.stats.blocked = false;
             // Stage buffers, then move one item per conveyor interval from a stable snapshot.
             for b in w.buildings.values_mut() {
                 if b.enabled
@@ -1271,6 +1300,12 @@ impl Game {
                         }
                     }
                 }
+                if matches!(
+                    b.status,
+                    Status::OutputFull | Status::NoPower | Status::Waiting
+                ) {
+                    w.stats.blocked = true;
+                }
                 if demand > 0 {
                     w.runtime.demands.push((p, demand));
                 } else if b.status != Status::Working {
@@ -1283,10 +1318,12 @@ impl Game {
                 let b = w.buildings.get_mut(&p).unwrap();
                 if !w.power.powered[p] {
                     b.status = Status::NoPower;
+                    w.stats.blocked = true;
                     b.idle += 1;
                     continue;
                 }
                 b.worked += 1;
+                b.process_energy += _d as u64;
                 match b.kind {
                     Kind::Extractor => {
                         b.progress += 1;
@@ -1296,6 +1333,9 @@ impl Game {
                             deposit.amount -= 1;
                             b.output.add(deposit.resource, 1);
                             w.produced.add(deposit.resource, 1);
+                            w.stats.production_energy[deposit.resource as usize] +=
+                                b.process_energy;
+                            b.process_energy = 0;
                         }
                     }
                     Kind::Furnace | Kind::Assembler => {
@@ -1317,10 +1357,20 @@ impl Game {
                                 b.input.take(r, n);
                                 w.stats.consumed.add(r, n);
                             }
-                            for &(r, n) in &r.outputs {
-                                b.output.add(r, n);
-                                w.produced.add(r, n);
+                            let output_items: u32 = r.outputs.iter().map(|(_, n)| *n).sum();
+                            let mut remaining = b.process_energy;
+                            for (index, &(resource, n)) in r.outputs.iter().enumerate() {
+                                b.output.add(resource, n);
+                                w.produced.add(resource, n);
+                                let share = if index + 1 == r.outputs.len() {
+                                    remaining
+                                } else {
+                                    b.process_energy * n as u64 / output_items as u64
+                                };
+                                w.stats.production_energy[resource as usize] += share;
+                                remaining -= share;
                             }
+                            b.process_energy = 0;
                         }
                     }
                     _ => {}
@@ -1371,6 +1421,7 @@ impl Game {
             }) || self.shipments.len() >= 64
             {
                 self.worlds[wi].buildings.get_mut(&p).unwrap().status = Status::Waiting;
+                self.worlds[wi].stats.blocked = true;
                 continue;
             }
             self.worlds[wi]
@@ -1387,8 +1438,10 @@ impl Game {
                 resource: r,
                 amount: 1,
                 ready: self.ticks + self.worlds[wi].profile.transit_ticks as u64,
+                source: Some(wi),
             });
         }
+        self.verify_commissions(&active);
         for (i, active) in active.iter().enumerate() {
             if *active && self.worlds[i].ticks.is_multiple_of(100) {
                 self.worlds[i].record_statistics(self.ticks);
@@ -1420,7 +1473,17 @@ impl Game {
             + self.shipments.iter().map(|s| s.amount as u64).sum::<u64>()
     }
     pub fn validate(&self) -> Result<(), String> {
-        if self.worlds.len() != 4
+        if self.ticks > 1_000_000_000_000
+            || self.worlds.iter().any(|w| {
+                w.ticks > self.ticks
+                    || w.stats.energy_used > 10_000_000_000_000_000
+                    || w.stats.energy_generated > 10_000_000_000_000_000
+                    || w.stats
+                        .production_energy
+                        .iter()
+                        .any(|&n| n > 10_000_000_000_000_000)
+            })
+            || self.worlds.len() != 4
             || self
                 .observed
                 .is_some_and(|w| w >= self.worlds.len() || !self.worlds[w].unlocked)
@@ -1432,6 +1495,9 @@ impl Game {
             || self.blueprints.iter().any(|b| b.validate().is_err())
             || self.survey > 1000
             || self.contracts.len() != 3
+            || self.engineering_tasks.len() > 8
+            || self.engineering_tasks.iter().any(|c| !c.valid())
+            || self.contracts.iter().any(|c| !c.valid())
             || self.contracts.iter().any(|c| {
                 c.world >= self.worlds.len()
                     || c.amount == 0
@@ -1441,6 +1507,17 @@ impl Game {
             })
         {
             return Err("Invalid universe dimensions or limits".into());
+        }
+        for c in self.contracts.iter().chain(self.engineering_tasks.iter()) {
+            if c.checkpoint.initialized {
+                let w = &self.worlds[c.world];
+                if c.checkpoint.tick > w.ticks
+                    || c.checkpoint.produced > w.produced.get(c.resource)
+                    || c.checkpoint.energy > w.stats.production_energy[c.resource as usize]
+                {
+                    return Err("Invalid engineering checkpoint".into());
+                }
+            }
         }
         content::parse(&serde_json::to_string(&self.recipes).map_err(|e| e.to_string())?)?;
         let mut ids = std::collections::BTreeSet::new();
@@ -1482,6 +1559,7 @@ impl Game {
                     || b.output.total() > b.kind.capacity()
                     || b.fuel > 2000
                     || b.energy > crate::power::BATTERY_CAPACITY
+                    || b.process_energy > 1_000_000_000
                     || (!self.lab && matches!(b.kind, Kind::LabSource | Kind::LabSink))
                     || b.id == 0
                     || b.id >= self.next_id
@@ -1502,7 +1580,9 @@ impl Game {
             }
         }
         for s in &self.shipments {
-            if s.world >= self.worlds.len()
+            if s.source
+                .is_some_and(|source| source >= self.worlds.len() || source == s.world)
+                || s.world >= self.worlds.len()
                 || s.pos >= SIZE * SIZE
                 || s.amount != 1
                 || self.worlds[s.world]

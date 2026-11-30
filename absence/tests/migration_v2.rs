@@ -2,7 +2,7 @@ use absence::{save, sim::*};
 fn legacy_bytes(g: &Game) -> Vec<u8> {
     let mut value = serde_json::to_value(g).unwrap();
     let o = value.as_object_mut().unwrap();
-    for key in ["blueprints", "research", "lab"] {
+    for key in ["blueprints", "research", "lab", "engineering_tasks"] {
         o.remove(key);
     }
     let undo = o.get_mut("undo").unwrap().as_array_mut().unwrap();
@@ -11,6 +11,14 @@ fn legacy_bytes(g: &Game) -> Vec<u8> {
         let p = action["placements"][0][0].clone();
         let id = action["placements"][0][1].clone();
         *action = serde_json::json!([w, p, id]);
+    }
+    for contract in o.get_mut("contracts").unwrap().as_array_mut().unwrap() {
+        let c = contract.as_object_mut().unwrap();
+        c.remove("goal");
+        c.remove("checkpoint");
+    }
+    for shipment in o.get_mut("shipments").unwrap().as_array_mut().unwrap() {
+        shipment.as_object_mut().unwrap().remove("source");
     }
     let worlds = o.get_mut("worlds").unwrap().as_array_mut().unwrap();
     worlds.truncate(2);
@@ -43,6 +51,7 @@ fn legacy_bytes(g: &Game) -> Vec<u8> {
                 "idle",
                 "transferred",
                 "energy",
+                "process_energy",
             ] {
                 b.remove(key);
             }
@@ -107,7 +116,11 @@ fn v2_factories_transit_and_technology_migrate_without_stock_loss() {
     let bytes = legacy_bytes(&g);
     let mut loaded = save::decode(&bytes).unwrap();
     assert_eq!(loaded.total_items(), g.total_items());
-    assert_eq!(loaded.shipments, g.shipments);
+    let mut expected = g.shipments.clone();
+    for s in &mut expected {
+        s.source = None;
+    }
+    assert_eq!(loaded.shipments, expected);
     assert_eq!(loaded.cargo, g.cargo);
     assert_eq!(loaded.worlds[0].deposits, g.worlds[0].deposits);
     assert_eq!(loaded.worlds[0].ticks, g.worlds[0].ticks);

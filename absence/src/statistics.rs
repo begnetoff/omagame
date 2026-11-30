@@ -19,10 +19,16 @@ pub struct Sample {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Statistics {
     pub consumed: Inventory,
+    #[serde(default)]
+    pub production_energy: [u64; 7],
     pub imported: Inventory,
     pub exported: Inventory,
     pub energy_used: u64,
     pub energy_generated: u64,
+    #[serde(default)]
+    pub import_sources: [Inventory; 4],
+    #[serde(default)]
+    pub blocked: bool,
     pub history: VecDeque<Sample>,
 }
 impl World {
@@ -97,6 +103,12 @@ impl Game {
                     })
                     .or_else(|| w.stats.history.front())
             };
+            if horizon > 0 && baseline.is_none() {
+                for r in RESOURCES {
+                    report.stock.add(r, w.stock().get(r));
+                }
+                continue;
+            }
             let elapsed = now.saturating_sub(
                 baseline.map_or(0, |s| if world.is_some() { s.local } else { s.global }),
             );

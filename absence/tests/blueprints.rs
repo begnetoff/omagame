@@ -142,3 +142,59 @@ fn invalid_configuration_does_not_modify_machine() {
     );
     assert_eq!(before, serde_json::to_string(&g).unwrap());
 }
+#[test]
+fn recipe_changes_return_incompatible_and_excess_input_without_loss() {
+    let mut g = Game::new(4);
+    g.electronics = true;
+    build(&mut g, 100, Kind::Furnace);
+    g.worlds[0]
+        .buildings
+        .get_mut(&100)
+        .unwrap()
+        .input
+        .add(Resource::Ferrite, 24);
+    let n = g.total_items();
+    let recipe = g
+        .recipes
+        .iter()
+        .position(|r| r.id == "carbothermal")
+        .unwrap();
+    g.command(Command::Recipe {
+        world: 0,
+        pos: 100,
+        recipe,
+    })
+    .unwrap();
+    assert_eq!(g.total_items(), n);
+    assert_eq!(g.worlds[0].buildings[&100].input.get(Resource::Ferrite), 16);
+    assert_eq!(g.cargo.get(Resource::Ferrite), 8);
+}
+#[test]
+fn recipe_change_with_no_refund_room_is_atomic() {
+    let mut g = Game::new(4);
+    g.electronics = true;
+    build(&mut g, 100, Kind::Furnace);
+    g.worlds[0]
+        .buildings
+        .get_mut(&100)
+        .unwrap()
+        .input
+        .add(Resource::Ferrite, 24);
+    g.cargo
+        .add(Resource::Silicate, CARGO_CAPACITY - g.cargo.total());
+    let before = serde_json::to_string(&g).unwrap();
+    let recipe = g
+        .recipes
+        .iter()
+        .position(|r| r.id == "carbothermal")
+        .unwrap();
+    assert!(
+        g.command(Command::Recipe {
+            world: 0,
+            pos: 100,
+            recipe
+        })
+        .is_err()
+    );
+    assert_eq!(before, serde_json::to_string(&g).unwrap());
+}

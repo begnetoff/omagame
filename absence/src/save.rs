@@ -107,6 +107,34 @@ pub fn decode(bytes: &[u8]) -> Result<Game, String> {
             }
         }
     }
+    for w in &mut g.worlds {
+        for b in w.buildings.values_mut() {
+            if b.process_energy == 0 && b.progress > 0 {
+                b.process_energy = if b.kind == crate::sim::Kind::Extractor {
+                    b.progress as u64 * 2
+                } else if matches!(
+                    b.kind,
+                    crate::sim::Kind::Furnace | crate::sim::Kind::Assembler
+                ) {
+                    let factor = if b.kind == crate::sim::Kind::Furnace {
+                        w.profile.smelting
+                    } else {
+                        1
+                    };
+                    b.progress.div_ceil(factor.max(1)) as u64
+                        * g.recipes
+                            .get(b.recipe)
+                            .ok_or("Invalid saved recipe index")?
+                            .power as u64
+                } else {
+                    0
+                };
+            }
+        }
+    }
+    if g.engineering_tasks.is_empty() {
+        g.engineering_tasks = crate::campaign::engineering_tasks(g.seed);
+    }
     g.validate()?;
     Ok(g)
 }

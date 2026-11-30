@@ -18,12 +18,24 @@ impl Game {
             .buildings
             .get(&p)
             .ok_or("Select a structure")?;
-        let recipe = if let Some(ref id) = settings.recipe {
-            let index = self
-                .recipes
-                .iter()
-                .position(|r| &r.id == id)
-                .ok_or("Unknown recipe in settings")?;
+        if settings.priority != 1 && !self.research.power {
+            return Err("Discover Power Engineering for consumer priorities".into());
+        }
+        if b.kind == Kind::Splitter && settings.routing != 0 && !self.research.logistics {
+            return Err("Discover Logistics Engineering for priority routing".into());
+        }
+        let mut recipe = None;
+        let mut input = b.input.clone();
+        let mut refund = Inventory::default();
+        if matches!(b.kind, Kind::Furnace | Kind::Assembler) {
+            let index = if let Some(ref id) = settings.recipe {
+                self.recipes
+                    .iter()
+                    .position(|r| &r.id == id)
+                    .ok_or("Unknown recipe")?
+            } else {
+                b.recipe
+            };
             let r = &self.recipes[index];
             if r.machine != b.kind
                 || r.research && !self.electronics
@@ -31,20 +43,45 @@ impl Game {
                     .is_some_and(|kind| kind != self.worlds[w].profile.kind)
                 || r.branch.is_some_and(|branch| !self.research.has(branch))
             {
-                return Err("Recipe is incompatible or not discovered".into());
+                return Err(
+                    "Recipe is incompatible, undiscovered or requires another world".into(),
+                );
             }
-            Some(index)
-        } else {
-            None
-        };
+            let batch: u32 = r.inputs.iter().map(|(_, n)| *n).sum();
+            let cap = b.kind.capacity().min(settings.limit);
+            if cap < batch {
+                return Err("Input limit must hold at least one complete recipe batch".into());
+            }
+            if index != b.recipe || settings.limit != b.limit {
+                for resource in RESOURCES {
+                    let amount = r
+                        .inputs
+                        .iter()
+                        .find(|(r, _)| *r == resource)
+                        .map_or(0, |(_, n)| *n);
+                    let allowance = cap / batch * amount;
+                    let excess = input.get(resource).saturating_sub(allowance);
+                    input.take(resource, excess);
+                    refund.add(resource, excess);
+                }
+            }
+            recipe = Some(index);
+        } else if settings.recipe.is_some() {
+            return Err("This structure has no manufacturing recipe".into());
+        }
+        if !self.lab && self.cargo.total() + refund.total() > CARGO_CAPACITY {
+            return Err("Empty observer cargo before changing recipe; surplus ingredients must be returned safely".into());
+        }
         let topology_change =
             b.enabled != settings.enabled && matches!(b.kind, Kind::PowerPole | Kind::PowerSwitch);
         let b = self.worlds[w].buildings.get_mut(&p).unwrap();
-        if let Some(r) = recipe
-            && b.recipe != r
-        {
-            b.recipe = r;
-            b.progress = 0;
+        if let Some(index) = recipe {
+            if b.recipe != index {
+                b.progress = 0;
+                b.process_energy = 0;
+                b.recipe = index;
+            }
+            b.input = input;
         }
         b.filter = settings.filter;
         b.priority = settings.priority;
@@ -56,7 +93,24 @@ impl Game {
         if topology_change {
             self.worlds[w].power.dirty = true;
         }
-        Ok("Building settings applied".into())
+        if !self.lab {
+            for r in RESOURCES {
+                self.cargo.add(r, refund.get(r));
+            }
+        }
+        Ok("Building settings applied; surplus ingredients returned".into())
+    }
+    pub fn set_recipe(&mut self, w: usize, p: usize, index: usize) -> Result<String, String> {
+        self.editable(w, p)?;
+        let r = self.recipes.get(index).ok_or("Unknown recipe")?;
+        let name = r.name.clone();
+        let mut settings = Settings::capture(
+            self.worlds[w].buildings.get(&p).ok_or("Select a machine")?,
+            self,
+        );
+        settings.recipe = Some(r.id.clone());
+        self.configure(w, p, settings)?;
+        Ok(format!("Recipe set: {name}"))
     }
     pub fn place_blueprint(
         &mut self,
