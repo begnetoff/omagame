@@ -30,7 +30,7 @@ Menu → Settings offers **75%, 100%, 125%, 150%, 175%, 200%**. `--ui-scale N` a
 
 ## Real display and mode/scale tests
 
-Hardware: Intel Core i5-1335U, real 1920×1200 panel, logical 1280×800, Hyprland 0.56.2 / Wayland at **150%**. The fixed client's protocol trace contains `preferred_scale(180)`, viewport destination **1280×800**, and Mesa `create_immed(..., 1920, 1200, ...)` buffers. Native-size exports and actual presented-window screenshots were visually inspected.
+Hardware: Intel Core i5-1335U, real 1920×1200 panel, logical 1280×800, Hyprland 0.56.2 / Wayland at **150%**. The fixed client's protocol trace contains `preferred_scale(180)`, viewport destination **1280×800**, and Mesa `create_immed(..., 1920, 1200, ...)` buffers. Native-size exports and actual presented-window screenshots were visually inspected. The [settled real-display screenshot](images/hidpi-presented-150.png) was captured after the compositor opening animation; the client was native Wayland, fullscreen, at logical 1280×800 and physical 1920×1200.
 
 A second, disposable Hyprland instance used its own temporary configuration/runtime and an independent headless output. Its monitor changes did not address the host display. The same live game window was resized, switched modes and changed DPI. Exact logical geometry and physical buffer dimensions were asserted against compositor client geometry:
 
