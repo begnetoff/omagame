@@ -50,7 +50,8 @@ impl Settings {
         self.priority <= 2
             && self.routing <= 2
             && (1..=100).contains(&self.limit)
-            && (1..=100).contains(&self.interval)
+            && (5..=100).contains(&self.interval)
+            && self.interval.is_multiple_of(5)
             && self.recipe.as_ref().is_none_or(|r| r.len() <= 64)
     }
 }
@@ -192,6 +193,7 @@ pub fn capture(
     let entries = g.worlds[world]
         .buildings
         .iter()
+        .filter(|(_, b)| !matches!(b.kind, Kind::LabSource | Kind::LabSink))
         .filter(|(p, _)| {
             (**p % SIZE) >= x0 && (**p % SIZE) <= x1 && (**p / SIZE) >= y0 && (**p / SIZE) <= y1
         })

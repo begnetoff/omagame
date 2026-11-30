@@ -114,5 +114,57 @@
     "ticks": 40,
     "power": 8,
     "research": true
+  },
+  {
+    "id": "cryocircuits",
+    "name": "Cryogenic fabrication",
+    "machine": "Assembler",
+    "inputs": [
+      [
+        "Crystal",
+        1
+      ],
+      [
+        "Conductor",
+        2
+      ]
+    ],
+    "outputs": [
+      [
+        "Circuit",
+        3
+      ]
+    ],
+    "ticks": 40,
+    "power": 5,
+    "research": true,
+    "world": "Cryosphere",
+    "branch": "Precision"
+  },
+  {
+    "id": "resonant_circuits",
+    "name": "Resonant assembly",
+    "machine": "Assembler",
+    "inputs": [
+      [
+        "Crystal",
+        2
+      ],
+      [
+        "Silicate",
+        1
+      ]
+    ],
+    "outputs": [
+      [
+        "Circuit",
+        2
+      ]
+    ],
+    "ticks": 30,
+    "power": 10,
+    "research": true,
+    "world": "Fracture",
+    "branch": "Exploration"
   }
 ]

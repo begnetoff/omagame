@@ -25,13 +25,20 @@ impl Game {
                 .position(|r| &r.id == id)
                 .ok_or("Unknown recipe in settings")?;
             let r = &self.recipes[index];
-            if r.machine != b.kind || r.research && !self.electronics {
+            if r.machine != b.kind
+                || r.research && !self.electronics
+                || r.world
+                    .is_some_and(|kind| kind != self.worlds[w].profile.kind)
+                || r.branch.is_some_and(|branch| !self.research.has(branch))
+            {
                 return Err("Recipe is incompatible or not discovered".into());
             }
             Some(index)
         } else {
             None
         };
+        let topology_change =
+            b.enabled != settings.enabled && matches!(b.kind, Kind::PowerPole | Kind::PowerSwitch);
         let b = self.worlds[w].buildings.get_mut(&p).unwrap();
         if let Some(r) = recipe
             && b.recipe != r
@@ -46,6 +53,9 @@ impl Game {
         b.mirrored = settings.mirrored;
         b.limit = settings.limit;
         b.interval = settings.interval;
+        if topology_change {
+            self.worlds[w].power.dirty = true;
+        }
         Ok("Building settings applied".into())
     }
     pub fn place_blueprint(
@@ -111,6 +121,7 @@ impl Game {
                 || b.built_at != draft.worlds[w].ticks
                 || b.input.total() + b.output.total() > 0
                 || b.fuel > 0
+                || b.energy > 0
             {
                 return Err("Cannot undo after simulation or loading. Dismantle instead.".into());
             }
@@ -161,6 +172,7 @@ impl Game {
         }
         self.cargo = cargo;
         self.worlds[w].buildings.get_mut(&p).unwrap().kind = kind;
+        self.worlds[w].power.dirty = true;
         Ok("Compatible logistics structure replaced".into())
     }
 }

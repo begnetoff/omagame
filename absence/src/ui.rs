@@ -1,4 +1,7 @@
 mod engineering;
+mod laboratory;
+mod metrics;
+mod universe;
 use absence::{save, sim::*};
 use engineering::DesignUi;
 use macroquad::prelude::*;
@@ -23,9 +26,15 @@ enum Overlay {
     Contracts,
     Blueprints,
     Catalog,
+    Configure,
+    Statistics,
+    Events,
+    Power,
+    Lab,
 }
 struct App {
     design: DesignUi,
+    campaign: Option<Game>,
     game: Game,
     font: Font,
     tool: Option<Kind>,
@@ -150,6 +159,63 @@ fn resource_color(r: Resource) -> Color {
 fn icon(k: Kind, c: Vec2, s: f32, color: Color, dir: u8) {
     let q = s * 0.36;
     match k {
+        Kind::LabSource | Kind::LabSink => {
+            draw_circle_lines(c.x, c.y, q, 1.5, color);
+            draw_line(c.x - q * 0.5, c.y, c.x + q * 0.5, c.y, 1.6, color);
+            if k == Kind::LabSource {
+                draw_line(c.x, c.y - q * 0.5, c.x, c.y + q * 0.5, 1.6, color);
+            }
+        }
+        Kind::PowerPole => {
+            draw_line(c.x, c.y - q, c.x, c.y + q, 1.6, color);
+            draw_line(c.x - q, c.y - q * 0.4, c.x + q, c.y - q * 0.4, 1.6, color);
+            draw_circle(c.x, c.y - q, 2., color);
+        }
+        Kind::Battery => {
+            draw_rectangle_lines(c.x - q * 0.7, c.y - q, q * 1.4, q * 2., 1.6, color);
+            draw_line(
+                c.x - q * 0.3,
+                c.y - q * 0.3,
+                c.x + q * 0.3,
+                c.y - q * 0.3,
+                1.5,
+                color,
+            );
+            draw_line(c.x, c.y - q * 0.6, c.x, c.y, 1.5, color);
+            draw_line(
+                c.x - q * 0.3,
+                c.y + q * 0.5,
+                c.x + q * 0.3,
+                c.y + q * 0.5,
+                1.5,
+                color,
+            );
+        }
+        Kind::PowerSwitch => {
+            draw_circle_lines(c.x - q, c.y, 2., 1.3, color);
+            draw_circle_lines(c.x + q, c.y, 2., 1.3, color);
+            draw_line(c.x - q, c.y, c.x + q * 0.7, c.y - q, 1.6, color);
+        }
+        Kind::UndergroundIn | Kind::UndergroundOut => {
+            draw_rectangle_lines(c.x - q, c.y - q, q * 2., q * 2., 1.5, color);
+            let angle = dir as f32 * std::f32::consts::FRAC_PI_2;
+            let v = vec2(angle.cos(), angle.sin());
+            draw_line(
+                c.x - v.x * q * 0.6,
+                c.y - v.y * q * 0.6,
+                c.x + v.x * q * 0.6,
+                c.y + v.y * q * 0.6,
+                1.8,
+                color,
+            );
+            let offset = if k == Kind::UndergroundIn { -1. } else { 1. };
+            draw_circle(
+                c.x + v.x * q * 0.6 * offset,
+                c.y + v.y * q * 0.6 * offset,
+                2.,
+                color,
+            );
+        }
         Kind::Solar => {
             draw_rectangle_lines(c.x - q, c.y - q * 0.55, q * 2., q * 1.3, 1.5, color);
             draw_line(c.x, c.y - q * 0.55, c.x, c.y + q * 0.75, 1., color);
@@ -257,12 +323,22 @@ impl App {
         self.toast_until = get_time() + 5.;
     }
     fn persist(&mut self) {
-        match save::save(&self.game, &save::slot_path(self.slot)) {
+        if self.game.lab && self.design.lab_from_title {
+            self.message(
+                "Laboratory state is temporary. Export a Blueprint to preserve a construction.",
+            );
+            return;
+        }
+        let game = self.campaign.as_ref().unwrap_or(&self.game);
+        match save::save(game, &save::slot_path(self.slot)) {
             Ok(()) => self.message(format!("Universe saved to slot {}", self.slot)),
             Err(e) => self.message(format!("Save failed: {e}")),
         }
     }
     fn load(&mut self) {
+        if self.game.lab {
+            self.leave_lab();
+        }
         match save::load(&save::slot_path(self.slot)) {
             Ok((g, backup)) => {
                 self.game = g;
@@ -310,6 +386,10 @@ impl App {
             return;
         }
 
+        if is_key_pressed(KeyCode::Escape) && self.design.lab_remaining > 0 {
+            self.stop_lab_run();
+            return;
+        }
         if is_key_pressed(KeyCode::Escape) {
             if self.overlay != Overlay::None {
                 self.overlay = Overlay::None;
@@ -342,13 +422,31 @@ impl App {
             self.acc = 0.;
         }
         if is_key_pressed(KeyCode::Tab) {
-            let n = match self.game.observed {
-                Some(0) => Some(1),
-                Some(_) => None,
-                None => Some(0),
-            };
-            self.observe(n);
+            let next = self
+                .game
+                .observed
+                .and_then(|current| {
+                    ((current + 1)..self.game.worlds.len()).find(|&i| self.game.worlds[i].unlocked)
+                })
+                .or_else(|| {
+                    if self.game.observed.is_none() {
+                        Some(0)
+                    } else {
+                        None
+                    }
+                });
+            self.observe(next);
         }
+        if is_key_pressed(KeyCode::U) {
+            self.observe(None);
+        }
+        if is_key_pressed(KeyCode::P) {
+            self.overlay = Overlay::Statistics;
+        }
+        if is_key_pressed(KeyCode::F4) {
+            self.overlay = Overlay::Events;
+        }
+
         if is_key_pressed(KeyCode::T) {
             self.overlay = Overlay::Research;
         }
@@ -389,6 +487,23 @@ impl App {
         if is_key_pressed(KeyCode::E) {
             self.overlay = Overlay::Cargo;
         }
+        if is_key_pressed(KeyCode::F6) {
+            self.overlay = Overlay::Lab;
+        }
+        if is_key_pressed(KeyCode::N) {
+            self.overlay = Overlay::Power;
+        }
+        if is_key_pressed(KeyCode::K) {
+            self.design.layer = if self.design.layer == 2 { 0 } else { 2 };
+        }
+        if is_key_pressed(KeyCode::J)
+            && let Some(w) = self.game.observed
+        {
+            self.jump_to_problem(w);
+        }
+        if is_key_pressed(KeyCode::L) {
+            self.design.layer = if self.design.layer == 1 { 0 } else { 1 };
+        }
         if is_key_pressed(KeyCode::G) {
             self.grid = !self.grid;
         }
@@ -411,6 +526,16 @@ impl App {
         {
             self.cmd(Command::Undo);
         }
+        if control {
+            for (i, key) in [KeyCode::Key1, KeyCode::Key2, KeyCode::Key3, KeyCode::Key4]
+                .into_iter()
+                .enumerate()
+            {
+                if is_key_pressed(key) {
+                    self.observe(Some(i));
+                }
+            }
+        }
         for (i, key) in [
             KeyCode::Key1,
             KeyCode::Key2,
@@ -425,7 +550,7 @@ impl App {
         .into_iter()
         .enumerate()
         {
-            if is_key_pressed(key) {
+            if is_key_pressed(key) && !control {
                 self.tool = Some(KINDS[i]);
                 self.design.copied = None;
                 self.design.preview = None;
@@ -732,190 +857,7 @@ impl App {
         line(0., 71., W);
     }
     fn sidebar(&mut self) {
-        draw_rectangle(0., 72., 248., 804., PANEL);
-        draw_line(247., 72., 247., 876., 1., EDGE);
-        label(&self.font, "SPACES / 02", 22., 101.);
-        text(
-            &self.font,
-            "Your attention is a force.",
-            22.,
-            123.,
-            11,
-            MUTED,
-        );
-        for w in 0..2 {
-            let y = 145. + w as f32 * 159.;
-            let active = self.game.observed == Some(w);
-            let r = Rect::new(20., y, 207., 142.);
-            draw_rectangle(
-                r.x,
-                r.y,
-                r.w,
-                r.h,
-                if active {
-                    Color::new(0.06, 0.14, 0.14, 1.)
-                } else {
-                    BG
-                },
-            );
-            box_border(r, if active { TEAL } else { EDGE });
-            if active {
-                draw_rectangle(r.x, r.y, 3., r.h, TEAL);
-            }
-            draw_circle_lines(55., y + 34., 16., 1., if active { TEAL } else { AMBER });
-            draw_ellipse_lines(
-                55.,
-                y + 34.,
-                23.,
-                7.,
-                -25.,
-                1.,
-                if active { TEAL } else { AMBER },
-            );
-            text(
-                &self.font,
-                &self.game.worlds[w].name.to_uppercase(),
-                87.,
-                y + 31.,
-                17,
-                INK,
-            );
-            label(
-                &self.font,
-                &format!(
-                    "SMELT {}x / SOLAR {}",
-                    self.game.worlds[w].profile.smelting, self.game.worlds[w].profile.solar
-                ),
-                87.,
-                y + 49.,
-            );
-            text(
-                &self.font,
-                if active {
-                    "[ HELD IN OBSERVATION ]"
-                } else if self.game.paused {
-                    "[ GLOBALLY PAUSED ]"
-                } else {
-                    "[ UNOBSERVED / ACTIVE ]"
-                },
-                33.,
-                y + 80.,
-                11,
-                if active { TEAL } else { AMBER },
-            );
-            label(
-                &self.font,
-                &format!(
-                    "{:04} ticks   {} structures",
-                    self.game.worlds[w].ticks,
-                    self.game.worlds[w].buildings.len()
-                ),
-                33.,
-                y + 102.,
-            );
-            label(
-                &self.font,
-                &format!(
-                    "Power {:02}/{:02}  Alloy {:03}",
-                    self.game.worlds[w].demand,
-                    self.game.worlds[w].supply,
-                    self.game.worlds[w].produced.get(Resource::Alloy)
-                ),
-                33.,
-                y + 122.,
-            );
-            if r.contains(mouse())
-                && !UI_BLOCKED.load(std::sync::atomic::Ordering::Relaxed)
-                && is_mouse_button_pressed(MouseButton::Left)
-            {
-                self.observe(Some(w));
-            }
-        }
-        if button(
-            &self.font,
-            "RELEASE OBSERVATION",
-            Rect::new(20., 477., 207., 35.),
-            self.game.observed.is_none(),
-        ) {
-            self.observe(None);
-        }
-        label(&self.font, "PASSIVE TELEMETRY", 22., 553.);
-        let other = self.game.observed.map_or(0, |w| 1 - w);
-        let world = &self.game.worlds[other];
-        text(
-            &self.font,
-            &format!("{} / live signal", world.name),
-            22.,
-            578.,
-            13,
-            INK,
-        );
-        let color = if world.supply < world.demand {
-            AMBER
-        } else {
-            TEAL
-        };
-        label(&self.font, "GRID LOAD", 22., 606.);
-        text(
-            &self.font,
-            &format!("{} / {}", world.demand, world.supply),
-            154.,
-            606.,
-            12,
-            color,
-        );
-        draw_rectangle(22., 618., 204., 4., EDGE);
-        if world.supply > 0 {
-            draw_rectangle(
-                22.,
-                618.,
-                204. * (world.demand as f32 / world.supply as f32).min(1.),
-                4.,
-                color,
-            );
-        }
-        label(&self.font, "PORTAL TRANSIT", 22., 652.);
-        text(
-            &self.font,
-            &format!("{:02} items", self.game.shipments.len()),
-            145.,
-            652.,
-            12,
-            INK,
-        );
-        label(&self.font, "TOTAL DELIVERED", 22., 680.);
-        text(
-            &self.font,
-            &format!("{:02}", self.game.delivered),
-            195.,
-            680.,
-            12,
-            TEAL,
-        );
-        line(22., 706., 204.);
-        label(
-            &self.font,
-            &format!("SURVEY {:02} / COMMISSIONS", self.game.survey + 1),
-            22.,
-            733.,
-        );
-        if button(
-            &self.font,
-            "COMMISSION BOARD [C]",
-            Rect::new(20., 749., 207., 34.),
-            false,
-        ) {
-            self.overlay = Overlay::Contracts;
-        }
-        label(&self.font, "Make the first connection.", 22., 810.);
-        if button(
-            &self.font,
-            "FIELD GUIDE [F1]",
-            Rect::new(20., 831., 207., 28.),
-            false,
-        ) {
-            self.overlay = Overlay::Guide;
-        }
+        self.sidebar_engineering();
     }
     fn map(&mut self) {
         draw_rectangle(MAP.x, 72., MAP.w, 42., Color::new(0.035, 0.065, 0.08, 1.));
@@ -932,7 +874,23 @@ impl App {
             268.,
             98.,
         );
-        text(&self.font, "II  LOCAL TIME HELD", 961., 98., 11, TEAL);
+        if button(
+            &self.font,
+            "POWER [K]",
+            Rect::new(677., 80., 120., 25.),
+            self.design.layer == 2,
+        ) {
+            self.design.layer = if self.design.layer == 2 { 0 } else { 2 };
+        }
+        if button(
+            &self.font,
+            "FLOW [L]",
+            Rect::new(815., 80., 120., 25.),
+            self.design.layer == 1,
+        ) {
+            self.design.layer = if self.design.layer == 1 { 0 } else { 1 };
+        }
+        text(&self.font, "II LOCAL TIME HELD", 961., 98., 11, TEAL);
         draw_rectangle(MAP.x, MAP.y, MAP.w, MAP.h, BG);
         let world = &self.game.worlds[w];
         let origin = vec2(MAP.x + MAP.w / 2., MAP.y + MAP.h / 2.) - self.camera * self.zoom;
@@ -1129,63 +1087,7 @@ impl App {
         );
     }
     fn network(&mut self) {
-        label(&self.font, "UNIVERSE / PASSIVE TELEMETRY", 268., 98.);
-        text(&self.font, "BOTH SPACES UNOBSERVED", 906., 98., 11, AMBER);
-        draw_rectangle(MAP.x, MAP.y, MAP.w, MAP.h, BG);
-        let centers = [vec2(501., 350.), vec2(900., 350.)];
-        draw_line(centers[0].x + 80., 350., centers[1].x - 80., 350., 1., EDGE);
-        for (w, c) in centers.into_iter().enumerate() {
-            for rad in [62., 76., 90.] {
-                draw_circle_lines(c.x, c.y, rad, 1., if rad == 62. { TEAL } else { EDGE });
-            }
-            draw_ellipse_lines(c.x, c.y, 112., 27., -28., 1., EDGE);
-            text(
-                &self.font,
-                &self.game.worlds[w].name.to_uppercase(),
-                c.x - 40.,
-                c.y + 5.,
-                18,
-                INK,
-            );
-            label(
-                &self.font,
-                &format!("{:06} LOCAL TICKS", self.game.worlds[w].ticks),
-                c.x - 65.,
-                c.y + 132.,
-            );
-            label(
-                &self.font,
-                &format!(
-                    "{} ALLOY / {} CIRCUITS",
-                    self.game.worlds[w].produced.get(Resource::Alloy),
-                    self.game.worlds[w].produced.get(Resource::Circuit)
-                ),
-                c.x - 78.,
-                c.y + 157.,
-            );
-            if button(
-                &self.font,
-                "OBSERVE / FREEZE",
-                Rect::new(c.x - 92., c.y + 184., 184., 36.),
-                false,
-            ) {
-                self.observe(Some(w));
-            }
-        }
-        text(
-            &self.font,
-            "THE UNIVERSE DOES NOT NEED YOUR GAZE.",
-            391.,
-            626.,
-            16,
-            TEAL,
-        );
-        label(
-            &self.font,
-            "Telemetry reports quantities without directly observing a space.",
-            411.,
-            655.,
-        );
+        self.universe_panel();
     }
     fn inspector(&mut self) {
         draw_rectangle(1148., 72., 292., 804., PANEL);
@@ -1278,27 +1180,15 @@ impl App {
                         yy,
                     );
                     yy += 22.;
-                    {
-                        for ri in 0..self.game.recipes.len() {
-                            let r = &self.game.recipes[ri];
-                            if r.machine != b.kind {
-                                continue;
-                            }
-                            if button(
-                                &self.font,
-                                &r.name,
-                                Rect::new(1170., yy, 248., 30.),
-                                b.recipe == ri,
-                            ) {
-                                self.cmd(Command::Recipe {
-                                    world: w,
-                                    pos: p,
-                                    recipe: ri,
-                                });
-                            }
-                            yy += 37.;
-                        }
+                    if button(
+                        &self.font,
+                        &format!("RECIPE: {}", recipe.name),
+                        Rect::new(1170., yy, 248., 30.),
+                        true,
+                    ) {
+                        self.overlay = Overlay::Configure;
                     }
+                    yy += 38.;
                 }
                 label(&self.font, "LOAD FROM CARGO / UP TO 10", 1170., yy + 8.);
                 yy += 21.;
@@ -1398,6 +1288,14 @@ impl App {
                             resource: next,
                         });
                     }
+                }
+                if button(
+                    &self.font,
+                    "CONFIGURE / PRIORITIES",
+                    Rect::new(1170., 707., 248., 29.),
+                    false,
+                ) {
+                    self.overlay = Overlay::Configure;
                 }
                 if button(
                     &self.font,
@@ -1590,7 +1488,24 @@ impl App {
     fn toolbar(&mut self) {
         draw_rectangle(248., 742., 900., 134., PANEL);
         line(248., 742., 900.);
-        label(&self.font, "CONSTRUCTION", 268., 766.);
+        if button(
+            &self.font,
+            "BUILD [F2]",
+            Rect::new(268., 750., 120., 25.),
+            false,
+        ) {
+            self.overlay = Overlay::Catalog;
+            self.design.search.clear();
+        }
+        if button(
+            &self.font,
+            "BLUEPRINTS [B]",
+            Rect::new(398., 750., 150., 25.),
+            false,
+        ) {
+            self.overlay = Overlay::Blueprints;
+        }
+
         label(
             &self.font,
             &format!(
@@ -1618,7 +1533,7 @@ impl App {
             self.tool = None;
             self.demolish = !self.demolish;
         }
-        for (i, k) in KINDS.into_iter().enumerate() {
+        for (i, k) in KINDS.into_iter().take(9).enumerate() {
             let x = 268. + i as f32 * 95.;
             let r = Rect::new(x, 787., 87., 73.);
             let active = self.tool == Some(k);
@@ -1667,7 +1582,11 @@ impl App {
         line(0., 876., W);
         label(
             &self.font,
-            &format!("CARGO {:03}/160", self.game.cargo.total()),
+            &if self.game.lab {
+                "LAB RESOURCES".into()
+            } else {
+                format!("CARGO {:03}/160", self.game.cargo.total())
+            },
             20.,
             892.,
         );
@@ -1738,6 +1657,11 @@ impl App {
             Overlay::Contracts => self.commission_board(),
             Overlay::Blueprints => self.blueprint_panel(),
             Overlay::Catalog => self.catalog_panel(),
+            Overlay::Configure => self.configuration_panel(),
+            Overlay::Statistics => self.statistics_panel(),
+            Overlay::Events => self.events_panel(),
+            Overlay::Power => self.power_panel(),
+            Overlay::Lab => self.lab_panel(),
             Overlay::Menu => {
                 label(&self.font, "UNIVERSE HELD / MENU OPEN", 250., 148.);
                 text(&self.font, "A moment of stillness.", 250., 199., 30, INK);
@@ -1792,10 +1716,29 @@ impl App {
                     Rect::new(250., 564., 360., 43.),
                     false,
                 ) {
+                    if self.game.lab {
+                        self.leave_lab();
+                    }
                     match save::save(&self.game, &save::slot_path(self.slot)) {
                         Ok(()) => return true,
                         Err(e) => self.message(format!("Save failed: {e}")),
                     }
+                }
+                if button(
+                    &self.font,
+                    "ENGINEERING LAB [F6]",
+                    Rect::new(672., 565., 450., 40.),
+                    false,
+                ) {
+                    self.overlay = Overlay::Lab;
+                }
+                if button(
+                    &self.font,
+                    "POWER NETWORKS [N]",
+                    Rect::new(672., 620., 450., 40.),
+                    false,
+                ) {
+                    self.overlay = Overlay::Power;
                 }
                 label(
                     &self.font,
@@ -1822,40 +1765,7 @@ impl App {
                     MUTED,
                 );
             }
-            Overlay::Research => {
-                label(&self.font, "DISCOVERY / EPOCH 01", 250., 148.);
-                text(&self.font, "Understand. Then connect.", 250., 201., 30, INK);
-                let alloy: u32 = self
-                    .game
-                    .worlds
-                    .iter()
-                    .map(|w| w.produced.get(Resource::Alloy))
-                    .sum();
-                let circuits: u32 = self
-                    .game
-                    .worlds
-                    .iter()
-                    .map(|w| w.produced.get(Resource::Circuit))
-                    .sum();
-                for(i,(name,done,description,condition))in [("01 / ELECTRONICS",self.game.electronics,"Unlock Solar arrays and alternative smelting and Circuit recipes. Choose between fuel, power, space and mineral supply.",format!("Produce Alloy: {alloy}/5\nCost: 2 Alloy + 4 Conductors in cargo")),("02 / INTERCONNECTION",self.game.portals,"Unlock powered Portals. Send filtered resources between two independently ticking spaces.",format!("Produce Circuits: {circuits}/4\nRequires Electronics. No additional cost."))].into_iter().enumerate(){let x=250.+i as f32*474.;box_border(Rect::new(x,245.,450.,338.),EDGE);text(&self.font,name,x+22.,282.,18,if done{TEAL}else{INK});wrapped(&self.font,description,x+22.,322.,405.,14,MUTED);let mut y=436.;for row in condition.lines(){text(&self.font,row,x+22.,y,12,INK);y+=25.;}label(&self.font,if done{"DISCOVERED"}else{"ENGINEERING EXPERIMENT"},x+22.,555.);}
-                if button(
-                    &self.font,
-                    "DISCOVER NEXT TECHNOLOGY",
-                    Rect::new(250., 624., 450., 43.),
-                    false,
-                ) {
-                    self.cmd(Command::Research);
-                }
-                wrapped(
-                    &self.font,
-                    "Only industrial output counts toward discovery. Handcrafting provides a way to recover from a construction mistake.",
-                    728.,
-                    634.,
-                    450.,
-                    13,
-                    MUTED,
-                );
-            }
+            Overlay::Research => self.research_panel(),
             Overlay::Cargo => {
                 label(&self.font, "OBSERVER / CARGO & RECOVERY", 250., 148.);
                 text(&self.font, "Carry only what matters.", 250., 200., 30, INK);
@@ -2204,6 +2114,9 @@ impl App {
         }
     }
     fn create(&mut self) {
+        if self.game.lab {
+            self.leave_lab();
+        }
         let seed = self.seed.parse().unwrap_or(7421);
         self.game = Game::new(seed);
         self.title = false;
@@ -2262,6 +2175,14 @@ impl App {
         self.seed_entry(97., 497.);
         if button(
             &self.font,
+            "ENGINEERING LAB",
+            Rect::new(507., 603., 145., 48.),
+            false,
+        ) {
+            self.enter_lab();
+        }
+        if button(
+            &self.font,
             "CREATE UNIVERSE  >",
             Rect::new(97., 603., 390., 48.),
             true,
@@ -2300,6 +2221,7 @@ pub async fn run(quick: bool, capture: Option<String>) {
     let font =
         load_ttf_font_from_bytes(include_bytes!("../assets/Mono.ttf")).expect("Bundled font");
     let mut a = App {
+        campaign: None,
         design: DesignUi {
             file: absence::save::data_dir()
                 .parent()
@@ -2358,6 +2280,9 @@ pub async fn run(quick: bool, capture: Option<String>) {
             }
         } else {
             a.acc = 0.;
+        }
+        if a.design.lab_remaining > 0 {
+            a.lab_slice();
         }
         if capture.is_none() {
             a.input();
@@ -2533,6 +2458,9 @@ pub async fn run(quick: bool, capture: Option<String>) {
             }
         }
         if is_quit_requested() {
+            if a.game.lab {
+                a.leave_lab();
+            }
             if capture.is_some() {
                 break;
             }
@@ -2557,7 +2485,7 @@ pub async fn run(quick: bool, capture: Option<String>) {
             last_activity = get_time();
         }
         last_pointer = pointer;
-        if capture.is_none() && get_time() - last_activity > 2. {
+        if capture.is_none() && a.design.lab_remaining == 0 && get_time() - last_activity > 2. {
             std::thread::sleep(std::time::Duration::from_millis(75));
         }
         next_frame().await;

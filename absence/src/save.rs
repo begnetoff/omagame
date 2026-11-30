@@ -85,6 +85,28 @@ pub fn decode(bytes: &[u8]) -> Result<Game, String> {
             }
         }
     }
+    if e.version < 3 {
+        for (i, w) in g.worlds.iter_mut().enumerate() {
+            w.profile.kind = match i {
+                0 => crate::worldgen::WorldType::Origin,
+                1 => crate::worldgen::WorldType::Foundry,
+                2 => crate::worldgen::WorldType::Cryosphere,
+                _ => crate::worldgen::WorldType::Fracture,
+            };
+        }
+        while g.worlds.len() < 4 {
+            let i = g.worlds.len();
+            g.worlds.push(crate::sim::World::generate(
+                g.seed ^ (0x5eeed * i as u64),
+                i,
+            ));
+        }
+        for recipe in crate::content::builtin() {
+            if !g.recipes.iter().any(|r| r.id == recipe.id) {
+                g.recipes.push(recipe);
+            }
+        }
+    }
     g.validate()?;
     Ok(g)
 }
@@ -123,6 +145,12 @@ fn atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
     result
 }
 pub fn save(game: &Game, path: &Path) -> Result<(), String> {
+    if game.lab {
+        return Err(
+            "Laboratory state cannot be written into campaign slots. Export blueprints instead."
+                .into(),
+        );
+    }
     game.validate()?;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
